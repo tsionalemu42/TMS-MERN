@@ -7,7 +7,7 @@ const TraineeController = require('../controllers/TraineeController');
 router.post('/', TraineeController.createTrainee);
 router.get('/', TraineeController.getAllTrainees);
 router.get('/:id', TraineeController.getTraineeById);
-router.put('/:id', TraineeController.updateTrainee);
+router.patch('/:id', TraineeController.updateTrainee);
 router.delete('/:id', TraineeController.deleteTrainee);
 
 module.exports = router;
