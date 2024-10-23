@@ -3,14 +3,10 @@ import axios from 'axios';
 
 const UpdateTrainee = ({ currentTrainee, onUpdate, setCurrentTrainee }) => {
     const [trainee, setTrainee] = useState({
-        first_name_en: '',
-        first_name_am: '',
-        middle_name_en: '',
-        middle_name_am: '',
-        last_name_en: '',
-        last_name_am: '',
-        gender_en: '',
-        gender_am: '',
+        first_name: { en: '', am: '' },
+        middle_name: { en: '', am: '' },
+        last_name: { en: '', am: '' },
+        gender: { en: '', am: '' },
         phone: '',
         email: '',
         national_id: ''
@@ -18,40 +14,28 @@ const UpdateTrainee = ({ currentTrainee, onUpdate, setCurrentTrainee }) => {
 
     useEffect(() => {
         if (currentTrainee) {
-            setTrainee({
-                first_name_en: currentTrainee.first_name.en,
-                first_name_am: currentTrainee.first_name.am,
-                middle_name_en: currentTrainee.middle_name.en,
-                middle_name_am: currentTrainee.middle_name.am,
-                last_name_en: currentTrainee.last_name.en,
-                last_name_am: currentTrainee.last_name.am,
-                gender_en: currentTrainee.gender.en,
-                gender_am: currentTrainee.gender.am,
-                phone: currentTrainee.phone,
-                email: currentTrainee.email,
-                national_id: currentTrainee.national_id,
-            });
+            setTrainee(currentTrainee);
         }
     }, [currentTrainee]);
 
     const handleChange = (e) => {
         const { name, value } = e.target;
-        setTrainee({ ...trainee, [name]: value });
+        if (name.includes('.')) {
+            const [key, subKey] = name.split('.');
+            setTrainee((prev) => ({
+                ...prev,
+                [key]: { ...prev[key], [subKey]: value }
+            }));
+        } else {
+            setTrainee((prev) => ({ ...prev, [name]: value }));
+        }
     };
 
     const handleSubmit = async (e) => {
         e.preventDefault();
         try {
-            await axios.put(`/api/trainees/${currentTrainee._id}`, {
-                first_name: { en: trainee.first_name_en, am: trainee.first_name_am },
-                middle_name: { en: trainee.middle_name_en, am: trainee.middle_name_am },
-                last_name: { en: trainee.last_name_en, am: trainee.last_name_am },
-                gender: { en: trainee.gender_en, am: trainee.gender_am },
-                phone: trainee.phone,
-                email: trainee.email,
-                national_id: trainee.national_id,
-            });
-            onUpdate(); // Refresh the trainee list after updating
+            await axios.patch(`/api/trainees/${currentTrainee._id}`, trainee);
+            onUpdate(currentTrainee._id, trainee); // Refresh the trainee list after updating
             setCurrentTrainee(null); // Clear the current trainee
         } catch (error) {
             console.error('Error updating trainee:', error);
@@ -60,7 +44,94 @@ const UpdateTrainee = ({ currentTrainee, onUpdate, setCurrentTrainee }) => {
 
     return (
         <form onSubmit={handleSubmit}>
-            {/* Input fields similar to AddTrainee */}
+            <input
+                type="text"
+                name="first_name.en"
+                placeholder="First Name (English)"
+                value={trainee.first_name.en}
+                onChange={handleChange}
+                required
+            />
+            <input
+                type="text"
+                name="first_name.am"
+                placeholder="First Name (Amharic)"
+                value={trainee.first_name.am}
+                onChange={handleChange}
+                required
+            />
+            <input
+                type="text"
+                name="middle_name.en"
+                placeholder="Middle Name (English)"
+                value={trainee.middle_name.en}
+                onChange={handleChange}
+                required
+            />
+            <input
+                type="text"
+                name="middle_name.am"
+                placeholder="Middle Name (Amharic)"
+                value={trainee.middle_name.am}
+                onChange={handleChange}
+                required
+            />
+            <input
+                type="text"
+                name="last_name.en"
+                placeholder="Last Name (English)"
+                value={trainee.last_name.en}
+                onChange={handleChange}
+                required
+            />
+            <input
+                type="text"
+                name="last_name.am"
+                placeholder="Last Name (Amharic)"
+                value={trainee.last_name.am}
+                onChange={handleChange}
+                required
+            />
+            <input
+                type="text"
+                name="gender.en"
+                placeholder="Gender (English)"
+                value={trainee.gender.en}
+                onChange={handleChange}
+                required
+            />
+            <input
+                type="text"
+                name="gender.am"
+                placeholder="Gender (Amharic)"
+                value={trainee.gender.am}
+                onChange={handleChange}
+                required
+            />
+            <input
+                type="text"
+                name="phone"
+                placeholder="Phone"
+                value={trainee.phone}
+                onChange={handleChange}
+                required
+            />
+            <input
+                type="email"
+                name="email"
+                placeholder="Email"
+                value={trainee.email}
+                onChange={handleChange}
+                required
+            />
+            <input
+                type="text"
+                name="national_id"
+                placeholder="National ID"
+                value={trainee.national_id}
+                onChange={handleChange}
+                required
+            />
             <button type="submit">Update Trainee</button>
         </form>
     );
