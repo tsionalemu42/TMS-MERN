@@ -9,8 +9,8 @@ const AddTrainee = ({ onAdd }) => {
         middle_name_am: '',
         last_name_en: '',
         last_name_am: '',
-        gender_en: '',
-        gender_am: '',
+        gender_en: '', // This will be selected from dropdown {F, M}
+        gender_am: '', // This will be selected from dropdown {ወ, ሴ}
         phone: '',
         email: '',
         national_id: ''
@@ -54,20 +54,34 @@ const AddTrainee = ({ onAdd }) => {
 
     return (
         <form onSubmit={handleSubmit}>
-            <input type="text" name="first_name_en" value={trainee.first_name_en} onChange={handleChange} placeholder="First Name (EN)" required />
-           
-            <input type="text" name="middle_name_en" value={trainee.middle_name_en} onChange={handleChange} placeholder="Middle Name (EN)" required />
-            <input type="text" name="last_name_en" value={trainee.last_name_en} onChange={handleChange} placeholder="Last Name (EN)" required />
-            <input type="text" name="gender_en" value={trainee.gender_en} onChange={handleChange} placeholder="Gender (EN)" required /><br></br>
-            <input type="text" name="first_name_am" value={trainee.first_name_am} onChange={handleChange} placeholder="First Name (AM)" required />
-            <input type="text" name="middle_name_am" value={trainee.middle_name_am} onChange={handleChange} placeholder="Middle Name (AM)" required />
-            <input type="text" name="last_name_am" value={trainee.last_name_am} onChange={handleChange} placeholder="Last Name (AM)" required />
-            <input type="text" name="gender_am" value={trainee.gender_am} onChange={handleChange} placeholder="Gender (AM)" required /><br></br>
+            <input type="text" name="first_name_en" value={trainee.first_name_en} onChange={handleChange} placeholder="First Name" required />
+            <input type="text" name="middle_name_en" value={trainee.middle_name_en} onChange={handleChange} placeholder="Middle Name" required />
+            <input type="text" name="last_name_en" value={trainee.last_name_en} onChange={handleChange} placeholder="Last Name" required />
+
+            {/* Dropdown for Gender (EN) */}
+            <select name="gender_en" value={trainee.gender_en} onChange={handleChange} required>
+                <option value="" disabled>Select Gender</option>
+                <option value="M">Male</option>
+                <option value="F">Female</option>
+            </select><br /><br />
+
+            <input type="text" name="first_name_am" value={trainee.first_name_am} onChange={handleChange} placeholder="ስም" required />
+            <input type="text" name="middle_name_am" value={trainee.middle_name_am} onChange={handleChange} placeholder="የአባት ስም" required />
+            <input type="text" name="last_name_am" value={trainee.last_name_am} onChange={handleChange} placeholder="የአያት ስም" required />
+
+            {/* Dropdown for Gender (AM) */}
+            <select name="gender_am" value={trainee.gender_am} onChange={handleChange} required>
+                <option value="" disabled>ፆታ ይምረጡ</option>
+                <option value="ወ">ወንድ</option>
+                <option value="ሴ">ሴት</option>
+            </select><br /><br />
+
             <input type="text" name="phone" value={trainee.phone} onChange={handleChange} placeholder="Phone" required />
             <input type="email" name="email" value={trainee.email} onChange={handleChange} placeholder="Email" required />
             <input type="text" name="national_id" value={trainee.national_id} onChange={handleChange} placeholder="National ID" required />
-            <button type="submit">Add Trainee</button>
+            <button type="submit">Add Trainee</button><br></br>
         </form>
+        
     );
 };
 

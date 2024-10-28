@@ -44,19 +44,11 @@ const UpdateTrainee = ({ currentTrainee, onUpdate, setCurrentTrainee }) => {
 
     return (
         <form onSubmit={handleSubmit}>
-           <input
+            <input
                 type="text"
                 name="first_name.en"
                 placeholder="First Name (English)"
                 value={traineeData.first_name.en}
-                onChange={handleChange}
-                required
-            />
-            <input
-                type="text"
-                name="first_name.am"
-                placeholder="First Name (Amharic)"
-                value={traineeData.first_name.am}
                 onChange={handleChange}
                 required
             />
@@ -68,15 +60,7 @@ const UpdateTrainee = ({ currentTrainee, onUpdate, setCurrentTrainee }) => {
                 onChange={handleChange}
                 required
             />
-            <input
-                type="text"
-                name="middle_name.am"
-                placeholder="Middle Name (Amharic)"
-                value={traineeData.middle_name.am}
-                onChange={handleChange}
-                required
-            /><br></br>
-            <input
+             <input
                 type="text"
                 name="last_name.en"
                 placeholder="Last Name (English)"
@@ -84,30 +68,44 @@ const UpdateTrainee = ({ currentTrainee, onUpdate, setCurrentTrainee }) => {
                 onChange={handleChange}
                 required
             />
+             {/* Dropdown for Gender (English) */}
+             <select name="gender.en" value={traineeData.gender.en} onChange={handleChange} required>
+                <option value="" disabled>Select Gender</option>
+                <option value="M">Male</option>
+                <option value="F">Female</option>
+            </select><br></br>
+            <input
+                type="text"
+                name="first_name.am"
+                placeholder="First Name (Amharic)"
+                value={traineeData.first_name.am}
+                onChange={handleChange}
+                required
+            />
+            <input
+                type="text"
+                name="middle_name.am"
+                placeholder="Middle Name (Amharic)"
+                value={traineeData.middle_name.am}
+                onChange={handleChange}
+                required
+            />
             <input
                 type="text"
                 name="last_name.am"
-                placeholder="Last Name (Amharic)"
+                placeholder="Last Name"
                 value={traineeData.last_name.am}
                 onChange={handleChange}
                 required
             />
-            <input
-                type="text"
-                name="gender.en"
-                placeholder="Gender (English)"
-                value={traineeData.gender.en}
-                onChange={handleChange}
-                required
-            />
-            <input
-                type="text"
-                name="gender.am"
-                placeholder="Gender (Amharic)"
-                value={traineeData.gender.am}
-                onChange={handleChange}
-                required
-            /><br></br>
+            
+           {/* Dropdown for Gender (Amharic) */}
+            <select name="gender.am" value={traineeData.gender.am} onChange={handleChange} required>
+                <option value="" disabled>ፆታ ይምረጡ</option>
+                <option value="ወ">ወንድ</option>
+                <option value="ሴ">ሴት</option>
+            </select><br></br>
+
             <input
                 type="text"
                 name="phone"
