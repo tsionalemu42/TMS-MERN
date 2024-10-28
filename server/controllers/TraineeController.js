@@ -35,7 +35,20 @@ exports.getTraineeById = async (req, res) => {
     }
 };
 
-// Update a trainee
+// // Update a trainee
+// exports.updateTrainee = async (req, res) => {
+//     try {
+//         const { id } = req.params;
+//         const updatedTrainee = await Trainee.findByIdAndUpdate(id, req.body, { new: true, runValidators: true });
+//         if (!updatedTrainee) {
+//             return res.status(404).json({ message: 'Trainee not found' });
+//         }
+//         res.status(200).json(updatedTrainee);
+//     } catch (error) {
+//         res.status(500).json({ message: 'Error updating trainee', error: error.message });
+//     }
+// };
+
 exports.updateTrainee = async (req, res) => {
     try {
         const { id } = req.params;

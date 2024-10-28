@@ -3,7 +3,7 @@ const mongoose = require('mongoose');
 
 const roleSchema = new mongoose.Schema({
   role_name: { type: String, required: true },
-  module_id: { type: mongoose.Schema.Types.ObjectId, ref: 'Module', required: true }
+  module_ids: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Module', required: true }] // Changed to an array
 });
 
 const Role = mongoose.model('Role', roleSchema);

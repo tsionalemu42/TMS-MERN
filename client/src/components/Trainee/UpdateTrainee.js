@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 
 const UpdateTrainee = ({ currentTrainee, onUpdate, setCurrentTrainee }) => {
+    const [trainee, setTrainee] = useState({
     const [traineeData, setTraineeData] = useState({
         first_name: { en: '', am: '' },
         middle_name: { en: '', am: '' },
@@ -34,6 +35,7 @@ const UpdateTrainee = ({ currentTrainee, onUpdate, setCurrentTrainee }) => {
     const handleSubmit = async (e) => {
         e.preventDefault();
         try {
+
             await axios.patch(`/api/trainees/${currentTrainee._id}`, traineeData);
             onUpdate(currentTrainee._id, traineeData);
             setCurrentTrainee(null);
@@ -48,7 +50,6 @@ const UpdateTrainee = ({ currentTrainee, onUpdate, setCurrentTrainee }) => {
                 type="text"
                 name="first_name.en"
                 placeholder="First Name (English)"
-                value={traineeData.first_name.en}
                 onChange={handleChange}
                 required
             />
@@ -56,6 +57,7 @@ const UpdateTrainee = ({ currentTrainee, onUpdate, setCurrentTrainee }) => {
                 type="text"
                 name="middle_name.en"
                 placeholder="Middle Name (English)"
+
                 value={traineeData.middle_name.en}
                 onChange={handleChange}
                 required
@@ -84,6 +86,7 @@ const UpdateTrainee = ({ currentTrainee, onUpdate, setCurrentTrainee }) => {
             />
             <input
                 type="text"
+
                 name="middle_name.am"
                 placeholder="Middle Name (Amharic)"
                 value={traineeData.middle_name.am}
@@ -105,7 +108,6 @@ const UpdateTrainee = ({ currentTrainee, onUpdate, setCurrentTrainee }) => {
                 <option value="ወ">ወንድ</option>
                 <option value="ሴ">ሴት</option>
             </select><br></br>
-
             <input
                 type="text"
                 name="phone"
