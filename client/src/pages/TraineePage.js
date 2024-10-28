@@ -1,8 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
-//import AddTrainee from '../../AddTrainee';
-//import UpdateTrainee from '../../UpdateTrainee';
-//import TraineeList from '../../TraineeList';
 import AddTrainee from '../components/Trainee/AddTrainee';
 import UpdateTrainee from '../components/Trainee/UpdateTrainee';
 import TraineeList from '../components/Trainee/TraineeList';

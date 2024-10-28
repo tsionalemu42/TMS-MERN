@@ -3,6 +3,7 @@ import axios from 'axios';
 
 const UpdateTrainee = ({ currentTrainee, onUpdate, setCurrentTrainee }) => {
     const [trainee, setTrainee] = useState({
+    const [traineeData, setTraineeData] = useState({
         first_name: { en: '', am: '' },
         middle_name: { en: '', am: '' },
         last_name: { en: '', am: '' },
@@ -14,7 +15,7 @@ const UpdateTrainee = ({ currentTrainee, onUpdate, setCurrentTrainee }) => {
 
     useEffect(() => {
         if (currentTrainee) {
-            setTrainee(currentTrainee);
+            setTraineeData(currentTrainee);
         }
     }, [currentTrainee]);
 
@@ -22,21 +23,22 @@ const UpdateTrainee = ({ currentTrainee, onUpdate, setCurrentTrainee }) => {
         const { name, value } = e.target;
         if (name.includes('.')) {
             const [key, subKey] = name.split('.');
-            setTrainee((prev) => ({
+            setTraineeData((prev) => ({
                 ...prev,
-                [key]: { ...prev[key], [subKey]: value }
+                [key]: { ...prev[key], [subKey]: value },
             }));
         } else {
-            setTrainee((prev) => ({ ...prev, [name]: value }));
+            setTraineeData((prev) => ({ ...prev, [name]: value }));
         }
     };
 
     const handleSubmit = async (e) => {
         e.preventDefault();
         try {
-            await axios.patch(`/api/trainees/${currentTrainee._id}`, trainee);
-            onUpdate(currentTrainee._id, trainee); // Refresh the trainee list after updating
-            setCurrentTrainee(null); // Clear the current trainee
+
+            await axios.patch(`/api/trainees/${currentTrainee._id}`, traineeData);
+            onUpdate(currentTrainee._id, traineeData);
+            setCurrentTrainee(null);
         } catch (error) {
             console.error('Error updating trainee:', error);
         }
@@ -48,15 +50,6 @@ const UpdateTrainee = ({ currentTrainee, onUpdate, setCurrentTrainee }) => {
                 type="text"
                 name="first_name.en"
                 placeholder="First Name (English)"
-                value={trainee.first_name.en}
-                onChange={handleChange}
-                required
-            />
-            <input
-                type="text"
-                name="first_name.am"
-                placeholder="First Name (Amharic)"
-                value={trainee.first_name.am}
                 onChange={handleChange}
                 required
             />
@@ -64,55 +57,62 @@ const UpdateTrainee = ({ currentTrainee, onUpdate, setCurrentTrainee }) => {
                 type="text"
                 name="middle_name.en"
                 placeholder="Middle Name (English)"
-                value={trainee.middle_name.en}
+
+                value={traineeData.middle_name.en}
                 onChange={handleChange}
                 required
             />
-            <input
-                type="text"
-                name="middle_name.am"
-                placeholder="Middle Name (Amharic)"
-                value={trainee.middle_name.am}
-                onChange={handleChange}
-                required
-            />
-            <input
+             <input
                 type="text"
                 name="last_name.en"
                 placeholder="Last Name (English)"
-                value={trainee.last_name.en}
+                value={traineeData.last_name.en}
+                onChange={handleChange}
+                required
+            />
+             {/* Dropdown for Gender (English) */}
+             <select name="gender.en" value={traineeData.gender.en} onChange={handleChange} required>
+                <option value="" disabled>Select Gender</option>
+                <option value="M">Male</option>
+                <option value="F">Female</option>
+            </select><br></br>
+            <input
+                type="text"
+                name="first_name.am"
+                placeholder="First Name (Amharic)"
+                value={traineeData.first_name.am}
+                onChange={handleChange}
+                required
+            />
+            <input
+                type="text"
+
+                name="middle_name.am"
+                placeholder="Middle Name (Amharic)"
+                value={traineeData.middle_name.am}
                 onChange={handleChange}
                 required
             />
             <input
                 type="text"
                 name="last_name.am"
-                placeholder="Last Name (Amharic)"
-                value={trainee.last_name.am}
+                placeholder="Last Name"
+                value={traineeData.last_name.am}
                 onChange={handleChange}
                 required
             />
-            <input
-                type="text"
-                name="gender.en"
-                placeholder="Gender (English)"
-                value={trainee.gender.en}
-                onChange={handleChange}
-                required
-            />
-            <input
-                type="text"
-                name="gender.am"
-                placeholder="Gender (Amharic)"
-                value={trainee.gender.am}
-                onChange={handleChange}
-                required
-            />
+            
+           {/* Dropdown for Gender (Amharic) */}
+            <select name="gender.am" value={traineeData.gender.am} onChange={handleChange} required>
+                <option value="" disabled>ፆታ ይምረጡ</option>
+                <option value="ወ">ወንድ</option>
+                <option value="ሴ">ሴት</option>
+            </select><br></br>
             <input
                 type="text"
                 name="phone"
                 placeholder="Phone"
-                value={trainee.phone}
+                value={traineeData.phone}
                 onChange={handleChange}
                 required
             />
@@ -120,7 +120,7 @@ const UpdateTrainee = ({ currentTrainee, onUpdate, setCurrentTrainee }) => {
                 type="email"
                 name="email"
                 placeholder="Email"
-                value={trainee.email}
+                value={traineeData.email}
                 onChange={handleChange}
                 required
             />
@@ -128,7 +128,7 @@ const UpdateTrainee = ({ currentTrainee, onUpdate, setCurrentTrainee }) => {
                 type="text"
                 name="national_id"
                 placeholder="National ID"
-                value={trainee.national_id}
+                value={traineeData.national_id}
                 onChange={handleChange}
                 required
             />
