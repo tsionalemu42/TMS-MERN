@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 
 const UpdateTrainee = ({ currentTrainee, onUpdate, setCurrentTrainee }) => {
-    const [trainee, setTrainee] = useState({
+    //const [trainee, setTrainee] = useState({
     const [traineeData, setTraineeData] = useState({
         first_name: { en: '', am: '' },
         middle_name: { en: '', am: '' },
