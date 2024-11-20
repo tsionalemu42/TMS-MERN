@@ -5,9 +5,14 @@ const EnrollmentController = require("../controllers/EnrollmentController");
 
 // Routes
 router.post("/", EnrollmentController.createEnrollment);
-router.get("/", EnrollmentController.getAllEnrollments);
-router.get("/:id", EnrollmentController.getEnrollmentById);
-router.put("/:id", EnrollmentController.updateEnrollment);
+//router.get("/", EnrollmentController.getAllEnrollments);
+router.patch("/:id", EnrollmentController.updateEnrollment);
 router.delete("/:id", EnrollmentController.deleteEnrollment);
+router.get(
+  "/:schedule_id/eligible-trainees",
+  EnrollmentController.getEligibleTraineesForEnrollment
+);
+router.get("/:schedule_id", EnrollmentController.getEnrollmentsBySchedule);
+router.get("/:id", EnrollmentController.getEnrollmentById);
 
 module.exports = router;

@@ -149,3 +149,20 @@ exports.deleteSchedule = async (req, res) => {
       .json({ message: "Error deleting schedule", error: error.message });
   }
 };
+
+exports.getScheduleInfo = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    // Fetch schedule details with specific fields
+    const schedule = await Schedule.findById(id, 'training_type role_id');
+    if (!schedule) {
+      return res.status(404).json({ message: 'Schedule not found.' });
+    }
+
+    res.status(200).json(schedule);
+  } catch (error) {
+    console.error('Error fetching schedule:', error);
+    res.status(500).json({ message: 'Server error.' });
+  }
+};

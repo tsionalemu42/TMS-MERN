@@ -1,4 +1,3 @@
-// models/Enrollment.js
 const mongoose = require("mongoose");
 
 const enrollmentSchema = new mongoose.Schema({
@@ -14,6 +13,13 @@ const enrollmentSchema = new mongoose.Schema({
       required: true,
     },
   ],
+  trainees: [
+    {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Trainee", // Reference to the Trainee model
+      required: true, // Ensure that the trainees are associated with the enrollment
+    },
+  ],
   status: {
     type: String,
     enum: ["Enrolled", "Replaced", "Completed", "Incomplete"],
@@ -25,6 +31,9 @@ const enrollmentSchema = new mongoose.Schema({
     required: true,
   },
 });
+
+// Optional: Add indexes for better performance (e.g., on schedule_id or request_id)
+//enrollmentSchema.index({ schedule_id: 1, status: 1 });
 
 const Enrollment = mongoose.model("Enrollment", enrollmentSchema);
 module.exports = Enrollment;

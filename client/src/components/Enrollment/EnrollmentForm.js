@@ -2,113 +2,100 @@ import React, { useEffect, useState } from "react";
 import axios from "axios";
 
 const EnrollmentForm = ({ scheduleId }) => {
-  const [schedule, setSchedule] = useState(null);
-  const [trainees, setTrainees] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [eligibleTrainees, setEligibleTrainees] = useState([]);
+  const [selectedTrainees, setSelectedTrainees] = useState([]);
   const [error, setError] = useState(null);
 
+  // Fetch eligible trainees when the component mounts or when scheduleId changes
   useEffect(() => {
-    const fetchScheduleAndTrainees = async () => {
+    const fetchEligibleTrainees = async () => {
       try {
-        setLoading(true);
+        const response = await axios.get(
+          `http://localhost:5000/api/enrollments/${scheduleId}/eligible-trainees`
+        );
+        setEligibleTrainees(response.data);
         setError(null);
-
-        // Fetch schedule details
-        const scheduleResponse = await axios.get(`/api/schedules/${scheduleId}`);
-        setSchedule(scheduleResponse.data);
-
-        // Fetch filtered trainees
-        const traineesResponse = await axios.get(`/api/requests/filtered-trainees?scheduleId=${scheduleId}`);
-        setTrainees(traineesResponse.data);
-      } catch (error) {
-        setError("Error fetching schedule or trainees. Please try again later.");
-        console.error("Error fetching schedule or trainees:", error.response?.data || error.message);
-      } finally {
-        setLoading(false);
+      } catch (err) {
+        console.error("Error fetching eligible trainees:", err);
+        setError(
+          err.response?.data?.message || "Failed to fetch eligible trainees"
+        );
       }
     };
 
-    fetchScheduleAndTrainees();
+    if (scheduleId) {
+      fetchEligibleTrainees();
+    }
   }, [scheduleId]);
 
-  const handleEnroll = async (traineeId) => {
-    try {
-      // Enroll trainee by calling the enrollment endpoint
-      await axios.post(`/api/enrollments`, {
-        trainee_id: traineeId,
-        schedule_id: scheduleId,
-      });
+  // Handle selection of trainees (checkbox)
+  const handleCheckboxChange = (trainee) => {
+    setSelectedTrainees((prevSelected) =>
+      prevSelected.some((item) => item.trainee_id === trainee.trainee_id)
+        ? prevSelected.filter((item) => item.trainee_id !== trainee.trainee_id)
+        : [...prevSelected, trainee]
+    );
+  };
 
-      // Update UI to reflect changes
-      setTrainees((prevTrainees) =>
-        prevTrainees.map((trainee) =>
-          trainee._id === traineeId
-            ? { ...trainee, enroll_status: "Enrolled" }
-            : trainee
-        )
+  // Handle form submission (Enroll selected trainees)
+  const handleEnroll = async (e) => {
+    e.preventDefault();
+    if (selectedTrainees.length === 0) {
+      setError("Please select at least one trainee to enroll.");
+      return;
+    }
+
+    const payload = {
+      schedule_id: scheduleId,
+      request_id: selectedTrainees.map((t) => t.request_id), // Extract request IDs
+      trainees: selectedTrainees.map((t) => t.trainee_id), // Extract trainee IDs
+    };
+
+    try {
+      console.log("Submitting data:", payload);
+      const response = await axios.post(
+        `http://localhost:5000/api/enrollments`,
+        payload
       );
-    } catch (error) {
-      setError("Error enrolling trainee. Please try again later.");
-      console.error("Error enrolling trainee:", error.response?.data || error.message);
+      console.log("Enrollment successful:", response.data);
+      setError(null);
+      alert("Trainees enrolled successfully!");
+      setSelectedTrainees([]);
+    } catch (err) {
+      console.error("Error during enrollment:", err);
+      setError(err.response?.data?.message || "Enrollment failed");
     }
   };
 
-  if (loading) {
-    return <p>Loading schedule and trainees...</p>;
-  }
-
   return (
     <div>
-      <h2>
-        Enrollment for Schedule: {schedule?.schedule_name || "Loading..."}
-      </h2>
-      {schedule && (
+      <h2>Enroll Trainees</h2>
+      {error && <p style={{ color: "red" }}>{error}</p>}
+      <form onSubmit={handleEnroll}>
         <div>
-          <p>
-            <strong>Schedule Dates:</strong> {schedule.start_date} - {schedule.end_date}
-          </p>
-          <p>
-            <strong>Training Type:</strong> {schedule.training_type}
-          </p>
-          <p>
-            <strong>Schedule Status:</strong> {schedule.schedule_status}
-          </p>
-        </div>
-      )}
-
-      {error && <p style={{ color: 'red' }}>{error}</p>}
-
-      <h3>Eligible Trainees</h3>
-      {trainees.length > 0 ? (
-        <table>
-          <thead>
-            <tr>
-              <th>Name</th>
-              <th>Phone</th>
-              <th>Enroll Status</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {trainees.map((trainee) => (
-              <tr key={trainee._id}>
-                <td>{`${trainee.first_name.en} ${trainee.last_name.en}`}</td>
-                <td>{trainee.phone}</td>
-                <td>{trainee.enroll_status}</td>
-                <td>
-                  {trainee.enroll_status === "Pending" && (
-                    <button onClick={() => handleEnroll(trainee._id)}>
-                      Enroll
-                    </button>
+          {eligibleTrainees.length > 0 ? (
+            eligibleTrainees.map((trainee) => (
+              <div key={trainee.trainee_id}>
+                <input
+                  type="checkbox"
+                  id={`trainee-${trainee.trainee_id}`}
+                  value={trainee.trainee_id}
+                  onChange={() => handleCheckboxChange(trainee)}
+                  checked={selectedTrainees.some(
+                    (item) => item.trainee_id === trainee.trainee_id
                   )}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      ) : (
-        <p>No eligible trainees found.</p>
-      )}
+                />
+                <label htmlFor={`trainee-${trainee.trainee_id}`}>
+                  {trainee.full_name} - {trainee.phone}
+                </label>
+              </div>
+            ))
+          ) : (
+            <p>No eligible trainees found.</p>
+          )}
+        </div>
+        <button type="submit">Enroll</button>
+      </form>
     </div>
   );
 };

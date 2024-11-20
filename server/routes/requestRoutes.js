@@ -15,7 +15,7 @@ router.patch("/:id/details/:detailId", requestController.updateRequestDetail); /
 router.delete("/:id/details/:detailId", requestController.deleteRequestDetail);
 
 // New route to get filtered trainees based on scheduleId
-router.get("/filtered-trainees", requestController.getFilteredTrainees);
-//router.get('/filtered-trainees', getFilteredTrainees);
+//router.get("/filtered-trainees", requestController.getFilteredRequests);
+router.get("/filtered", requestController.getFilteredRequests);
 
 module.exports = router;

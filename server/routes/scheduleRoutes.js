@@ -9,5 +9,5 @@ router.get("/", ScheduleController.getAllSchedules);
 router.get("/:id", ScheduleController.getScheduleById);
 router.patch("/:id", ScheduleController.updateSchedule);
 router.delete("/:id", ScheduleController.deleteSchedule);
-
+router.get("/info/:id", ScheduleController.getScheduleInfo)
 module.exports = router;
