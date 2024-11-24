@@ -38,6 +38,35 @@ const EnrollmentForm = ({ scheduleId }) => {
   };
 
   // Handle form submission (Enroll selected trainees)
+  // const handleEnroll = async (e) => {
+  //   e.preventDefault();
+  //   if (selectedTrainees.length === 0) {
+  //     setError("Please select at least one trainee to enroll.");
+  //     return;
+  //   }
+
+  //   const payload = {
+  //     schedule_id: scheduleId,
+  //     request_id: selectedTrainees.map((t) => t.request_id), // Extract request IDs
+  //     trainees: selectedTrainees.map((t) => t.trainee_id), // Extract trainee IDs
+  //   };
+
+  //   try {
+  //     console.log("Submitting data:", payload);
+  //     const response = await axios.post(
+  //       `http://localhost:5000/api/enrollments`,
+  //       payload
+  //     );
+  //     console.log("Enrollment successful:", response.data);
+  //     setError(null);
+  //     alert("Trainees enrolled successfully!");
+  //     setSelectedTrainees([]);
+  //   } catch (err) {
+  //     console.error("Error during enrollment:", err);
+  //     setError(err.response?.data?.message || "Enrollment failed");
+  //   }
+  // };
+
   const handleEnroll = async (e) => {
     e.preventDefault();
     if (selectedTrainees.length === 0) {
@@ -47,19 +76,18 @@ const EnrollmentForm = ({ scheduleId }) => {
 
     const payload = {
       schedule_id: scheduleId,
-      request_id: selectedTrainees.map((t) => t.request_id), // Extract request IDs
-      trainees: selectedTrainees.map((t) => t.trainee_id), // Extract trainee IDs
+      request_id: selectedTrainees.map((t) => t.request_id),
+      trainees: selectedTrainees.map((t) => t.trainee_id),
     };
 
     try {
-      console.log("Submitting data:", payload);
       const response = await axios.post(
         `http://localhost:5000/api/enrollments`,
         payload
       );
       console.log("Enrollment successful:", response.data);
       setError(null);
-      alert("Trainees enrolled successfully!");
+      alert(response.data.message);
       setSelectedTrainees([]);
     } catch (err) {
       console.error("Error during enrollment:", err);

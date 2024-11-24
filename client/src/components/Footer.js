@@ -3,7 +3,9 @@ import React from "react";
 const Footer = () => {
   return (
     <footer style={styles.footer}>
-      <p style={styles.text}>© 2024 Training Management System. All rights reserved.</p>
+      <p style={styles.text}>
+        © 2024 Training Management System. All rights reserved.
+      </p>
     </footer>
   );
 };

@@ -4,7 +4,9 @@ const router = express.Router();
 const EnrollmentController = require("../controllers/EnrollmentController");
 
 // Routes
-router.post("/", EnrollmentController.createEnrollment);
+//router.post("/", EnrollmentController.createEnrollment);
+router.post("/", EnrollmentController.createOrUpdateEnrollment);
+
 //router.get("/", EnrollmentController.getAllEnrollments);
 router.patch("/:id", EnrollmentController.updateEnrollment);
 router.delete("/:id", EnrollmentController.deleteEnrollment);
@@ -14,5 +16,10 @@ router.get(
 );
 router.get("/:schedule_id", EnrollmentController.getEnrollmentsBySchedule);
 router.get("/:id", EnrollmentController.getEnrollmentById);
+
+//router.get("/enrolled", EnrollmentController.getEnrolledTrainees); // Fetch enrolled trainees
+router.get("/enrolled/:scheduleId", EnrollmentController.getEnrolledTrainees);
+
+router.post("/unenroll", EnrollmentController.unenrollTrainees); // Unenroll trainees
 
 module.exports = router;

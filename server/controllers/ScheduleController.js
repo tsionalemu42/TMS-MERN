@@ -155,14 +155,27 @@ exports.getScheduleInfo = async (req, res) => {
     const { id } = req.params;
 
     // Fetch schedule details with specific fields
-    const schedule = await Schedule.findById(id, 'training_type role_id');
+    const schedule = await Schedule.findById(id, "training_type role_id");
     if (!schedule) {
-      return res.status(404).json({ message: 'Schedule not found.' });
+      return res.status(404).json({ message: "Schedule not found." });
     }
 
     res.status(200).json(schedule);
   } catch (error) {
-    console.error('Error fetching schedule:', error);
-    res.status(500).json({ message: 'Server error.' });
+    console.error("Error fetching schedule:", error);
+    res.status(500).json({ message: "Server error." });
+  }
+};
+
+// Get filtered schedules (Upcoming and In Progress)
+exports.getFilteredSchedules = async (req, res) => {
+  try {
+    const schedules = await Schedule.find({
+      schedule_status: { $in: ["Upcoming", "In Progress"] },
+    }).populate("role_id trainer_id room_id"); // Populate references if needed
+    res.status(200).json(schedules);
+  } catch (error) {
+    console.error("Error fetching schedules:", error);
+    res.status(500).json({ message: "Error fetching schedules", error });
   }
 };

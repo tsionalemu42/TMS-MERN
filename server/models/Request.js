@@ -15,7 +15,7 @@ const requestDetailSchema = new mongoose.Schema({
   training_type: { type: String, enum: ["New", "Refreshment"], required: true },
   enroll_status: {
     type: String,
-    enum: ["Pending", "Enrolled"],
+    enum: ["Pending", "Enrolled", "Rejected"],
     required: true,
   },
 });

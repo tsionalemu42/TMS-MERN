@@ -135,8 +135,8 @@ const AddTrainee = ({ onNext }) => {
         required
       >
         <option value="">Gender (Amharic)</option>
-        <option value="አቶ">አቶ</option>
-        <option value="ወይቤት">ወይቤት</option>
+        <option value="ወንድ">ወንድ</option>
+        <option value="ሴት">ሴት</option>
       </select>
       
       <input

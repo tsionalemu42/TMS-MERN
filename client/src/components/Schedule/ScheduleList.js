@@ -5,9 +5,9 @@ import { useNavigate } from "react-router-dom";
 const ScheduleList = ({ schedules }) => {
   const navigate = useNavigate();
 
-  const handleScheduleClick = (schedule) => {
-    navigate(`/enrollments/${schedule._id}`);
-  };
+  // const handleScheduleClick = (schedule) => {
+  //   navigate(`/enrollments/${schedule._id}`);
+  // };
 
   return (
     <div>
@@ -25,9 +25,8 @@ const ScheduleList = ({ schedules }) => {
         <tbody>
           {schedules.map((schedule) => (
             <tr key={schedule._id}>
-              <td onClick={() => handleScheduleClick(schedule)}>
-                {schedule.schedule_name}
-              </td>
+              {/* <td onClick={() => handleScheduleClick(schedule)}> */}
+              <td>{schedule.schedule_name}</td>
               <td>{schedule.start_date}</td>
               <td>{schedule.end_date}</td>
               <td>{schedule.schedule_status}</td>

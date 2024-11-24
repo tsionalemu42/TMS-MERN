@@ -20,7 +20,7 @@ const Menu = () => {
         {menuItems.map((item) => (
           <li key={item.path} style={styles.li}>
             <NavLink
-              to={item.path.replace(":scheduleId", "1")} // Replace dynamic params for navigation
+              to={item.path.replace()} // Replace dynamic params for navigation
               style={styles.link}
               activeStyle={styles.activeLink}
             >
