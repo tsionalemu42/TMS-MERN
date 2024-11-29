@@ -1,8 +1,8 @@
 import React from "react";
 import { NavLink } from "react-router-dom";
-
 const Menu = () => {
   const menuItems = [
+    { path: "/", label: "Dashboard" },
     { path: "/modules", label: "Modules" },
     { path: "/organizations", label: "Organizations" },
     { path: "/trainees", label: "Trainees" },

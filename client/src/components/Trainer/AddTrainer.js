@@ -9,7 +9,7 @@ const AddTrainer = ({ onAdd }) => {
     gender: { en: "", am: "" },
     phone: "",
     email: "",
-    module_id: [], // Store an array for multiple module selections
+    module_id: [],
   });
   const [modules, setModules] = useState([]);
 
@@ -46,17 +46,14 @@ const AddTrainer = ({ onAdd }) => {
     }
   };
 
-  // Handle module selection via checkboxes
   const handleModuleChange = (e) => {
     const { value, checked } = e.target;
 
     setTrainer((prev) => {
       const selectedModules = [...prev.module_id];
       if (checked) {
-        // Add the module ID if the checkbox is checked
         selectedModules.push(value);
       } else {
-        // Remove the module ID if the checkbox is unchecked
         const index = selectedModules.indexOf(value);
         if (index > -1) {
           selectedModules.splice(index, 1);
@@ -78,7 +75,7 @@ const AddTrainer = ({ onAdd }) => {
         gender: { en: "", am: "" },
         phone: "",
         email: "",
-        module_id: [], // Reset after submission
+        module_id: [],
       });
     } catch (error) {
       console.error("Error adding trainer:", error);
@@ -86,79 +83,100 @@ const AddTrainer = ({ onAdd }) => {
   };
 
   return (
-    <form
-      onSubmit={handleSubmit}
-      style={{
-        display: "flex",
-        flexDirection: "column",
-        gap: "20px",
-        width: "400px",
-        margin: "auto",
-      }}
-    >
-      <h2>Add Trainer</h2>
-
-      {/* Personal Information Section */}
-      <div style={{ marginBottom: "20px" }}>
-        <h3>Personal Information</h3>
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px" }}>
+    <form onSubmit={handleSubmit} className="p-3">
+      <div className="row">
+        {/* First Name Fields */}
+        <div className="col-md-6 form-group mb-3">
+          <label htmlFor="first_name.en">First Name (English)</label>
           <input
             type="text"
+            id="first_name.en"
             name="first_name.en"
-            placeholder="First Name (EN)"
+            className="form-control"
+            placeholder="Enter First Name (EN)"
             value={trainer.first_name.en}
             onChange={handleChange}
             required
           />
+        </div>
+        <div className="col-md-6 form-group mb-3">
+          <label htmlFor="first_name.am">First Name (Amharic)</label>
           <input
             type="text"
+            id="first_name.am"
             name="first_name.am"
-            placeholder="ስም (አማርኛ)"
+            className="form-control"
+            placeholder="ስም"
             value={trainer.first_name.am}
             onChange={handleChange}
           />
+        </div>
+
+        {/* Middle Name Fields */}
+        <div className="col-md-6 form-group mb-3">
+          <label htmlFor="middle_name.en">Middle Name (English)</label>
           <input
             type="text"
+            id="middle_name.en"
             name="middle_name.en"
-            placeholder="Middle Name (EN)"
+            className="form-control"
+            placeholder="Enter Middle Name (EN)"
             value={trainer.middle_name.en}
             onChange={handleChange}
           />
+        </div>
+        <div className="col-md-6 form-group mb-3">
+          <label htmlFor="middle_name.am">Middle Name (Amharic)</label>
           <input
             type="text"
+            id="middle_name.am"
             name="middle_name.am"
-            placeholder="የአባት ስም (አማርኛ)"
+            className="form-control"
+            placeholder="የአባት ስም"
             value={trainer.middle_name.am}
             onChange={handleChange}
           />
+        </div>
+
+        {/* Last Name Fields */}
+        <div className="col-md-6 form-group mb-3">
+          <label htmlFor="last_name.en">Last Name (English)</label>
           <input
             type="text"
+            id="last_name.en"
             name="last_name.en"
-            placeholder="Last Name (EN)"
+            className="form-control"
+            placeholder="Enter Last Name (EN)"
             value={trainer.last_name.en}
             onChange={handleChange}
             required
           />
+        </div>
+        <div className="col-md-6 form-group mb-3">
+          <label htmlFor="last_name.am">Last Name (Amharic)</label>
           <input
             type="text"
+            id="last_name.am"
             name="last_name.am"
-            placeholder="የአያት ስም (አማርኛ)"
+            className="form-control"
+            placeholder="የአያት ስም"
             value={trainer.last_name.am}
             onChange={handleChange}
           />
         </div>
       </div>
 
-      {/* Gender Selection Section */}
-      <div style={{ marginBottom: "20px" }}>
-        <h3>Gender</h3>
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px" }}>
+      {/* Gender Fields */}
+      <div className="row">
+        <div className="col-md-6 form-group mb-3">
+          <label htmlFor="gender.en">Gender (English)</label>
           <select
+            id="gender.en"
             name="gender.en"
+            className="form-control"
             value={trainer.gender.en}
             onChange={handleChange}
             required
-            style={{ padding: "8px" }}
           >
             <option value="" disabled>
               Select Gender (EN)
@@ -166,13 +184,16 @@ const AddTrainer = ({ onAdd }) => {
             <option value="Male">Male</option>
             <option value="Female">Female</option>
           </select>
-
+        </div>
+        <div className="col-md-6 form-group mb-3">
+          <label htmlFor="gender.am">Gender (Amharic)</label>
           <select
+            id="gender.am"
             name="gender.am"
+            className="form-control"
             value={trainer.gender.am}
             onChange={handleChange}
             required
-            style={{ padding: "8px" }}
           >
             <option value="" disabled>
               ፆታ ይምረጡ
@@ -183,53 +204,57 @@ const AddTrainer = ({ onAdd }) => {
         </div>
       </div>
 
-      {/* Contact Information Section */}
-      <div style={{ marginBottom: "20px" }}>
-        <h3>Contact Information</h3>
-        <input
-          type="text"
-          name="phone"
-          placeholder="Phone"
-          value={trainer.phone}
-          onChange={handleChange}
-          required
-        />
-        <input
-          type="email"
-          name="email"
-          placeholder="Email"
-          value={trainer.email}
-          onChange={handleChange}
-          required
-        />
+      {/* Contact Information */}
+      <div className="row">
+        <div className="col-md-6 form-group mb-3">
+          <label htmlFor="phone">Phone</label>
+          <input
+            type="text"
+            id="phone"
+            name="phone"
+            className="form-control"
+            placeholder="Enter Phone"
+            value={trainer.phone}
+            onChange={handleChange}
+            required
+          />
+        </div>
+        <div className="col-md-6 form-group mb-3">
+          <label htmlFor="email">Email</label>
+          <input
+            type="email"
+            id="email"
+            name="email"
+            className="form-control"
+            placeholder="Enter Email"
+            value={trainer.email}
+            onChange={handleChange}
+            required
+          />
+        </div>
       </div>
 
-      {/* Module Selection Section */}
-      <div style={{ marginBottom: "20px" }}>
-        <h3>Select Modules</h3>
+      {/* Module Selection */}
+      <div className="form-group mb-3">
+        <label>Select Modules</label>
         {modules.map((module) => (
-          <label key={module._id} style={{ display: "block" }}>
+          <div key={module._id} className="form-check">
             <input
               type="checkbox"
+              id={`module-${module._id}`}
               value={module._id}
+              className="form-check-input"
               checked={trainer.module_id.includes(module._id)}
               onChange={handleModuleChange}
             />
-            {module.module_name}
-          </label>
+            <label htmlFor={`module-${module._id}`} className="form-check-label">
+              {module.module_name}
+            </label>
+          </div>
         ))}
       </div>
 
-      <button
-        type="submit"
-        style={{
-          padding: "10px",
-          backgroundColor: "#4CAF50",
-          color: "white",
-          border: "none",
-          cursor: "pointer",
-        }}
-      >
+      <button type="submit" className="btn btn-primary">
         Add Trainer
       </button>
     </form>

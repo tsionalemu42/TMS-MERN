@@ -21,5 +21,6 @@ router.get("/:id", EnrollmentController.getEnrollmentById);
 router.get("/enrolled/:scheduleId", EnrollmentController.getEnrolledTrainees);
 
 router.post("/unenroll", EnrollmentController.unenrollTrainees); // Unenroll trainees
+//router.get('/unenrolled/:id', unenrollTrainees);
 
 module.exports = router;

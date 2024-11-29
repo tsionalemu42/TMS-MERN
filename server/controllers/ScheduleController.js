@@ -50,18 +50,56 @@ exports.createSchedule = async (req, res) => {
 };
 
 // Get all schedules
+// exports.getAllSchedules = async (req, res) => {
+//   try {
+//     const schedules = await Schedule.find();
+//     res.status(200).json(schedules);
+//   } catch (error) {
+//     res
+//       .status(500)
+//       .json({ message: "Error fetching schedules", error: error.message });
+//   }
+// };
+
+// Get a single schedule by ID
 exports.getAllSchedules = async (req, res) => {
   try {
-    const schedules = await Schedule.find();
+    const schedules = await Schedule.find()
+      .populate("role_id", "role_name") // Populates role_id with role_name
+      .populate({
+        path: "trainer_id", // Populates trainer details
+        select: "first_name middle_name last_name", // Fetch these fields
+      })
+      .populate({
+        path: "room_id", // Populates room details (Training Center, Building, Floor, Room)
+        populate: [
+          {
+            path: "training_center",
+            select: "locationName",
+          },
+          {
+            path: "building",
+            select: "buildingName",
+            populate: {
+              path: "floors",
+              select: "floorNumber",
+              populate: {
+                path: "rooms",
+                select: "roomNumber",
+              },
+            },
+          },
+        ],
+      })
+      .exec(); // Execute the query
+
     res.status(200).json(schedules);
   } catch (error) {
-    res
-      .status(500)
-      .json({ message: "Error fetching schedules", error: error.message });
+    res.status(500).json({ message: "Error fetching schedules", error: error.message });
   }
 };
 
-// Get a single schedule by ID
+
 exports.getScheduleById = async (req, res) => {
   try {
     const { id } = req.params;

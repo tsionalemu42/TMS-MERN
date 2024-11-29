@@ -1,11 +1,15 @@
+// 
+
 import React, { useState, useEffect } from "react";
 import axios from "axios";
 import * as Modules from "../components/Module";
 
 const ModulePage = () => {
   const [modules, setModules] = useState([]);
+  const [showModal, setShowModal] = useState(false); // State to control modal visibility
   const [currentModule, setCurrentModule] = useState(null);
 
+  // Fetch modules on page load
   useEffect(() => {
     fetchModules();
   }, []);
@@ -23,6 +27,18 @@ const ModulePage = () => {
     }
   };
 
+  // Handle adding a new module
+  const handleAddModule = async (newModule) => {
+    try {
+      await axios.post("/api/modules", newModule);
+      setShowModal(false); // Close the modal after successful addition
+      fetchModules(); // Refresh module list
+    } catch (error) {
+      console.error("Error adding module:", error);
+    }
+  };
+
+  // Handle updating a module
   const handleUpdateModule = async (id, updatedName) => {
     try {
       await axios.patch(`/api/modules/${id}`, { module_name: updatedName });
@@ -41,10 +57,23 @@ const ModulePage = () => {
             <div className="col-md-8">
               <div className="card">
                 <div className="card-header">
-                  <h3 className="card-title">Module Management</h3>
+                  <h3 className="card-title" align="center">Module Registration</h3>
+                
                 </div>
                 <div className="card-body">
-                  <Modules.AddModule onAdd={fetchModules} />
+                <button
+                    className="btn btn-primary"
+                    onClick={() => setShowModal(true)} // Toggle modal visibility
+                  >
+                    Add Module
+                  </button>
+                  {/* Show AddModule modal when showModal is true */}
+                  {showModal && (
+                    <Modules.AddModule
+                      onAdd={handleAddModule}
+                      onClose={() => setShowModal(false)} // Close the modal
+                    />
+                  )}
                   {currentModule && (
                     <Modules.UpdateModule
                       currentModule={currentModule}

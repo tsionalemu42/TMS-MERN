@@ -30,11 +30,10 @@ const TrainerList = ({ trainers, onEditClick, onRefresh }) => {
   };
 
   // Filter trainers based on the filter value
-  const filteredTrainers = trainers.filter(
-    (trainer) =>
-      trainer.first_name.en.toLowerCase().includes(filter.toLowerCase()) ||
-      trainer.middle_name.en.toLowerCase().includes(filter.toLowerCase()) ||
-      trainer.last_name.en.toLowerCase().includes(filter.toLowerCase())
+  const filteredTrainers = trainers.filter((trainer) =>
+    `${trainer.first_name.en} ${trainer.middle_name.en} ${trainer.last_name.en}`
+      .toLowerCase()
+      .includes(filter.toLowerCase())
   );
 
   // Handle delete action
@@ -51,8 +50,13 @@ const TrainerList = ({ trainers, onEditClick, onRefresh }) => {
 
   return (
     <div className="card-body">
-      <h2 style={{ textAlign: "center", marginBottom: "20px" }}>Trainer List</h2>
-      <InputGroup className="mb-3" style={{ maxWidth: "400px", margin: "0 auto" }}>
+      <h2 style={{ textAlign: "center", marginBottom: "20px" }}>
+        Trainer List
+      </h2>
+      <InputGroup
+        className="mb-3"
+        style={{ maxWidth: "400px", margin: "0 auto" }}
+      >
         <FormControl
           type="text"
           placeholder="Search Trainers"
@@ -64,14 +68,10 @@ const TrainerList = ({ trainers, onEditClick, onRefresh }) => {
         <thead className="bg-primary text-white">
           <tr>
             <th>#</th>
-            <th>First Name (EN)</th>
-            <th>Middle Name (EN)</th>
-            <th>Last Name (EN)</th>
-            <th>First Name (AM)</th>
-            <th>Middle Name (AM)</th>
-            <th>Last Name (AM)</th>
-            <th>Gender (EN)</th>
-            <th>Gender (AM)</th>
+            <th>Full Name</th>
+            <th>ሙሉ ስም</th>
+            <th>Gender</th>
+            <th>ፆታ</th>
             <th>Phone</th>
             <th>Email</th>
             <th>Modules</th>
@@ -81,7 +81,7 @@ const TrainerList = ({ trainers, onEditClick, onRefresh }) => {
         <tbody>
           {filteredTrainers.length === 0 ? (
             <tr>
-              <td colSpan="13" className="text-center text-muted">
+              <td colSpan="9" className="text-center text-muted">
                 No trainers match the filter
               </td>
             </tr>
@@ -89,12 +89,12 @@ const TrainerList = ({ trainers, onEditClick, onRefresh }) => {
             filteredTrainers.map((trainer, index) => (
               <tr key={trainer._id}>
                 <td>{index + 1}</td>
-                <td>{trainer.first_name.en}</td>
-                <td>{trainer.middle_name.en}</td>
-                <td>{trainer.last_name.en}</td>
-                <td>{trainer.first_name.am}</td>
-                <td>{trainer.middle_name.am}</td>
-                <td>{trainer.last_name.am}</td>
+                <td>
+                  {`${trainer.first_name.en} ${trainer.middle_name.en} ${trainer.last_name.en}`}
+                </td>
+                <td>
+                  {`${trainer.first_name.am} ${trainer.middle_name.am} ${trainer.last_name.am}`}
+                </td>
                 <td>{trainer.gender.en}</td>
                 <td>{trainer.gender.am}</td>
                 <td>{trainer.phone}</td>

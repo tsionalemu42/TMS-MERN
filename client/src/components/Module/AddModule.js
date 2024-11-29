@@ -71,7 +71,7 @@ const AddModule = ({ onAdd }) => {
         />
       </Form.Group>
       <Button variant="primary" type="submit">
-        Add Module
+       Submit
       </Button>
       {error && (
         <Alert variant="danger" className="mt-3">
