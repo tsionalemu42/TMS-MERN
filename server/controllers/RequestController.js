@@ -1,5 +1,5 @@
 const Request = require("../models/Request");
-const Trainee = require("../models/Trainee"); // Assuming you have the Trainee model
+const Trainee = require("../models/Trainee");
 const Schedule = require("../models/Schedule");
 
 // CRUD for Request
@@ -166,52 +166,91 @@ const deleteRequestDetail = async (req, res) => {
 };
 
 // Controller function to filter trainees based on the scheduleId
-const getFilteredTrainees = async (req, res) => {
+const getFilteredTrainees1 = async (req, res) => {
   try {
-    // Extract `scheduleId` from query parameters
     const { scheduleId } = req.query;
 
-    // Validate scheduleId presence
-    if (!scheduleId) {
+    // Validate scheduleId
+    if (!scheduleId || !mongoose.Types.ObjectId.isValid(scheduleId)) {
       return res
         .status(400)
-        .json({ message: "scheduleId query parameter is required." });
+        .json({ message: "Invalid or missing scheduleId." });
     }
 
-    // Fetch the schedule details
+    // Fetch schedule details
     const schedule = await Schedule.findById(scheduleId);
     if (!schedule) {
       return res.status(404).json({ message: "Schedule not found." });
     }
 
-    // Filter requests based on schedule criteria
+    // Fetch requests matching schedule criteria
     const requests = await Request.find({
       "details.training_type": schedule.training_type,
       "details.enroll_status": "Pending",
-      "details.role_id": { $in: schedule.roles }, // Assuming schedule.roles is an array of role IDs
-    }).populate("details.trainee_id", "first_name last_name phone"); // Populate trainee details
+      "details.role_id": schedule.role_id, // Match role_id directly with the schedule
+    }).populate("details.trainee_id", "first_name middle_name last_name phone");
 
-    // Prepare a list of eligible trainees from filtered requests
-    const trainees = requests.flatMap((request) =>
-      request.details
-        .filter((detail) => detail.enroll_status === "Pending")
-        .map((detail) => ({
-          _id: detail.trainee_id?._id, // Use optional chaining to avoid errors
-          first_name: detail.trainee_id?.first_name,
-          last_name: detail.trainee_id?.last_name,
-          phone: detail.trainee_id?.phone,
-          enroll_status: detail.enroll_status,
-        }))
+    // Extract eligible trainees
+    const trainees = requests.flatMap(
+      (request) =>
+        request.details
+          .filter(
+            (detail) =>
+              detail.enroll_status === "Pending" &&
+              detail.role_id.toString() === schedule.role_id.toString() &&
+              detail.training_type.toString() ===
+                schedule.training_type.toString()
+          )
+          .map((detail) => {
+            const trainee = detail.trainee_id;
+            if (!trainee) return null; // Skip if trainee is null or not populated
+            return {
+              _id: trainee._id,
+              full_name: `${trainee.first_name?.en || ""} 
+                        ${trainee.middle_name?.en || ""} 
+                        ${trainee.last_name?.en || ""}`.trim(),
+              phone: trainee.phone || "N/A",
+              enroll_status: detail.enroll_status,
+            };
+          })
+          .filter(Boolean) // Remove any null entries
     );
 
-    // Respond with the list of trainees
-    res.json(trainees);
+    // Respond with trainee data
+    res.status(200).json(trainees);
   } catch (error) {
     console.error("Error fetching filtered trainees:", error);
-    res.status(500).json({ message: "Server error." });
+    res.status(500).json({ message: "Server error. Please try again later." });
   }
 };
 
+const getFilteredRequests = async (req, res) => {
+  const { training_type, role_id, enroll_status } = req.query;
+
+  // Ensure that role_id is converted to ObjectId
+  let roleObjectId;
+  try {
+    roleObjectId = mongoose.Types.ObjectId(role_id);
+  } catch (error) {
+    return res.status(400).json({ message: "Invalid role_id format" });
+  }
+
+  try {
+    const requests = await Request.find({
+      "details.training_type": training_type,
+      "details.role_id": roleObjectId, // Use the converted ObjectId here
+      "details.enroll_status": enroll_status,
+    });
+
+    if (!requests.length) {
+      return res.status(404).json({ message: "No matching requests found." });
+    }
+    res.json(requests);
+  } catch (error) {
+    console.error("Error fetching filtered requests:", error);
+    res.status(500).json({ message: "Error fetching request", error });
+  }
+};
 module.exports = {
   createRequest,
   getAllRequests,
@@ -221,5 +260,5 @@ module.exports = {
   addRequestDetail,
   updateRequestDetail,
   deleteRequestDetail,
-  getFilteredTrainees,
+  getFilteredRequests,
 };

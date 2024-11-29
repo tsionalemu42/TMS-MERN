@@ -1,4 +1,3 @@
-// models/Enrollment.js
 const mongoose = require("mongoose");
 
 const enrollmentSchema = new mongoose.Schema({
@@ -7,24 +6,38 @@ const enrollmentSchema = new mongoose.Schema({
     ref: "Schedule",
     required: true,
   },
-  request_id: [
+  requests: [
     {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "Request",
-      required: true,
+      request_id: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Request",
+        required: true,
+      },
+      trainees: [
+        {
+          trainee_id: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "Trainee",
+            required: true,
+          },
+          status: {
+            type: String,
+            enum: ["Enrolled", "Replaced", "Completed", "Incomplete"],
+            required: true,
+            default: "Enrolled",
+          },
+          certificate_status: {
+            type: String,
+            enum: ["Issued", "Not Issued"],
+            required: true,
+            default: "Not Issued",
+          },
+        },
+      ],
     },
   ],
-  status: {
-    type: String,
-    enum: ["Enrolled", "Replaced", "Completed", "Incomplete"],
-    required: true,
-  },
-  certificate_status: {
-    type: String,
-    enum: ["Issued", "Not Issued"],
-    required: true,
-  },
 });
 
 const Enrollment = mongoose.model("Enrollment", enrollmentSchema);
+
 module.exports = Enrollment;

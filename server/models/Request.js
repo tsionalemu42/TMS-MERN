@@ -7,13 +7,15 @@ const requestDetailSchema = new mongoose.Schema({
     ref: "Trainee",
     required: true,
   },
-  role_id: [
-    { type: mongoose.Schema.Types.ObjectId, ref: "Role", required: true },
-  ],
+  role_id: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "Role",
+    required: true,
+  },
   training_type: { type: String, enum: ["New", "Refreshment"], required: true },
   enroll_status: {
     type: String,
-    enum: ["Pending", "Enrolled"],
+    enum: ["Pending", "Enrolled", "Rejected"],
     required: true,
   },
 });

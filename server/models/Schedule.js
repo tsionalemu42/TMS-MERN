@@ -17,6 +17,7 @@ const scheduleSchema = new mongoose.Schema({
     type: mongoose.Schema.Types.ObjectId, // Reference by ObjectId
     required: true,
   },
+
   training_type: { type: String, enum: ["New", "Refreshment"], required: true },
   schedule_status: {
     type: String,
