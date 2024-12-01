@@ -33,7 +33,7 @@ const Header = () => {
   return (
     <Navbar bg="dark" variant="dark" expand="lg" sticky="top">
       <Container>
-        <Navbar.Brand href="/">Training Management System</Navbar.Brand>
+        <Navbar.Brand href="/"><h3 text-align="center">Training Management System</h3></Navbar.Brand>
       </Container>
     </Navbar>
   );
