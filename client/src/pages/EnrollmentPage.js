@@ -1,73 +1,3 @@
-// import React, { useState } from "react";
-// import EnrollmentForm from "../components/Enrollment/EnrollmentForm";
-// import ScheduleDetail from "../components/Schedule/ScheduleDetail";
-// import UnEnrolledList from "../components/Enrollment/UnEnrolledList";
-
-// const EnrollmentPage = () => {
-//   const [scheduleId, setScheduleId] = useState(null); // Selected schedule ID
-//   const [enrolledTrainees, setEnrolledTrainees] = useState([]); // List of enrolled trainees
-//   const [unenrolledTrainees, setUnenrolledTrainees] = useState([]); // List of unenrolled trainees
-
-//   const handleEnroll = (trainee) => {
-//     // Move trainee from unenrolled to enrolled
-//     setUnenrolledTrainees((prev) =>
-//       prev.filter((t) => t.trainee_id !== trainee.trainee_id)
-//     );
-//     setEnrolledTrainees((prev) => [...prev, trainee]);
-//   };
-
-//   const handleUnenroll = (trainee) => {
-//     // Move trainee from enrolled to unenrolled
-//     setEnrolledTrainees((prev) =>
-//       prev.filter((t) => t.trainee_id !== trainee.trainee_id)
-//     );
-//     setUnenrolledTrainees((prev) => [...prev, trainee]);
-//   };
-
-//   const refreshData = () => {
-//     // This function can be used to refresh the data if needed
-//     setEnrolledTrainees([...enrolledTrainees]); // Force re-render by updating state
-//     setUnenrolledTrainees([...unenrolledTrainees]); // Force re-render by updating state
-//   };
-
-//   return (
-//     <div>
-//       <h1>Enrollment Page</h1>
-//       {/* Schedule Selector */}
-//       <ScheduleDetail
-//         setScheduleId={(id) => {
-//           setScheduleId(id);
-//           // Reset trainee lists when a new schedule is selected
-//           setEnrolledTrainees([]);
-//           setUnenrolledTrainees([]);
-//         }}
-//       />
-
-//       {/* Enrollment Form */}
-//       {scheduleId && (
-//         <EnrollmentForm
-//           scheduleId={scheduleId}
-//           unenrolledTrainees={unenrolledTrainees} // Pass unenrolled trainees
-//           onEnroll={handleEnroll} // Callback to handle enroll
-//         />
-//       )}
-
-//       {/* Enrolled Trainee List */}
-//       {scheduleId && (
-//         <UnEnrolledList
-//           scheduleId={scheduleId}
-//           enrolledTrainees={enrolledTrainees} // Pass enrolled trainees
-//           onUnenroll={handleUnenroll} // Callback to handle unenroll
-//           refreshData={refreshData} // Pass refreshData function to trigger re-render
-//         />
-//       )}
-//     </div>
-//   );
-// };
-
-// export default EnrollmentPage;
-
-
 import EnrollmentForm from "../components/Enrollment/EnrollmentForm";
 import ScheduleDetail from "../components/Schedule/ScheduleDetail";
 import UnEnrolledList from "../components/Enrollment/UnEnrolledList";
@@ -197,7 +127,7 @@ const EnrollmentPage = () => {
           `/api/enrollments/enrolled/${scheduleId}`
         );
         const unenrolledResponse = await axios.get(
-          `/api/enrollments/unenrolled/${scheduleId}`
+          `/api/enrollments/unenrolled`
         );
 
         setEnrolledTrainees(enrolledResponse.data);
