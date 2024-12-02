@@ -65,9 +65,12 @@
 
 import React from "react";
 import { BrowserRouter as Router, Route, Routes } from "react-router-dom";
+import "bootstrap/dist/css/bootstrap.min.css";
+
 import Menu from "./components/Menu";
 import Header from "./components/Header";
 import Footer from "./components/Footer";
+import Dashboard from "./components/Dashboard";
 
 import ModulePage from "./pages/ModulePage";
 import OrganizationPage from "./pages/OrganizationPage";
@@ -92,14 +95,27 @@ const App = () => {
           <Menu />
 
           {/* Main Content */}
-          <div className="flex-grow-1 p-4" style={{ marginLeft: "240px" }}>
+          <div
+            className="flex-grow-1 p-4"
+            style={{
+              marginLeft: "240px", // Matches the width of the sidebar
+              backgroundColor: "#f0f4f8", // Light blue-gray for a fresh and modern look
+              minHeight: "100%", // Ensures it stretches to full height
+              borderTop: "1px solid #dee2e6", // Subtle separation line
+              borderBottom: "1px solid #dee2e6",
+            }}
+          >
             <Routes>
+              <Route path="/" element={<Dashboard />} />
               <Route path="/modules" element={<ModulePage />} />
               <Route path="/organizations" element={<OrganizationPage />} />
               <Route path="/trainees" element={<TraineePage />} />
               <Route path="/roles" element={<RolePage />} />
               <Route path="/trainers" element={<TrainerPage />} />
-              <Route path="/trainingCenters" element={<TrainingCenterPage />} />
+              <Route
+                path="/trainingCenters"
+                element={<TrainingCenterPage />}
+              />
               <Route path="/requests" element={<RequestPage />} />
               <Route path="/schedules" element={<SchedulePage />} />
               <Route
@@ -118,4 +134,3 @@ const App = () => {
 };
 
 export default App;
-
