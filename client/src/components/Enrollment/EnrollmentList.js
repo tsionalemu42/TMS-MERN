@@ -58,7 +58,7 @@ const UnEnrolledList = ({
 
   return (
     <div>
-      <h2>Enrolled Trainees</h2>
+      <h2>Enrolled Trainees1</h2>
       {enrolledTrainees.length > 0 ? (
         <ul>
           {enrolledTrainees.map((trainee) => (

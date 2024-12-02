@@ -5,6 +5,7 @@ import React, { useState, useEffect } from "react";
 import axios from "axios"; // Add this line if axios is used
 import { FaEdit, FaTrash } from "react-icons/fa"; // Add this line if you use the icons
 
+
 // const EnrollmentPage = () => {
 //   const [scheduleId, setScheduleId] = useState(null); // Selected schedule ID
 //   const [enrolledTrainees, setEnrolledTrainees] = useState([]); // List of enrolled trainees

@@ -5,6 +5,7 @@ const Header = () => {
   return (
     <Navbar bg="light" expand="lg" sticky="top">
       <Container>
+
         {/* Logo and Dashboard Brand */}
         <Navbar.Brand href="/" className="d-flex align-items-center">
           <img
@@ -52,6 +53,7 @@ const Header = () => {
             </NavDropdown>
           </Nav>
         </Navbar.Collapse>
+
       </Container>
     </Navbar>
   );
