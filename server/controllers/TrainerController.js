@@ -11,6 +11,27 @@ exports.createTrainer = async (req, res) => {
     }
 };
 
+// Update a trainer
+exports.updateTrainer = async (req, res) => {
+    try {
+        const { id } = req.params;
+        
+        // Ensure module_id is an array
+        if (!Array.isArray(req.body.module_id)) {
+            req.body.module_id = [req.body.module_id];
+        }
+
+        const updatedTrainer = await Trainer.findByIdAndUpdate(id, req.body, { new: true, runValidators: true });
+        if (!updatedTrainer) {
+            return res.status(404).json({ message: 'Trainer not found' });
+        }
+        res.status(200).json(updatedTrainer);
+    } catch (error) {
+        res.status(500).json({ message: 'Error updating trainer', error: error.message });
+    }
+};
+
+
 // Get all trainers
 exports.getAllTrainers = async (req, res) => {
     try {

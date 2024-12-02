@@ -20,7 +20,7 @@ const trainerSchema = new mongoose.Schema({
   },
   phone: { type: String, required: true },
   email: { type: String, required: true },
-  module_id: { type: mongoose.Schema.Types.ObjectId, ref: 'Module', required: true }
+  module_id: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Module', required: true }] // Array to hold multiple module IDs
 });
 
 const Trainer = mongoose.model('Trainer', trainerSchema);

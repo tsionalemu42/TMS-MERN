@@ -1,27 +1,50 @@
 // models/Trainee.js
-const mongoose = require('mongoose');
+const mongoose = require("mongoose");
 
-const traineeSchema = new mongoose.Schema({
-  first_name: {
-    en: { type: String, required: true },
-    am: { type: String, required: true }
+// Schema for trainee job details (organization and responsibility)
+const traineeJobDetailSchema = new mongoose.Schema(
+  {
+    organization_id: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Organization", // Reference to Organization model
+      required: true,
+    },
+    responsibility: { type: String, required: true }, // E.g., "Technical Trainer"
+    description: { type: String, required: false }, // Optional description for responsibility
   },
-  middle_name: {
-    en: { type: String, required: true },
-    am: { type: String, required: true }
-  },
-  last_name: {
-    en: { type: String, required: true },
-    am: { type: String, required: true }
-  },
-  gender: {
-    en: { type: String, required: true },
-    am: { type: String, required: true }
-  },
-  phone: { type: String, required: true },
-  email: { type: String, required: true },
-  national_id: { type: String, required: true }
-});
+  { timestamps: true } // Adds createdAt and updatedAt to job detail schema
+);
 
-const Trainee = mongoose.model('Trainee', traineeSchema);
+// Main Trainee schema
+const traineeSchema = new mongoose.Schema(
+  {
+    first_name: {
+      en: { type: String, required: true },
+      am: { type: String, required: true },
+    },
+    middle_name: {
+      en: { type: String, required: true },
+      am: { type: String, required: true },
+    },
+    last_name: {
+      en: { type: String, required: true },
+      am: { type: String, required: true },
+    },
+    gender: {
+      en: { type: String, required: true },
+      am: { type: String, required: true },
+    },
+    phone: { type: String, required: true, unique: true },
+    email: { type: String, required: true },
+    national_id: { type: String, required: false },
+
+    // Embed job detail schema containing organization and responsibility
+    job_detail: [traineeJobDetailSchema],
+  },
+  { timestamps: true } // Adds createdAt and updatedAt to the main trainee schema
+);
+
+// Compile model
+const Trainee = mongoose.model("Trainee", traineeSchema);
+
 module.exports = Trainee;

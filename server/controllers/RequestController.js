@@ -1,64 +1,264 @@
-const Request = require('../models/Request');
+const Request = require("../models/Request");
+const Trainee = require("../models/Trainee");
+const Schedule = require("../models/Schedule");
+
+// CRUD for Request
 
 // Create a new request
-exports.createRequest = async (req, res) => {
-    try {
-        const newRequest = new Request(req.body);
-        await newRequest.save();
-        res.status(201).json(newRequest);
-    } catch (error) {
-        res.status(500).json({ message: 'Error creating request', error: error.message });
+const createRequest = async (req, res) => {
+  try {
+    const { org_id, request_date, reference_number, details } = req.body;
+
+    if (!org_id || !request_date || !reference_number || !details) {
+      return res
+        .status(400)
+        .json({ message: "Missing required fields", data: req.body });
     }
+
+    if (!Array.isArray(details)) {
+      return res
+        .status(400)
+        .json({ message: "Details should be an array", data: req.body });
+    }
+
+    details.forEach((detail, index) => {
+      if (
+        !detail.trainee_id ||
+        !detail.role_id ||
+        !detail.training_type ||
+        !detail.enroll_status
+      ) {
+        return res.status(400).json({
+          message: `Missing required field in request detail at index ${index}`,
+          detail,
+        });
+      }
+    });
+
+    const newRequest = new Request({
+      org_id,
+      request_date,
+      reference_number,
+      details,
+    });
+
+    const savedRequest = await newRequest.save();
+    res.status(201).json(savedRequest);
+  } catch (error) {
+    console.error("Error creating request:", error);
+    res
+      .status(400)
+      .json({ message: "Error creating request", error: error.message });
+  }
 };
 
 // Get all requests
-exports.getAllRequests = async (req, res) => {
-    try {
-        const requests = await Request.find();
-        res.status(200).json(requests);
-    } catch (error) {
-        res.status(500).json({ message: 'Error fetching requests', error: error.message });
-    }
+const getAllRequests = async (req, res) => {
+  try {
+    const requests = await Request.find()
+      .populate("org_id")
+      .populate("details.trainee_id")
+      .populate("details.role_id");
+    res.status(200).json(requests);
+  } catch (error) {
+    res.status(500).json({ message: "Error fetching requests", error });
+  }
 };
 
 // Get a single request by ID
-exports.getRequestById = async (req, res) => {
-    try {
-        const { id } = req.params;
-        const request = await Request.findById(id);
-        if (!request) {
-            return res.status(404).json({ message: 'Request not found' });
-        }
-        res.status(200).json(request);
-    } catch (error) {
-        res.status(500).json({ message: 'Error fetching request', error: error.message });
-    }
+const getRequestById = async (req, res) => {
+  try {
+    const request = await Request.findById(req.params.id)
+      .populate("org_id")
+      .populate("details.trainee_id")
+      .populate("details.role_id");
+    if (!request) return res.status(404).json({ message: "Request not found" });
+    res.status(200).json(request);
+  } catch (error) {
+    res.status(500).json({ message: "Error fetching request", error });
+  }
 };
 
-// Update a request
-exports.updateRequest = async (req, res) => {
-    try {
-        const { id } = req.params;
-        const updatedRequest = await Request.findByIdAndUpdate(id, req.body, { new: true, runValidators: true });
-        if (!updatedRequest) {
-            return res.status(404).json({ message: 'Request not found' });
-        }
-        res.status(200).json(updatedRequest);
-    } catch (error) {
-        res.status(500).json({ message: 'Error updating request', error: error.message });
-    }
+// Partially update a request by ID
+const updateRequest = async (req, res) => {
+  try {
+    const updatedRequest = await Request.findByIdAndUpdate(
+      req.params.id,
+      { $set: req.body },
+      { new: true, runValidators: true }
+    );
+    if (!updatedRequest)
+      return res.status(404).json({ message: "Request not found" });
+    res.status(200).json(updatedRequest);
+  } catch (error) {
+    res.status(400).json({ message: "Error updating request", error });
+  }
 };
 
-// Delete a request
-exports.deleteRequest = async (req, res) => {
-    try {
-        const { id } = req.params;
-        const deletedRequest = await Request.findByIdAndDelete(id);
-        if (!deletedRequest) {
-            return res.status(404).json({ message: 'Request not found' });
-        }
-        res.status(200).json({ message: 'Request deleted' });
-    } catch (error) {
-        res.status(500).json({ message: 'Error deleting request', error: error.message });
+// Delete a request by ID
+const deleteRequest = async (req, res) => {
+  try {
+    const deletedRequest = await Request.findByIdAndDelete(req.params.id);
+    if (!deletedRequest)
+      return res.status(404).json({ message: "Request not found" });
+    res.status(200).json({ message: "Request deleted successfully" });
+  } catch (error) {
+    res.status(500).json({ message: "Error deleting request", error });
+  }
+};
+
+// CRUD for Request Details (Individual requestDetailSchema)
+
+// Add a request detail to an existing request
+const addRequestDetail = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const request = await Request.findById(id);
+    if (!request) return res.status(404).json({ message: "Request not found" });
+
+    request.details.push(req.body); // req.body should contain trainee_id, role_id, training_type, enroll_status
+    await request.save();
+
+    res.status(201).json(request);
+  } catch (error) {
+    res.status(400).json({ message: "Error adding request detail", error });
+  }
+};
+
+// Partially update a specific request detail in an existing request
+const updateRequestDetail = async (req, res) => {
+  try {
+    const { id, detailId } = req.params;
+    const request = await Request.findById(id);
+    if (!request) return res.status(404).json({ message: "Request not found" });
+
+    const detail = request.details.id(detailId);
+    if (!detail)
+      return res.status(404).json({ message: "Request detail not found" });
+
+    detail.set(req.body); // req.body should contain updated fields for the detail
+    await request.save();
+
+    res.status(200).json(request);
+  } catch (error) {
+    res.status(400).json({ message: "Error updating request detail", error });
+  }
+};
+
+// Delete a specific request detail from an existing request
+const deleteRequestDetail = async (req, res) => {
+  try {
+    const { id, detailId } = req.params;
+    const request = await Request.findById(id);
+    if (!request) return res.status(404).json({ message: "Request not found" });
+
+    const detail = request.details.id(detailId);
+    if (!detail)
+      return res.status(404).json({ message: "Request detail not found" });
+
+    detail.remove();
+    await request.save();
+
+    res.status(200).json({ message: "Request detail deleted successfully" });
+  } catch (error) {
+    res.status(500).json({ message: "Error deleting request detail", error });
+  }
+};
+
+// Controller function to filter trainees based on the scheduleId
+const getFilteredTrainees1 = async (req, res) => {
+  try {
+    const { scheduleId } = req.query;
+
+    // Validate scheduleId
+    if (!scheduleId || !mongoose.Types.ObjectId.isValid(scheduleId)) {
+      return res
+        .status(400)
+        .json({ message: "Invalid or missing scheduleId." });
     }
+
+    // Fetch schedule details
+    const schedule = await Schedule.findById(scheduleId);
+    if (!schedule) {
+      return res.status(404).json({ message: "Schedule not found." });
+    }
+
+    // Fetch requests matching schedule criteria
+    const requests = await Request.find({
+      "details.training_type": schedule.training_type,
+      "details.enroll_status": "Pending",
+      "details.role_id": schedule.role_id, // Match role_id directly with the schedule
+    }).populate("details.trainee_id", "first_name middle_name last_name phone");
+
+    // Extract eligible trainees
+    const trainees = requests.flatMap(
+      (request) =>
+        request.details
+          .filter(
+            (detail) =>
+              detail.enroll_status === "Pending" &&
+              detail.role_id.toString() === schedule.role_id.toString() &&
+              detail.training_type.toString() ===
+                schedule.training_type.toString()
+          )
+          .map((detail) => {
+            const trainee = detail.trainee_id;
+            if (!trainee) return null; // Skip if trainee is null or not populated
+            return {
+              _id: trainee._id,
+              full_name: `${trainee.first_name?.en || ""} 
+                        ${trainee.middle_name?.en || ""} 
+                        ${trainee.last_name?.en || ""}`.trim(),
+              phone: trainee.phone || "N/A",
+              enroll_status: detail.enroll_status,
+            };
+          })
+          .filter(Boolean) // Remove any null entries
+    );
+
+    // Respond with trainee data
+    res.status(200).json(trainees);
+  } catch (error) {
+    console.error("Error fetching filtered trainees:", error);
+    res.status(500).json({ message: "Server error. Please try again later." });
+  }
+};
+
+const getFilteredRequests = async (req, res) => {
+  const { training_type, role_id, enroll_status } = req.query;
+
+  // Ensure that role_id is converted to ObjectId
+  let roleObjectId;
+  try {
+    roleObjectId = mongoose.Types.ObjectId(role_id);
+  } catch (error) {
+    return res.status(400).json({ message: "Invalid role_id format" });
+  }
+
+  try {
+    const requests = await Request.find({
+      "details.training_type": training_type,
+      "details.role_id": roleObjectId, // Use the converted ObjectId here
+      "details.enroll_status": enroll_status,
+    });
+
+    if (!requests.length) {
+      return res.status(404).json({ message: "No matching requests found." });
+    }
+    res.json(requests);
+  } catch (error) {
+    console.error("Error fetching filtered requests:", error);
+    res.status(500).json({ message: "Error fetching request", error });
+  }
+};
+module.exports = {
+  createRequest,
+  getAllRequests,
+  getRequestById,
+  updateRequest,
+  deleteRequest,
+  addRequestDetail,
+  updateRequestDetail,
+  deleteRequestDetail,
+  getFilteredRequests,
 };

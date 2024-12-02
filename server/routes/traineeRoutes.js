@@ -1,13 +1,32 @@
-// routes/traineeRoutes.js
-const express = require('express');
+const express = require("express");
 const router = express.Router();
-const TraineeController = require('../controllers/TraineeController');
+const {
+  createTrainee,
+  getAllTrainees,
+  getTraineeById,
+  updateTrainee,
+  deleteTrainee,
+  addResponsibilityToTrainee,
+  updateResponsibility,
+  deleteResponsibility,
+  getTraineesBySchedule,
+  getTraineeByPhone,
+} = require("../controllers/TraineeController");
 
-// Routes
-router.post('/', TraineeController.createTrainee);
-router.get('/', TraineeController.getAllTrainees);
-router.get('/:id', TraineeController.getTraineeById);
-router.put('/:id', TraineeController.updateTrainee);
-router.delete('/:id', TraineeController.deleteTrainee);
+// Routes for Trainee Management
+router.post("/", createTrainee); // To create a new trainee
+router.get("/", getAllTrainees); // To fetch all trainees
+router.get("/:traineeId", getTraineeById); // To get a specific trainee by ID
+//router.get("/:phone/schedules", getTraineesBySchedule);
+router.get("/phone/:phone/schedules", getTraineesBySchedule);
+router.get("/phone/:phone", getTraineeByPhone);
+
+router.patch("/:traineeId", updateTrainee); // To update a trainee
+router.delete("/:traineeId", deleteTrainee); // To delete a trainee
+
+// Routes for Responsibility Management
+router.post("/:traineeId/add-responsibility", addResponsibilityToTrainee); // To add responsibility to a trainee
+router.patch("/:traineeId/job-detail/:jobDetailId", updateResponsibility); // To update responsibility for a trainee
+router.delete("/:traineeId/job-detail/:jobDetailId", deleteResponsibility); // To delete a responsibility from a trainee
 
 module.exports = router;
