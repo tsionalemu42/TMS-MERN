@@ -9,7 +9,7 @@ const traineeJobDetailSchema = new mongoose.Schema(
       ref: "Organization", // Reference to Organization model
       required: true,
     },
-    responsibility: { type: String, required: true }, // E.g., "Technical Trainer"
+    responsibility: { type: String, required: false }, // E.g., "Technical Trainer"
     description: { type: String, required: false }, // Optional description for responsibility
   },
   { timestamps: true } // Adds createdAt and updatedAt to job detail schema
@@ -35,7 +35,8 @@ const traineeSchema = new mongoose.Schema(
       am: { type: String, required: true },
     },
     phone: { type: String, required: true, unique: true },
-    email: { type: String, required: true },
+    emp_id: { type: String, required: false },
+    email: { type: String, required: false },
     national_id: { type: String, required: false },
 
     // Embed job detail schema containing organization and responsibility
@@ -43,6 +44,7 @@ const traineeSchema = new mongoose.Schema(
   },
   { timestamps: true } // Adds createdAt and updatedAt to the main trainee schema
 );
+traineeSchema.index({ phone: 1 }); // Add this in your Trainee model
 
 // Compile model
 const Trainee = mongoose.model("Trainee", traineeSchema);

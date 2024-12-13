@@ -1,11 +1,14 @@
+
+
 // import React, { useState, useEffect } from "react";
 // import axios from "axios";
 
+
 // const EnrolledList = ({ scheduleId, refreshData }) => {
-//   const [enrolledTrainees, setEnrolledTrainees] = useState([]);
-//   const [selectedTrainees, setSelectedTrainees] = useState([]);
-//   const [loading, setLoading] = useState(false);
-//   const [error, setError] = useState(null);
+//   const [enrolledTrainees, setEnrolledTrainees] = useState([]); // List of enrolled trainees
+//   const [selectedTrainees, setSelectedTrainees] = useState([]); // List of selected trainees for unenrollment
+//   const [loading, setLoading] = useState(false); // Loading state
+//   const [error, setError] = useState(null); // Error state
 
 //   // Fetch enrolled trainees when the scheduleId changes
 //   useEffect(() => {
@@ -23,8 +26,9 @@
 //         })
 //         .finally(() => setLoading(false));
 //     }
-//   }, [scheduleId]);
+//   }, [scheduleId]); // Run effect when scheduleId changes
 
+//   // Handle checkbox changes for selecting/unselecting trainees
 //   const handleCheckboxChange = (traineeId) => {
 //     setSelectedTrainees((prevSelected) => {
 //       if (prevSelected.includes(traineeId)) {
@@ -35,6 +39,7 @@
 //     });
 //   };
 
+//   // Handle unenrollment
 //   const handleUnEnroll = async () => {
 //     if (selectedTrainees.length === 0) {
 //       setError("Please select at least one trainee to unenroll.");
@@ -51,114 +56,22 @@
 //         traineeIds: selectedTrainees,
 //       });
 
-//       // Success feedback (use toast or alert)
+//       // Success feedback
 //       alert("Trainees unenrolled successfully!");
 
 //       // Clear the selection and optionally refresh data in the parent component
 //       setSelectedTrainees([]);
-//       if (refreshData) refreshData(); // Trigger parent component to refresh data
-//     } catch (err) {
-//       console.error("Error unenrolling trainees:", err);
-//       setError("Failed to unenroll trainees. Please try again.");
-//     } finally {
-//       setLoading(false);
-//     }
-//   };
 
-//   return (
-//     <div>
-//       {loading && <p>Loading...</p>}
-//       {error && <p style={{ color: "red" }}>{error}</p>}
-//       <ul>
-//         {enrolledTrainees.map((trainee) => (
-//           <li key={trainee.trainee_id}>
-//             <label>
-//               <input
-//                 type="checkbox"
-//                 checked={selectedTrainees.includes(trainee.trainee_id)}
-//                 onChange={() => handleCheckboxChange(trainee.trainee_id)}
-//               />
-//               {trainee.full_name} - {trainee.phone} (<strong>Status:</strong>{" "}
-//               {trainee.status}, <strong>Certificate:</strong>{" "}
-//               {trainee.certificate_status})
-//             </label>
-//           </li>
-//         ))}
-//       </ul>
-//       {enrolledTrainees.length === 0 && !loading && (
-//         <p>No trainees found for this schedule.</p>
-//       )}
-//       <button
-//         onClick={handleUnEnroll}
-//         disabled={selectedTrainees.length === 0 || loading}
-//       >
-//         {loading ? "Unassigning..." : "Unassign"}
-//       </button>
-//     </div>
-//   );
-// };
-
-// export default EnrolledList;
-
-import React, { useState, useEffect } from "react";
-import axios from "axios";
-
-// const UnEnrolledList = ({ scheduleId, refreshData }) => {
-//   const [enrolledTrainees, setEnrolledTrainees] = useState([]);
-//   const [selectedTrainees, setSelectedTrainees] = useState([]);
-//   const [loading, setLoading] = useState(false);
-//   const [error, setError] = useState(null);
-
-//   // Fetch enrolled trainees when the scheduleId changes
-//   useEffect(() => {
-//     if (scheduleId) {
-//       setLoading(true);
-//       setError(null);
-//       axios
-//         .get(`/api/enrollments/enrolled/${scheduleId}`)
-//         .then((response) => {
-//           setEnrolledTrainees(response.data);
-//         })
-//         .catch((error) => {
-//           console.error("Error fetching enrolled trainees:", error);
-//           setError("Failed to fetch enrolled trainees. Please try again.");
-//         })
-//         .finally(() => setLoading(false));
-//     }
-//   }, [scheduleId]);
-
-//   const handleCheckboxChange = (traineeId) => {
-//     setSelectedTrainees((prevSelected) => {
-//       if (prevSelected.includes(traineeId)) {
-//         return prevSelected.filter((id) => id !== traineeId);
+//       // Optionally refresh the parent component or re-fetch the list of enrolled trainees
+//       if (refreshData) {
+//         refreshData(); // Trigger parent component to refresh data
 //       } else {
-//         return [...prevSelected, traineeId];
+//         // Re-fetch the list of enrolled trainees after unenrollment
+//         const response = await axios.get(
+//           `/api/enrollments/enrolled/${scheduleId}`
+//         );
+//         setEnrolledTrainees(response.data); // Update the list
 //       }
-//     });
-//   };
-
-//   const handleUnEnroll = async () => {
-//     if (selectedTrainees.length === 0) {
-//       setError("Please select at least one trainee to unenroll.");
-//       return;
-//     }
-
-//     try {
-//       setLoading(true);
-//       setError(null);
-
-//       // Make the unenrollment API call
-//       await axios.post(`/api/enrollments/unenroll`, {
-//         scheduleId,
-//         traineeIds: selectedTrainees,
-//       });
-
-//       // Success feedback (use toast or alert)
-//       alert("Trainees unenrolled successfully!");
-
-//       // Clear the selection and optionally refresh data in the parent component
-//       setSelectedTrainees([]);
-//       if (refreshData) refreshData(); // Trigger parent component to refresh data
 //     } catch (err) {
 //       console.error("Error unenrolling trainees:", err);
 //       setError("Failed to unenroll trainees. Please try again.");
@@ -198,12 +111,6 @@ import axios from "axios";
 //                     onChange={() => handleCheckboxChange(trainee.trainee_id)}
 //                   />
 //                   {trainee.full_name}
-//                   {/* - {trainee.phone}
-//                   {/* <br />
-//                   <small className="text-muted">
-//                     <strong>Status:</strong> {trainee.status},{" "}
-//                     <strong>Certificate:</strong> {trainee.certificate_status}
-//                   </small> */}
 //                 </div>
 //               </label>
 //             ))}
@@ -243,11 +150,18 @@ import axios from "axios";
 //   );
 // };
 
-const UnEnrolledList = ({ scheduleId, refreshData }) => {
-  const [enrolledTrainees, setEnrolledTrainees] = useState([]); // List of enrolled trainees
-  const [selectedTrainees, setSelectedTrainees] = useState([]); // List of selected trainees for unenrollment
-  const [loading, setLoading] = useState(false); // Loading state
-  const [error, setError] = useState(null); // Error state
+// export default EnrolledList;
+
+import React, { useState, useEffect } from "react";
+import axios from "axios";
+
+const EnrolledList = ({ scheduleId, refreshData }) => {
+  const [enrolledTrainees, setEnrolledTrainees] = useState([]);
+  const [selectedTrainees, setSelectedTrainees] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
+  const [showConfirm, setShowConfirm] = useState(false); // State for confirmation modal
+  const [successMessage, setSuccessMessage] = useState(null); // Success message state
 
   // Fetch enrolled trainees when the scheduleId changes
   useEffect(() => {
@@ -261,59 +175,62 @@ const UnEnrolledList = ({ scheduleId, refreshData }) => {
         })
         .catch((error) => {
           console.error("Error fetching enrolled trainees:", error);
-          setError("Failed to fetch enrolled trainees. Please try again.");
+          setError(
+            error.response?.data?.message ||
+              "Failed to fetch enrolled trainees. Please try again."
+          );
         })
         .finally(() => setLoading(false));
     }
-  }, [scheduleId]); // Run effect when scheduleId changes
+  }, [scheduleId]);
 
   // Handle checkbox changes for selecting/unselecting trainees
   const handleCheckboxChange = (traineeId) => {
-    setSelectedTrainees((prevSelected) => {
-      if (prevSelected.includes(traineeId)) {
-        return prevSelected.filter((id) => id !== traineeId);
-      } else {
-        return [...prevSelected, traineeId];
-      }
-    });
+    setSelectedTrainees((prevSelected) =>
+      prevSelected.includes(traineeId)
+        ? prevSelected.filter((id) => id !== traineeId)
+        : [...prevSelected, traineeId]
+    );
   };
 
-  // Handle unenrollment
-  const handleUnEnroll = async () => {
+  // Confirm and proceed with unenrollment
+  const confirmUnEnroll = async () => {
+    setShowConfirm(false);
+    setLoading(true);
+    setError(null);
+
     if (selectedTrainees.length === 0) {
       setError("Please select at least one trainee to unenroll.");
+      setLoading(false);
       return;
     }
 
     try {
-      setLoading(true);
-      setError(null);
-
-      // Make the unenrollment API call
       await axios.post(`/api/enrollments/unenroll`, {
         scheduleId,
         traineeIds: selectedTrainees,
       });
 
-      // Success feedback
-      alert("Trainees unenrolled successfully!");
+      // Display success message
+      setSuccessMessage("Trainees unenrolled successfully!");
+      setTimeout(() => setSuccessMessage(null), 5000);
 
-      // Clear the selection and optionally refresh data in the parent component
+      // Clear selection and refresh data
       setSelectedTrainees([]);
-
-      // Optionally refresh the parent component or re-fetch the list of enrolled trainees
       if (refreshData) {
-        refreshData(); // Trigger parent component to refresh data
+        refreshData();
       } else {
-        // Re-fetch the list of enrolled trainees after unenrollment
         const response = await axios.get(
           `/api/enrollments/enrolled/${scheduleId}`
         );
-        setEnrolledTrainees(response.data); // Update the list
+        setEnrolledTrainees(response.data);
       }
     } catch (err) {
       console.error("Error unenrolling trainees:", err);
-      setError("Failed to unenroll trainees. Please try again.");
+      setError(
+        err.response?.data?.message ||
+          "Failed to unenroll trainees. Please try again."
+      );
     } finally {
       setLoading(false);
     }
@@ -321,7 +238,12 @@ const UnEnrolledList = ({ scheduleId, refreshData }) => {
 
   return (
     <div className="container my-4">
-      {/* Display Errors */}
+      {/* Success Message */}
+      {successMessage && (
+        <div className="alert alert-success">{successMessage}</div>
+      )}
+
+      {/* Error Message */}
       {error && <div className="alert alert-danger">{error}</div>}
 
       {/* Loading Spinner */}
@@ -330,11 +252,12 @@ const UnEnrolledList = ({ scheduleId, refreshData }) => {
           <div className="spinner-border text-primary" role="status">
             <span className="visually-hidden">Loading...</span>
           </div>
+          <p className="mt-2">Please wait...</p>
         </div>
       )}
 
       {/* Enrolled Trainees List */}
-      {enrolledTrainees.length > 0 && (
+      {enrolledTrainees.length > 0 && !loading && (
         <div className="mb-4">
           <div className="list-group">
             {enrolledTrainees.map((trainee) => (
@@ -346,6 +269,7 @@ const UnEnrolledList = ({ scheduleId, refreshData }) => {
                   <input
                     type="checkbox"
                     className="form-check-input me-2"
+                    aria-label={`Select ${trainee.full_name}`}
                     checked={selectedTrainees.includes(trainee.trainee_id)}
                     onChange={() => handleCheckboxChange(trainee.trainee_id)}
                   />
@@ -364,10 +288,42 @@ const UnEnrolledList = ({ scheduleId, refreshData }) => {
         </div>
       )}
 
+      {/* Confirmation Modal */}
+      {showConfirm && (
+        <div className="modal show" style={{ display: "block" }}>
+          <div className="modal-dialog">
+            <div className="modal-content">
+              <div className="modal-header">
+                <h5 className="modal-title">Confirm Unenrollment</h5>
+                <button
+                  type="button"
+                  className="btn-close"
+                  onClick={() => setShowConfirm(false)}
+                ></button>
+              </div>
+              <div className="modal-body">
+                Are you sure you want to unenroll the selected trainees?
+              </div>
+              <div className="modal-footer">
+                <button
+                  className="btn btn-secondary"
+                  onClick={() => setShowConfirm(false)}
+                >
+                  Cancel
+                </button>
+                <button className="btn btn-danger" onClick={confirmUnEnroll}>
+                  Confirm
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Unassign Button */}
       <div className="text-end">
         <button
-          onClick={handleUnEnroll}
+          onClick={() => setShowConfirm(true)}
           className="btn btn-danger"
           disabled={selectedTrainees.length === 0 || loading}
         >
@@ -389,4 +345,4 @@ const UnEnrolledList = ({ scheduleId, refreshData }) => {
   );
 };
 
-export default UnEnrolledList;
+export default EnrolledList;

@@ -27,7 +27,7 @@ const requestSchema = new mongoose.Schema({
     required: true,
   },
   request_date: { type: Date, required: true },
-  reference_number: { type: String, required: true },
+  reference_number: { type: String },
   //request_details: { type: String, required: true },
   details: [requestDetailSchema], // Embedding request details
 });
