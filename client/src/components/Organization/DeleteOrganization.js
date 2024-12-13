@@ -4,7 +4,9 @@ import axios from 'axios';
 const DeleteOrganization = ({ organizationId, onDelete }) => {
     const handleDelete = async () => {
         try {
-            await axios.delete(`/api/organizations/${organizationId}`);
+            const response =await axios.delete(`/api/organizations/${organizationId}`);
+            alert(response.data.message || 'Organization deleted successfully');
+
             onDelete();
         } catch (error) {
             console.error('Error deleting organization:', error);
@@ -19,3 +21,4 @@ const DeleteOrganization = ({ organizationId, onDelete }) => {
 };
 
 export default DeleteOrganization;
+
