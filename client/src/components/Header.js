@@ -5,7 +5,6 @@ const Header = () => {
   return (
     <Navbar bg="light" expand="lg" sticky="top">
       <Container>
-
         {/* Logo and Dashboard Brand */}
         <Navbar.Brand href="/" className="d-flex align-items-center">
           <img
@@ -16,7 +15,7 @@ const Header = () => {
           <span
             style={{ fontSize: "1.3rem", fontWeight: "bold", color: "#333" }}
           >
-            TMS
+            IFMIS - Training Management System/ITMS/
           </span>
         </Navbar.Brand>
 
@@ -53,7 +52,6 @@ const Header = () => {
             </NavDropdown>
           </Nav>
         </Navbar.Collapse>
-
       </Container>
     </Navbar>
   );

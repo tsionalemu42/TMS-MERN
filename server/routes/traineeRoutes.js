@@ -2,6 +2,7 @@ const express = require("express");
 const router = express.Router();
 const {
   createTrainee,
+  createOrUpdateTrainee,
   getAllTrainees,
   getTraineeById,
   updateTrainee,
@@ -14,7 +15,9 @@ const {
 } = require("../controllers/TraineeController");
 
 // Routes for Trainee Management
-router.post("/", createTrainee); // To create a new trainee
+//router.post("/", createTrainee); // To create a new trainee
+router.post("/", createOrUpdateTrainee);
+
 router.get("/", getAllTrainees); // To fetch all trainees
 router.get("/:traineeId", getTraineeById); // To get a specific trainee by ID
 //router.get("/:phone/schedules", getTraineesBySchedule);

@@ -74,7 +74,7 @@ import Dashboard from "./components/Dashboard";
 
 import ModulePage from "./pages/ModulePage";
 import OrganizationPage from "./pages/OrganizationPage";
-import TraineePage from "./pages/TraineePage";
+import TraineeAllPage from "./pages/TraineeAllPage";
 import RolePage from "./pages/RolePage";
 import TrainerPage from "./pages/TrainerPage";
 import TrainingCenterPage from "./pages/TrainingManagementPage";
@@ -109,13 +109,10 @@ const App = () => {
               <Route path="/" element={<Dashboard />} />
               <Route path="/modules" element={<ModulePage />} />
               <Route path="/organizations" element={<OrganizationPage />} />
-              <Route path="/trainees" element={<TraineePage />} />
+              <Route path="/trainees" element={<TraineeAllPage />} />
               <Route path="/roles" element={<RolePage />} />
               <Route path="/trainers" element={<TrainerPage />} />
-              <Route
-                path="/trainingCenters"
-                element={<TrainingCenterPage />}
-              />
+              <Route path="/trainingCenters" element={<TrainingCenterPage />} />
               <Route path="/requests" element={<RequestPage />} />
               <Route path="/schedules" element={<SchedulePage />} />
               <Route

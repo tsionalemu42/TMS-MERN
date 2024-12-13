@@ -1,168 +1,11 @@
-// import React, { useEffect, useState } from "react";
-// import axios from "axios";
-// import TraineeScheduleHistory from "../Trainee/TraineeScheduleHistory";
-// import Modal from "react-modal";
-// import TraineePage from "../../pages/TraineePage";
-
-// const RequestDetailForm = ({ detail, onChange, onRemove }) => {
-//   const [roles, setRoles] = useState([]);
-//   const [phone, setPhone] = useState("");
-//   const [isModalOpen, setIsModalOpen] = useState(false);
-//   const [traineeData, setTraineeData] = useState(null);
-//   const [errorMessage, setErrorMessage] = useState("");
-//   const [showTraineePage, setShowTraineePage] = useState(false);
-
-//   useEffect(() => {
-//     const fetchRoles = async () => {
-//       try {
-//         const response = await axios.get("/api/roles");
-//         setRoles(response.data);
-//       } catch (error) {
-//         console.error("Error fetching roles:", error);
-//       }
-//     };
-
-//     fetchRoles();
-
-//     if (!detail.enroll_status) {
-//       onChange({ ...detail, enroll_status: "Pending" });
-//     }
-//   }, [detail, onChange]);
-
-//   const fetchTrainee = async (phone) => {
-//     try {
-//       const response = await axios.get(`/api/trainees/phone/${phone}`);
-//       if (response.data && response.data.trainee) {
-//         const { fullName, trainee_id, isAvailable } = response.data.trainee;
-//         setTraineeData({ fullName, isAvailable });
-//         setErrorMessage("");
-//         setShowTraineePage(false);
-
-//         // Update the form state with the fetched trainee_id
-//         handleFieldChange("trainee_id", trainee_id);
-//       } else {
-//         setTraineeData(null);
-//         setErrorMessage("Trainee not found");
-//         setShowTraineePage(true);
-//       }
-//     } catch (error) {
-//       console.error("Error fetching trainee data:", error);
-//       setTraineeData(null);
-//       setErrorMessage("Failed to fetch trainee data");
-//       setShowTraineePage(true);
-//     }
-//   };
-
-//   const handleFieldChange = (field, value) => {
-//     onChange({ ...detail, [field]: value });
-//   };
-
-//   const handleTabPress = (e) => {
-//     if (e.key === "Tab" && phone) {
-//       e.preventDefault();
-//       setIsModalOpen(true);
-//       fetchTrainee(phone);
-//     }
-//   };
-
-//   return (
-//     <div
-//       style={{
-//         border: "1px solid #ccc",
-//         padding: "10px",
-//         marginBottom: "10px",
-//         position: "relative",
-//       }}
-//     >
-//       <label>Phone Number:</label>
-//       <input
-//         type="text"
-//         placeholder="Enter Phone Number"
-//         value={phone}
-//         onChange={(e) => setPhone(e.target.value)}
-//         onKeyDown={handleTabPress}
-//       />
-
-//       <label>Trainee Name:</label>
-//       <input
-//         type="text"
-//         value={traineeData?.fullName || ""}
-//         onChange={(e) => handleFieldChange("trainee_id", e.target.value)} // This is not needed because we will set trainee_id after fetch
-//         required
-//       />
-
-//       <label>Role:</label>
-//       <select
-//         value={detail.role_id}
-//         onChange={(e) => handleFieldChange("role_id", [e.target.value])}
-//         required
-//       >
-//         <option value="">Select Role</option>
-//         {roles.map((role) => (
-//           <option key={role._id} value={role._id}>
-//             {role.role_name}
-//           </option>
-//         ))}
-//       </select>
-
-//       <label>Training Type:</label>
-//       <select
-//         value={detail.training_type}
-//         onChange={(e) => handleFieldChange("training_type", e.target.value)}
-//         required
-//       >
-//         <option value="">Select Type</option>
-//         <option value="New">New</option>
-//         <option value="Refreshment">Refreshment</option>
-//       </select>
-
-//       <button
-//         type="button"
-//         onClick={onRemove}
-//         style={{
-//           marginTop: "10px",
-//           backgroundColor: "#ff4d4d",
-//           color: "#fff",
-//           border: "none",
-//           padding: "5px 10px",
-//           cursor: "pointer",
-//         }}
-//       >
-//         x
-//       </button>
-
-//       <Modal
-//         isOpen={isModalOpen}
-//         onRequestClose={() => setIsModalOpen(false)}
-//         contentLabel="Trainee Schedule History"
-//         style={{ content: { width: "80%", margin: "auto" } }}
-//       >
-//         <button onClick={() => setIsModalOpen(false)}>Close</button>
-//         {showTraineePage ? (
-//           <TraineePage />
-//         ) : (
-//           <TraineeScheduleHistory phone={phone} />
-//         )}
-//       </Modal>
-//     </div>
-//   );
-// };
-
-// export default RequestDetailForm;
-
 import React, { useEffect, useState } from "react";
 import axios from "axios";
-import TraineeScheduleHistory from "../Trainee/TraineeScheduleHistory";
 import Modal from "react-modal";
+import TraineeScheduleHistory from "../Trainee/TraineeScheduleHistory";
 import TraineePage from "../../pages/TraineePage";
 
-const RequestDetailForm = ({ detail, onChange, onRemove }) => {
+const useRoles = () => {
   const [roles, setRoles] = useState([]);
-  const [phone, setPhone] = useState("");
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [traineeData, setTraineeData] = useState(null);
-  const [errorMessage, setErrorMessage] = useState("");
-  const [showTraineePage, setShowTraineePage] = useState(false);
 
   useEffect(() => {
     const fetchRoles = async () => {
@@ -173,24 +16,44 @@ const RequestDetailForm = ({ detail, onChange, onRemove }) => {
         console.error("Error fetching roles:", error);
       }
     };
-
     fetchRoles();
+  }, []);
 
+  return roles;
+};
+
+const RequestDetailForm = ({
+  detail,
+  onChange,
+  onRemove,
+  orgId,
+  requestFormStatus,
+}) => {
+  const roles = useRoles();
+  const [phone, setPhone] = useState("");
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [traineeData, setTraineeData] = useState(null);
+  const [errorMessage, setErrorMessage] = useState("");
+  const [showTraineePage, setShowTraineePage] = useState(false);
+
+  useEffect(() => {
     if (!detail.enroll_status) {
       onChange({ ...detail, enroll_status: "Pending" });
     }
   }, [detail, onChange]);
 
-  const fetchTrainee = async (phone) => {
+  const enforcePhoneFormat = (value) => {
+    return value.startsWith("+251") ? value : `+251${value.replace(/^0/, "")}`;
+  };
+
+  const fetchTrainee = async (formattedPhone) => {
     try {
-      const response = await axios.get(`/api/trainees/phone/${phone}`);
-      if (response.data && response.data.trainee) {
+      const response = await axios.get(`/api/trainees/phone/${formattedPhone}`);
+      if (response.data?.trainee) {
         const { fullName, trainee_id, isAvailable } = response.data.trainee;
         setTraineeData({ fullName, isAvailable });
         setErrorMessage("");
         setShowTraineePage(false);
-
-        // Update the form state with the fetched trainee_id
         handleFieldChange("trainee_id", trainee_id);
       } else {
         setTraineeData(null);
@@ -206,59 +69,104 @@ const RequestDetailForm = ({ detail, onChange, onRemove }) => {
   };
 
   const handleFieldChange = (field, value) => {
-    onChange({ ...detail, [field]: value });
+    const updatedDetail = { ...detail, [field]: value };
+    onChange(updatedDetail);
   };
 
   const handleTabPress = (e) => {
     if (e.key === "Tab" && phone) {
       e.preventDefault();
+      const formattedPhone = enforcePhoneFormat(phone);
+      setPhone(formattedPhone);
       setIsModalOpen(true);
-      fetchTrainee(phone);
+      fetchTrainee(formattedPhone);
     }
   };
+
+  const handleSubmitNewTrainee = () => {
+    console.log("Submitting form with values:", { phone, orgId });
+    if (!requestFormStatus) {
+      alert("Please fulfill RequestForm requirements first.");
+      return;
+    }
+  
+    if (!phone || !orgId ) {
+      setErrorMessage("Phone, organization ID, and responsibility are required fields.");
+      return;
+    }
+    
+    setShowTraineePage(false);
+    setIsModalOpen(false);
+  };
+  
 
   return (
     <div
       style={{
-        border: "1px solid #ccc",
-        padding: "10px",
-        marginBottom: "10px",
-        position: "relative",
+        border: "1px solid #ddd",
+        borderRadius: "8px",
+        padding: "15px",
+        marginBottom: "15px",
+        backgroundColor: "#f0f4f8",
       }}
     >
       <div style={{ display: "flex", flexWrap: "wrap", gap: "10px" }}>
-        <div style={{ flex: "1", minWidth: "200px" }}>
-          <label>Phone Number:</label>
+        {/* Phone Input */}
+        <div style={{ flex: "1", maxWidth: "150px" }}>
+          <label style={{ fontSize: "14px", fontWeight: "bold" }}>Phone:</label>
           <input
             type="text"
-            placeholder="Enter Phone Number"
+            placeholder="Phone"
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
             onKeyDown={handleTabPress}
-            style={{ width: "100%", padding: "5px", marginTop: "5px" }}
+            style={{
+              width: "100%",
+              padding: "6px",
+              borderRadius: "4px",
+              border: "1px solid #ccc",
+              marginTop: "5px",
+              fontSize: "13px",
+            }}
           />
         </div>
 
-        <div style={{ flex: "1", minWidth: "200px" }}>
-          <label>Trainee Name:</label>
+        {/* Name Display */}
+        <div style={{ flex: "1", maxWidth: "200px" }}>
+          <label style={{ fontSize: "14px", fontWeight: "bold" }}>Name:</label>
           <input
             type="text"
             value={traineeData?.fullName || ""}
-            onChange={(e) => handleFieldChange("trainee_id", e.target.value)} // This is not needed, as trainee_id will be set after fetch
-            required
-            style={{ width: "100%", padding: "5px", marginTop: "5px" }}
+            readOnly
+            style={{
+              width: "100%",
+              padding: "6px",
+              borderRadius: "4px",
+              border: "1px solid #ccc",
+              marginTop: "5px",
+              fontSize: "13px",
+              backgroundColor: "#f1f1f1",
+            }}
           />
         </div>
 
-        <div style={{ flex: "1", minWidth: "200px" }}>
-          <label>Role:</label>
+        {/* Role Selection */}
+        <div style={{ flex: "1", maxWidth: "200px" }}>
+          <label style={{ fontSize: "14px", fontWeight: "bold" }}>Role:</label>
           <select
             value={detail.role_id}
             onChange={(e) => handleFieldChange("role_id", [e.target.value])}
             required
-            style={{ width: "100%", padding: "5px", marginTop: "5px" }}
+            style={{
+              width: "100%",
+              padding: "6px",
+              borderRadius: "4px",
+              border: "1px solid #ccc",
+              marginTop: "5px",
+              fontSize: "13px",
+            }}
           >
-            <option value="">Select Role</option>
+            <option value="">Role</option>
             {roles.map((role) => (
               <option key={role._id} value={role._id}>
                 {role.role_name}
@@ -267,26 +175,32 @@ const RequestDetailForm = ({ detail, onChange, onRemove }) => {
           </select>
         </div>
 
-        <div style={{ flex: "1", minWidth: "200px" }}>
-          <label>Training Type:</label>
+        {/* Training Type */}
+        <div style={{ flex: "1", maxWidth: "150px" }}>
+          <label style={{ fontSize: "14px", fontWeight: "bold" }}>
+            Training:
+          </label>
           <select
             value={detail.training_type}
             onChange={(e) => handleFieldChange("training_type", e.target.value)}
             required
-            style={{ width: "100%", padding: "5px", marginTop: "5px" }}
+            style={{
+              width: "100%",
+              padding: "6px",
+              borderRadius: "4px",
+              border: "1px solid #ccc",
+              marginTop: "5px",
+              fontSize: "13px",
+            }}
           >
-            <option value="">Select Type</option>
+            <option value="">Type</option>
             <option value="New">New</option>
             <option value="Refreshment">Refreshment</option>
           </select>
         </div>
-        <div
-          style={{
-            marginTop: "10px",
-            display: "flex",
-            justifyContent: "flex-end",
-          }}
-        >
+
+        {/* Remove Button */}
+        <div style={{ display: "flex", alignItems: "flex-end" }}>
           <button
             type="button"
             onClick={onRemove}
@@ -294,39 +208,55 @@ const RequestDetailForm = ({ detail, onChange, onRemove }) => {
               backgroundColor: "#ff4d4d",
               color: "#fff",
               border: "none",
-
-              marginTop: "20px",
-              marginBottom: "5px",
+              borderRadius: "4px",
+              padding: "6px 12px",
+              fontSize: "13px",
               cursor: "pointer",
             }}
           >
-            x
+            Remove
           </button>
         </div>
       </div>
 
+      {/* Modal for Trainee Information */}
       <Modal
         isOpen={isModalOpen}
         onRequestClose={() => setIsModalOpen(false)}
-        contentLabel="Trainee Schedule History"
+        contentLabel="Trainee Details"
         style={{
           content: {
             width: "80%",
+            maxHeight: "90vh",
             margin: "auto",
             padding: "20px",
-            borderRadius: "8px",
-            boxShadow: "0 4px 8px rgba(0, 0, 0, 0.1)",
+            borderRadius: "12px",
+            boxShadow: "0 4px 12px rgba(0, 0, 0, 0.15)",
+          },
+          overlay: {
+            backgroundColor: "rgba(0, 0, 0, 0.5)",
           },
         }}
       >
         <button
-          className="btn btn-secondary"
           onClick={() => setIsModalOpen(false)}
+          style={{
+            marginBottom: "15px",
+            backgroundColor: "#007bff",
+            color: "#fff",
+            padding: "6px 12px",
+            border: "none",
+            borderRadius: "4px",
+          }}
         >
           Close
         </button>
         {showTraineePage ? (
-          <TraineePage />
+          <TraineePage
+            phone={phone}
+            org_id={orgId}
+            onSubmit={handleSubmitNewTrainee}
+          />
         ) : (
           <TraineeScheduleHistory phone={phone} />
         )}
