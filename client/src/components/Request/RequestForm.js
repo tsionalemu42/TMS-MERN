@@ -1,3 +1,194 @@
+// import React, { useState, useEffect } from "react";
+// import RequestDetailForm from "./RequestDetailForm";
+// import axios from "axios";
+// import { v4 as uuidv4 } from "uuid";
+
+// const RequestForm = ({ onSubmit, currentRequest }) => {
+//   const [orgId, setOrgId] = useState(currentRequest?.org_id || "");
+//   const [requestDate, setRequestDate] = useState(
+//     currentRequest?.request_date || ""
+//   );
+//   const [referenceNumber, setReferenceNumber] = useState(
+//     currentRequest?.reference_number || ""
+//   );
+//   const [details, setDetails] = useState(
+//     (currentRequest?.details || []).map((detail) => ({
+//       ...detail,
+//       key: uuidv4(),
+//     }))
+//   );
+//   const [organizations, setOrganizations] = useState([]);
+//   const [loading, setLoading] = useState(false);
+//   const [error, setError] = useState("");
+
+//   useEffect(() => {
+//     const fetchOrganizations = async () => {
+//       setLoading(true);
+//       try {
+//         const { data } = await axios.get("/api/organizations");
+//         setOrganizations(data);
+//       } catch (err) {
+//         setError("Failed to fetch organizations. Please try again.");
+//       } finally {
+//         setLoading(false);
+//       }
+//     };
+//     fetchOrganizations();
+//   }, []);
+
+//   const handleAddDetail = () => {
+//     const lastDetail = details[details.length - 1];
+//     if (
+//       lastDetail &&
+//       (!lastDetail.trainee_id ||
+//         !lastDetail.role_id.length ||
+//         !lastDetail.training_type)
+//     ) {
+//       alert("Please complete the last detail before adding a new one.");
+//       return;
+//     }
+
+//     setDetails((prev) => [
+//       ...prev,
+//       {
+//         key: uuidv4(),
+//         trainee_id: "",
+//         role_id: [],
+//         training_type: "",
+//         enroll_status: "Pending",
+//       },
+//     ]);
+//   };
+
+//   const handleDetailChange = (index, updatedDetail) => {
+//     setDetails((prev) =>
+//       prev.map((detail, i) => (i === index ? updatedDetail : detail))
+//     );
+//   };
+
+//   const handleRemoveDetail = (index) => {
+//     setDetails((prev) => prev.filter((_, i) => i !== index));
+//   };
+
+//   const handleSubmit = async (e) => {
+//     e.preventDefault();
+
+//     const isValid = details.every(
+//       (detail) =>
+//         detail.trainee_id &&
+//         detail.role_id.length &&
+//         detail.training_type &&
+//         detail.enroll_status
+//     );
+
+//     if (!orgId || !requestDate || !referenceNumber || !isValid) {
+//       alert("Please fill all fields and validate details.");
+//       return;
+//     }
+
+//     try {
+//       setLoading(true);
+//       await onSubmit({
+//         org_id: orgId,
+//         request_date: requestDate,
+//         reference_number: referenceNumber,
+//         details,
+//       });
+//       alert("Request submitted successfully!");
+//     } catch (err) {
+//       alert("Failed to submit request. Please try again.");
+//     } finally {
+//       setLoading(false);
+//     }
+//   };
+
+//   return (
+//     <div
+//       style={{
+//         border: "1px solid #ddd",
+//         borderRadius: "8px",
+//         padding: "15px",
+//         backgroundColor: "#f0f4f8",
+//       }}
+//     >
+//       <form onSubmit={handleSubmit}>
+//         {/* Organization Select */}
+//         <div>
+//           <label>Organization:</label>
+//           {loading ? (
+//             <p>Loading organizations...</p>
+//           ) : error ? (
+//             <p style={{ color: "red" }}>{error}</p>
+//           ) : (
+//             <select
+//               value={orgId}
+//               onChange={(e) => setOrgId(e.target.value)}
+//               required
+//             >
+//               <option value="">Select Organization</option>
+//               {organizations.map((org) => (
+//                 <option key={org._id} value={org._id}>
+//                   {org.org_name_eng}
+//                 </option>
+//               ))}
+//             </select>
+//           )}
+//         </div>
+
+//         {/* Request Date */}
+//         <div>
+//           <label>Request Date:</label>
+//           <input
+//             type="date"
+//             value={requestDate}
+//             onChange={(e) => setRequestDate(e.target.value)}
+//             required
+//           />
+//         </div>
+
+//         {/* Reference Number */}
+//         <div>
+//           <label>Reference Number:</label>
+//           <input
+//             type="text"
+//             value={referenceNumber}
+//             onChange={(e) => setReferenceNumber(e.target.value)}
+//             required
+//           />
+//         </div>
+
+//         {/* Details */}
+//         <h4>Request Details</h4>
+//         {details.map((detail, index) => (
+//           <RequestDetailForm
+//             key={detail.key}
+//             detail={detail}
+//             orgId={orgId}
+//             onChange={(updatedDetail) =>
+//               handleDetailChange(index, updatedDetail)
+//             }
+//             onRemove={() => handleRemoveDetail(index)}
+//           />
+//         ))}
+
+//         {/* Buttons */}
+//         <button
+//           type="button"
+//           onClick={handleAddDetail}
+//           disabled={!orgId || !requestDate}
+//         >
+//           Add Detail
+//         </button>
+//         <button type="submit" disabled={loading}>
+//           Submit
+//         </button>
+//       </form>
+//     </div>
+//   );
+// };
+
+// export default RequestForm;
+
 import React, { useState, useEffect } from "react";
 import RequestDetailForm from "./RequestDetailForm";
 import axios from "axios";

@@ -1,0 +1,5 @@
+# Export mongo db
+ & 'C:\Program Files\MongoDB\Tools\bin\mongodump.exe' --uri="mongodb://127.0.0.1:27017" --db=tmsmongodb --out=./dump
+
+# Restore to new db
+ & 'C:\Program Files\MongoDB\Tools\bin\mongorestore.exe' --uri="mongodb://127.0.0.1:27017" --db=tmsmongodb ./dump/tmsmongodb

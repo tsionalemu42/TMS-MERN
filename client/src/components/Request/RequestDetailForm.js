@@ -89,16 +89,17 @@ const RequestDetailForm = ({
       alert("Please fulfill RequestForm requirements first.");
       return;
     }
-  
-    if (!phone || !orgId ) {
-      setErrorMessage("Phone, organization ID, and responsibility are required fields.");
+
+    if (!phone || !orgId) {
+      setErrorMessage(
+        "Phone, organization ID, and responsibility are required fields."
+      );
       return;
     }
-    
+
     setShowTraineePage(false);
     setIsModalOpen(false);
   };
-  
 
   return (
     <div
