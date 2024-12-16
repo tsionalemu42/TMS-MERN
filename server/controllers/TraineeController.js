@@ -37,90 +37,90 @@ const mongoose = require("mongoose");
 //   }
 // };
 
-const createTrainee = async (req, res) => {
-  const {
-    first_name_en,
-    first_name_am,
-    middle_name_en,
-    middle_name_am,
-    last_name_en,
-    last_name_am,
-    gender_en,
-    gender_am,
-    phone,
-    emp_id,
-    email,
-    national_id,
-    organization_id,
-    responsibility,
-    description,
-  } = req.body;
+// const createTrainee = async (req, res) => {
+//   const {
+//     first_name_en,
+//     first_name_am,
+//     middle_name_en,
+//     middle_name_am,
+//     last_name_en,
+//     last_name_am,
+//     gender_en,
+//     gender_am,
+//     phone,
+//     emp_id,
+//     email,
+//     national_id,
+//     organization_id,
+//     responsibility,
+//     description,
+//   } = req.body;
 
-  try {
-    // Validate required fields
-    if (!phone || !first_name_en || !middle_name_en || !last_name_en) {
-      return res.status(400).json({
-        message: "Phone, first name, middle name, and last name are required.",
-      });
-    }
+//   try {
+//     // Validate required fields
+//     if (!phone || !first_name_en || !middle_name_en || !last_name_en) {
+//       return res.status(400).json({
+//         message: "Phone, first name, middle name, and last name are required.",
+//       });
+//     }
 
-    // Check if a trainee with the same phone number already exists
-    const existingTrainee = await Trainee.findOne({ phone });
-    if (existingTrainee) {
-      return res.status(400).json({ message: "Phone number already exists." });
-    }
+//     // Check if a trainee with the same phone number already exists
+//     const existingTrainee = await Trainee.findOne({ phone });
+//     if (existingTrainee) {
+//       return res.status(400).json({ message: "Phone number already exists." });
+//     }
 
-    // Validate organization_id if it's required
-    if (!organization_id) {
-      return res.status(400).json({ message: "Organization ID is required." });
-    }
+//     // Validate organization_id if it's required
+//     if (!organization_id) {
+//       return res.status(400).json({ message: "Organization ID is required." });
+//     }
 
-    // Prepare the job_detail array with organization_id, responsibility, and description
-    const jobDetail = [
-      {
-        organization_id,
-        responsibility,
-        description,
-      },
-    ];
+//     // Prepare the job_detail array with organization_id, responsibility, and description
+//     const jobDetail = [
+//       {
+//         organization_id,
+//         responsibility,
+//         description,
+//       },
+//     ];
 
-    // Create a new trainee with the job detail and other personal info
-    const newTrainee = new Trainee({
-      first_name: {
-        en: first_name_en,
-        am: first_name_am,
-      },
-      middle_name: {
-        en: middle_name_en,
-        am: middle_name_am,
-      },
-      last_name: {
-        en: last_name_en,
-        am: last_name_am,
-      },
-      gender: {
-        en: gender_en,
-        am: gender_am,
-      },
-      phone,
-      emp_id,
-      email,
-      national_id,
-      job_detail: jobDetail, // Include the job_detail array
-    });
+//     // Create a new trainee with the job detail and other personal info
+//     const newTrainee = new Trainee({
+//       first_name: {
+//         en: first_name_en,
+//         am: first_name_am,
+//       },
+//       middle_name: {
+//         en: middle_name_en,
+//         am: middle_name_am,
+//       },
+//       last_name: {
+//         en: last_name_en,
+//         am: last_name_am,
+//       },
+//       gender: {
+//         en: gender_en,
+//         am: gender_am,
+//       },
+//       phone,
+//       emp_id,
+//       email,
+//       national_id,
+//       job_detail: jobDetail, // Include the job_detail array
+//     });
 
-    // Save the trainee to the database
-    const savedTrainee = await newTrainee.save();
+//     // Save the trainee to the database
+//     const savedTrainee = await newTrainee.save();
 
-    // Return the created trainee in the response
-    res.status(201).json(savedTrainee);
-  } catch (error) {
-    console.error("Error creating trainee:", error);
-    res
-      .status(500)
-      .json({ message: "Failed to create trainee", error: error.message });
-  }
-};
+//     // Return the created trainee in the response
+//     res.status(201).json(savedTrainee);
+//   } catch (error) {
+//     console.error("Error creating trainee:", error);
+//     res
+//       .status(500)
+//       .json({ message: "Failed to create trainee", error: error.message });
+//   }
+// };
 
 // const createOrUpdateTrainee = async (req, res) => {
 //   const {
@@ -230,7 +230,253 @@ const createTrainee = async (req, res) => {
 
 // Controller to get all trainees
 
-const createOrUpdateTrainee = async (req, res) => {
+// const createOrUpdateTrainee = async (req, res) => {
+//   const {
+//     first_name_en,
+//     first_name_am,
+//     middle_name_en,
+//     middle_name_am,
+//     last_name_en,
+//     last_name_am,
+//     gender_en,
+//     gender_am,
+//     phone,
+//     emp_id,
+//     email,
+//     national_id,
+//     organization_id,
+//     responsibility,
+//     description,
+//   } = req.body;
+
+//   try {
+//     // Validate required fields
+//     if (!phone || !organization_id || !responsibility) {
+//       return res.status(400).json({
+//         message:
+//           "Phone, organization ID, and responsibility are required fields.",
+//       });
+//     }
+
+//     // Check if a trainee with the same phone number already exists
+//     let trainee = await Trainee.findOne({ phone });
+
+//     if (!trainee) {
+//       // If trainee doesn't exist, validate personal details for new trainee
+//       if (!first_name_en || !middle_name_en || !last_name_en) {
+//         return res.status(400).json({
+//           message:
+//             "First name, middle name, and last name are required for new trainees.",
+//         });
+//       }
+
+//       // Prepare the job_detail array with organization_id, responsibility, and description
+//       const jobDetail = [
+//         {
+//           organization_id,
+//           responsibility,
+//           description,
+//         },
+//       ];
+
+//       // Create a new trainee with the job detail and other personal info
+//       trainee = new Trainee({
+//         first_name: {
+//           en: first_name_en,
+//           am: first_name_am,
+//         },
+//         middle_name: {
+//           en: middle_name_en,
+//           am: middle_name_am,
+//         },
+//         last_name: {
+//           en: last_name_en,
+//           am: last_name_am,
+//         },
+//         gender: {
+//           en: gender_en,
+//           am: gender_am,
+//         },
+//         phone,
+//         emp_id,
+//         email,
+//         national_id,
+//         job_detail: jobDetail,
+//       });
+
+//       // Save the new trainee to the database
+//       const savedTrainee = await trainee.save();
+
+//       return res.status(201).json({
+//         message: "Trainee created successfully",
+//         trainee: savedTrainee,
+//       });
+//     }
+
+//     // If trainee exists, check for duplicate responsibility within the same organization
+//     const isDuplicateResponsibility = trainee.job_detail.some(
+//       (job) =>
+//         job.organization_id.toString() === organization_id &&
+//         job.responsibility === responsibility
+//     );
+
+//     if (isDuplicateResponsibility) {
+//       return res.status(400).json({
+//         message:
+//           "The responsibility already exists for this trainee in the specified organization.",
+//       });
+//     }
+
+//     // Add new responsibility to their job details
+//     const newJobDetail = {
+//       organization_id,
+//       responsibility,
+//       description,
+//     };
+
+//     trainee.job_detail.push(newJobDetail);
+//     const updatedTrainee = await trainee.save();
+
+//     res.status(200).json({
+//       message: "Responsibility added successfully",
+//       trainee: updatedTrainee,
+//     });
+//   } catch (error) {
+//     console.error("Error in createOrUpdateTrainee:", error);
+//     res.status(500).json({
+//       message: "Failed to create or update trainee",
+//       error: error.message,
+//     });
+//   }
+// };
+
+// const createOrUpdateTrainee = async (req, res) => {
+//   const {
+//     first_name_en,
+//     first_name_am,
+//     middle_name_en,
+//     middle_name_am,
+//     last_name_en,
+//     last_name_am,
+//     gender_en,
+//     gender_am,
+//     phone,
+//     emp_id,
+//     email,
+//     national_id,
+//     organization_id,
+//     responsibility,
+//     description,
+//   } = req.body;
+
+//   // Log the incoming request body to check for missing or incorrect data
+//   console.log("Incoming Request Body:", req.body);
+
+//   try {
+//     // Validate required fields
+//     if (!phone || !organization_id || !responsibility) {
+//       return res.status(400).json({
+//         message:
+//           "Phone, organization ID, and responsibility are required fields.",
+//       });
+//     }
+
+//     // Check if a trainee with the same phone number already exists
+//     let trainee = await Trainee.findOne({ phone });
+
+//     if (!trainee) {
+//       // If trainee doesn't exist, validate additional required fields for new trainee
+//       if (!first_name_en || !middle_name_en || !last_name_en) {
+//         return res.status(400).json({
+//           message:
+//             "First name, middle name, and last name are required for new trainees.",
+//         });
+//       }
+
+//       // Prepare the job_detail array with organization_id, responsibility, and description
+//       const jobDetail = [
+//         {
+//           organization_id,
+//           responsibility,
+//           description,
+//         },
+//       ];
+
+//       // Create a new trainee with the job detail and other personal info
+//       trainee = new Trainee({
+//         first_name: {
+//           en: first_name_en,
+//           am: first_name_am || "",
+//         },
+//         middle_name: {
+//           en: middle_name_en,
+//           am: middle_name_am || "",
+//         },
+//         last_name: {
+//           en: last_name_en,
+//           am: last_name_am || "",
+//         },
+//         gender: {
+//           en: gender_en || "",
+//           am: gender_am || "",
+//         },
+//         phone,
+//         emp_id: emp_id || "",
+//         email: email || "",
+//         national_id: national_id || "",
+//         job_detail: jobDetail,
+//       });
+
+//       // Save the new trainee to the database
+//       const savedTrainee = await trainee.save();
+
+//       return res.status(201).json({
+//         message: "Trainee created successfully",
+//         trainee: savedTrainee,
+//       });
+//     }
+
+//     // If trainee exists, check for duplicate responsibility within the same organization
+//     const isDuplicateResponsibility = trainee.job_detail.some(
+//       (job) =>
+//         job.organization_id.toString() === organization_id &&
+//         job.responsibility === responsibility
+//     );
+
+//     if (isDuplicateResponsibility) {
+//       return res.status(400).json({
+//         message:
+//           "The responsibility already exists for this trainee in the specified organization.",
+//       });
+//     }
+
+//     // Add new responsibility to their job details
+//     const newJobDetail = {
+//       organization_id,
+//       responsibility,
+//       description,
+//     };
+
+//     trainee.job_detail.push(newJobDetail);
+//     const updatedTrainee = await trainee.save();
+
+//     res.status(200).json({
+//       message: "Responsibility added successfully",
+//       trainee: updatedTrainee,
+//     });
+//   } catch (error) {
+//     console.error("Error in createOrUpdateTrainee:", error);
+//     res.status(500).json({
+//       message: "Failed to create or update trainee",
+//       error: error.message,
+//     });
+//   }
+// };
+
+// controllers/traineeController.js
+
+// Create a new trainee
+const createTrainee = async (req, res) => {
   const {
     first_name_en,
     first_name_am,
@@ -244,107 +490,64 @@ const createOrUpdateTrainee = async (req, res) => {
     emp_id,
     email,
     national_id,
-    organization_id,
-    responsibility,
-    description,
+    job_detail, // Array of job details (organization_id, responsibility, description)
   } = req.body;
 
+  // Log incoming request body to check the data structure
+  console.log("Incoming Request Body:", req.body);
+
   try {
-    // Validate required fields
-    if (!phone || !organization_id || !responsibility) {
+    // Ensure job_detail is provided and correctly structured
+    if (!Array.isArray(job_detail) || job_detail.length === 0) {
       return res.status(400).json({
-        message:
-          "Phone, organization ID, and responsibility are required fields.",
+        message: "Job details must be provided as a non-empty array.",
       });
     }
 
-    // Check if a trainee with the same phone number already exists
-    let trainee = await Trainee.findOne({ phone });
+    // Create a new trainee
+    const trainee = new Trainee({
+      first_name: {
+        en: first_name_en,
+        am: first_name_am,
+      },
+      middle_name: {
+        en: middle_name_en,
+        am: middle_name_am,
+      },
+      last_name: {
+        en: last_name_en,
+        am: last_name_am,
+      },
+      gender: {
+        en: gender_en,
+        am: gender_am,
+      },
+      phone,
+      emp_id,
+      email,
+      national_id,
+      job_detail: job_detail.map((job) => ({
+        organization_id: job.organization_id,
+        responsibility: job.responsibility,
+        description: job.description,
+      })),
+    });
 
-    if (!trainee) {
-      // If trainee doesn't exist, validate personal details for new trainee
-      if (!first_name_en || !middle_name_en || !last_name_en) {
-        return res.status(400).json({
-          message:
-            "First name, middle name, and last name are required for new trainees.",
-        });
-      }
+    // Save trainee to database
+    const savedTrainee = await trainee.save();
 
-      // Prepare the job_detail array with organization_id, responsibility, and description
-      const jobDetail = [
-        {
-          organization_id,
-          responsibility,
-          description,
-        },
-      ];
-
-      // Create a new trainee with the job detail and other personal info
-      trainee = new Trainee({
-        first_name: {
-          en: first_name_en,
-          am: first_name_am,
-        },
-        middle_name: {
-          en: middle_name_en,
-          am: middle_name_am,
-        },
-        last_name: {
-          en: last_name_en,
-          am: last_name_am,
-        },
-        gender: {
-          en: gender_en,
-          am: gender_am,
-        },
-        phone,
-        emp_id,
-        email,
-        national_id,
-        job_detail: jobDetail,
-      });
-
-      // Save the new trainee to the database
-      const savedTrainee = await trainee.save();
-
-      return res.status(201).json({
-        message: "Trainee created successfully",
-        trainee: savedTrainee,
-      });
-    }
-
-    // If trainee exists, check for duplicate responsibility within the same organization
-    const isDuplicateResponsibility = trainee.job_detail.some(
-      (job) =>
-        job.organization_id.toString() === organization_id &&
-        job.responsibility === responsibility
-    );
-
-    if (isDuplicateResponsibility) {
-      return res.status(400).json({
-        message:
-          "The responsibility already exists for this trainee in the specified organization.",
-      });
-    }
-
-    // Add new responsibility to their job details
-    const newJobDetail = {
-      organization_id,
-      responsibility,
-      description,
-    };
-
-    trainee.job_detail.push(newJobDetail);
-    const updatedTrainee = await trainee.save();
-
-    res.status(200).json({
-      message: "Responsibility added successfully",
-      trainee: updatedTrainee,
+    // Return successful response with saved trainee data
+    return res.status(201).json({
+      message: "Trainee created successfully!",
+      data: savedTrainee,
     });
   } catch (error) {
-    console.error("Error in createOrUpdateTrainee:", error);
-    res.status(500).json({
-      message: "Failed to create or update trainee",
+    // Log the error details
+    console.error("Error occurred:", error);
+
+    // Return error response with specific error message
+    return res.status(500).json({
+      message: "Failed to create trainee.",
       error: error.message,
     });
   }
@@ -1060,7 +1263,7 @@ const getTraineesBySchedule = async (req, res) => {
 // Export controllers
 module.exports = {
   createTrainee,
-  createOrUpdateTrainee,
+  //createOrUpdateTrainee,
   getAllTrainees,
   getTraineeById,
   updateTrainee,
