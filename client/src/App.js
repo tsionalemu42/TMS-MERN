@@ -44,6 +44,7 @@
 //   );
 // };
 
+<<<<<<< Updated upstream
 // const styles = {
 //   container: {
 //     display: "flex",
@@ -128,6 +129,29 @@ const App = () => {
       </div>
     </Router>
   );
+=======
+import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
+import ModulePage from './pages/ModulePage';
+import OrganizationPage from './pages/OrganizationPage';
+import TraineePage from './pages/TraineePage';
+import RolePage from './pages/RolePage';
+import LocationPage from './pages/LocationPage';
+
+const App = () => {
+    return (
+        <Router>
+            <div className="App">
+                <Routes>
+                    <Route path="/modules" element={<ModulePage />} />
+                    <Route path="/organizations" element={<OrganizationPage />} />
+                    <Route path="/trainees" element={<TraineePage />} />
+                    <Route path="/roles" element={<RolePage />} />
+                    <Route path="/locations" element={<LocationPage />} />
+                </Routes>
+            </div>
+        </Router>
+    );
+>>>>>>> Stashed changes
 };
 
 export default App;
