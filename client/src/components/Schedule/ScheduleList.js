@@ -1,111 +1,329 @@
-// // ScheduleList.js
-// import React from "react";
-// import { useNavigate } from "react-router-dom";
 
-// const ScheduleList = ({ schedules }) => {
-//   const navigate = useNavigate();
+// import React, { useEffect, useState } from "react";
+// import axios from "axios";
+// import { FaEdit, FaTrash } from "react-icons/fa";
+// import UpdateSchedule from "./UpdateSchedule"; // Ensure the path is correct
 
-//   // const handleScheduleClick = (schedule) => {
-//   //   navigate(`/enrollments/${schedule._id}`);
+// const ScheduleList = () => {
+//   const [schedules, setSchedules] = useState([]);
+//   const [trainingCenters, setTrainingCenters] = useState([]);
+//   const [currentSchedule, setCurrentSchedule] = useState(null);
+//   const [errorMessage, setErrorMessage] = useState("");
+//   const [filter, setFilter] = useState("");
+
+//   useEffect(() => {
+//     fetchSchedules();
+//     fetchTrainingCenters();
+//   }, []);
+
+//   // Fetch schedules from API
+//   const fetchSchedules = async () => {
+//     try {
+//       const response = await axios.get("/api/schedules");
+//       setSchedules(response.data);
+//     } catch (error) {
+//       setErrorMessage("Error fetching schedules");
+//     }
+//   };
+
+//   // Fetch training centers from API
+//   const fetchTrainingCenters = async () => {
+//     try {
+//       const response = await axios.get("/api/trainingCenters");
+//       setTrainingCenters(response.data);
+//     } catch (error) {
+//       setErrorMessage("Error fetching training centers");
+//     }
+//   };
+
+//   // Format trainer names
+//   const formatTrainerNames = (trainers) => {
+//     if (!trainers || trainers.length === 0) return "N/A";
+//     return trainers
+//       .map((trainer) => {
+//         const firstName = trainer.first_name?.en || "Unknown";
+//         const middleName = trainer.middle_name?.en || "";
+//         const lastName = trainer.last_name?.en || "";
+//         return `${firstName} ${middleName} ${lastName}`.trim();
+//       })
+//       .join(", ");
+//   };
+
+//   // Format room details by traversing the TrainingCenter hierarchy
+//   // const getRoomDetails = (roomId) => {
+//   //   for (const center of trainingCenters) {
+//   //     for (const building of center.buildings) {
+//   //       for (const floor of building.floors) {
+//   //         for (const room of floor.rooms) {
+//   //           if (room._id === roomId) {
+//   //             return `${center.locationName} - ${building.buildingName} - Floor ${floor.floorNumber} - Room ${room.roomNumber} (Capacity: ${room.capacity}, Available: ${room.available ? "Yes" : "No"})`;
+//   //           }
+//   //         }
+//   //       }
+//   //     }
+//   //   }
+//   //   return "Unknown - Unknown - Floor Unknown - Room Unknown";
 //   // };
+// // Updated `getRoomDetails` function to handle multiple room IDs
+// const getRoomDetails = (roomIds) => {
+//   if (!Array.isArray(roomIds) || roomIds.length === 0) {
+//     return "No rooms selected";
+//   }
+
+//   const roomDetails = roomIds.map((roomId) => {
+//     for (const center of trainingCenters) {
+//       for (const building of center.buildings) {
+//         for (const floor of building.floors) {
+//           for (const room of floor.rooms) {
+//             if (room._id === roomId) {
+//               return `${center.locationName} - ${building.buildingName} - Floor ${floor.floorNumber} - Room ${room.roomNumber} (Capacity: ${room.capacity}, Available: ${room.available ? "Yes" : "No"})`;
+//             }
+//           }
+//         }
+//       }
+//     }
+//     return `Room ID ${roomId} not found`;
+//   });
+
+//   return roomDetails.join("; "); // Combine multiple room details
+// };
+
+// // Update table cell to pass `room_id` array to `getRoomDetails`
+// <td>{getRoomDetails(schedules.room_id)}</td>
+
+
+//   // Edit schedule
+//   const handleEdit = (schedule) => {
+//     setCurrentSchedule(schedule);
+//   };
+
+//   // Delete schedule
+//   // const handleDelete = async (scheduleId) => {
+//   //   try {
+//   //     if (window.confirm("Are you sure you want to delete this schedule?")) {
+//   //       await axios.delete(`/api/schedules/${scheduleId}`);
+//   //       window.confirm("Schedule delete succesfully")
+//   //       fetchSchedules();
+//   //     }
+//   //   } catch (error) {
+//   //     console.error("Error deleting schedule:", error);
+//   //   }
+//   // };
+//   // Delete schedule
+// const handleDelete = async (scheduleId) => {
+//   try {
+//     if (window.confirm("Are you sure you want to delete this schedule?")) {
+//       // Check if the schedule is occupied
+//       const checkResponse = await axios.get(`/api/enrollments/check-schedule/${scheduleId}`);
+      
+//       if (checkResponse.status === 200) {
+//         // Proceed to delete
+//         await axios.delete(`/api/schedules/${scheduleId}`);
+//         alert("Schedule deleted successfully.");
+//         fetchSchedules();
+//       }
+//     }
+//   } catch (error) {
+//     if (error.response && error.response.data.message) {
+//       alert(error.response.data.message); // Display the backend message
+//     } else {
+//       console.error("Error deleting schedule:", error);
+//       alert("An error occurred while deleting the schedule.");
+//     }
+//   }
+// };
+
 
 //   return (
-//     <div>
-//       <h3>All Schedules</h3>
-//       <table>
-//         <thead>
+//     <div className="card-body">
+//       <h5 className="mb-3">List of Schedules</h5>
+//       {errorMessage && <div className="alert alert-danger">{errorMessage}</div>}
+//       <div className="mb-3">
+//         <input
+//           type="text"
+//           className="form-control form-control-sm"
+//           placeholder="Filter schedules by name"
+//           value={filter}
+//           onChange={(e) => setFilter(e.target.value)}
+//         />
+//       </div>
+//       <table className="table table-bordered table-striped">
+//         <thead className="bg-primary text-white">
 //           <tr>
+//             <th style={{ width: "5%" }}>#</th>
 //             <th>Schedule Name</th>
 //             <th>Start Date</th>
 //             <th>End Date</th>
+//             <th>Role</th>
+//             <th>Trainers</th>
+//             <th>Room</th>
+//             <th>Training Type</th>
 //             <th>Status</th>
-//             <th>Actions</th>
+//             <th style={{ width: "15%" }}>Actions</th>
 //           </tr>
 //         </thead>
 //         <tbody>
-//           {schedules.map((schedule) => (
-//             <tr key={schedule._id}>
-//               {/* <td onClick={() => handleScheduleClick(schedule)}> */}
-//               <td>{schedule.schedule_name}</td>
-//               <td>{schedule.start_date}</td>
-//               <td>{schedule.end_date}</td>
-//               <td>{schedule.schedule_status}</td>
+//           {schedules.length === 0 ? (
+//             <tr>
+//               <td colSpan="10" className="text-center text-muted">
+//                 No schedules available.
+//               </td>
 //             </tr>
-//           ))}
+//           ) : (
+//             schedules
+//               .filter((schedule) =>
+//                 schedule.schedule_name
+//                   .toLowerCase()
+//                   .includes(filter.toLowerCase())
+//               )
+//               .map((schedule, index) => (
+//                 <tr key={schedule._id}>
+//                   <td>{index + 1}</td>
+//                   <td>{schedule.schedule_name}</td>
+//                   <td>{new Date(schedule.start_date).toLocaleDateString()}</td>
+//                   <td>{new Date(schedule.end_date).toLocaleDateString()}</td>
+//                   <td>{schedule.role_id?.role_name || "N/A"}</td>
+//                   <td>{formatTrainerNames(schedule.trainer_id)}</td>
+//                   <td>{getRoomDetails(schedule.room_id)}</td>
+//                   <td>{schedule.training_type}</td>
+//                   <td>{schedule.schedule_status}</td>
+//                   <td>
+//                     <FaEdit
+//                       className="text-primary me-3"
+//                       style={{ cursor: "pointer" }}
+//                       title="Edit Schedule"
+//                       onClick={() => handleEdit(schedule)}
+//                     />
+//                     <FaTrash
+//                       className="text-danger"
+//                       style={{ cursor: "pointer" }}
+//                       title="Delete Schedule"
+//                       onClick={() => handleDelete(schedule._id)}
+//                     />
+//                   </td>
+//                 </tr>
+//               ))
+//           )}
 //         </tbody>
 //       </table>
+
+//       {currentSchedule && (
+//         <UpdateSchedule
+//           currentSchedule={currentSchedule}
+//           onUpdate={fetchSchedules}
+//           setCurrentSchedule={setCurrentSchedule}
+//         />
+//       )}
 //     </div>
 //   );
 // };
 
 // export default ScheduleList;
-
 import React, { useEffect, useState } from "react";
 import axios from "axios";
-import { FaEdit, FaTrash } from "react-icons/fa"; // For edit and delete icons
+import { FaEdit, FaTrash } from "react-icons/fa";
+import UpdateSchedule from "./UpdateSchedule"; // Ensure the path is correct
 
 const ScheduleList = () => {
   const [schedules, setSchedules] = useState([]);
+  const [trainingCenters, setTrainingCenters] = useState([]);
+  const [currentSchedule, setCurrentSchedule] = useState(null);
   const [errorMessage, setErrorMessage] = useState("");
-  const [filter, setFilter] = useState(""); // State for filtering schedules
+  const [filter, setFilter] = useState("");
 
   useEffect(() => {
     fetchSchedules();
+    fetchTrainingCenters();
   }, []);
 
+  // Fetch schedules from API
   const fetchSchedules = async () => {
     try {
-      const response = await axios.get("/api/schedules"); // Fetch schedules with populated data
+      const response = await axios.get("/api/schedules");
       setSchedules(response.data);
     } catch (error) {
       setErrorMessage("Error fetching schedules");
     }
   };
 
+  // Fetch training centers from API
+  const fetchTrainingCenters = async () => {
+    try {
+      const response = await axios.get("/api/trainingCenters");
+      setTrainingCenters(response.data);
+    } catch (error) {
+      setErrorMessage("Error fetching training centers");
+    }
+  };
+
+  // Format trainer names
   const formatTrainerNames = (trainers) => {
     if (!trainers || trainers.length === 0) return "N/A";
     return trainers
-      .map((trainer) =>
-        `${trainer.first_name?.en || ""} ${trainer.middle_name?.en || ""} ${
-          trainer.last_name?.en || ""
-        }`.trim()
-      )
+      .map((trainer) => {
+        const firstName = trainer.first_name?.en || "Unknown";
+        const middleName = trainer.middle_name?.en || "";
+        const lastName = trainer.last_name?.en || "";
+        return `${firstName} ${middleName} ${lastName}`.trim();
+      })
       .join(", ");
   };
 
-  const formatRoomDetails = (room) => {
-    if (
-      !room ||
-      !room.training_center ||
-      !room.building ||
-      !room.building.floors
-    )
-      return "N/A";
+  // Updated `getRoomDetails` function to handle multiple room IDs
+  const getRoomDetails = (roomIds) => {
+    if (!Array.isArray(roomIds) || roomIds.length === 0) {
+      return "No rooms selected";
+    }
 
-    const floor = room.building.floors.find((f) =>
-      f.rooms.some((r) => r.roomNumber === room.roomNumber)
-    );
-    const roomDetail = floor?.rooms.find(
-      (r) => r.roomNumber === room.roomNumber
-    );
+    const roomDetails = roomIds.map((roomId) => {
+      for (const center of trainingCenters) {
+        for (const building of center.buildings) {
+          for (const floor of building.floors) {
+            for (const room of floor.rooms) {
+              if (room._id === roomId) {
+                return `${center.locationName} - ${building.buildingName} - Floor ${floor.floorNumber} - Room ${room.roomNumber} (Capacity: ${room.capacity}, Available: ${room.available ? "Yes" : "No"})`;
+              }
+            }
+          }
+        }
+      }
+      return `Room ID ${roomId} not found`;
+    });
 
-    return `${room.training_center.locationName || "Unknown"} - ${
-      room.building.buildingName || "Unknown"
-    } - Floor ${floor?.floorNumber || "Unknown"} - Room ${
-      roomDetail?.roomNumber || "Unknown"
-    }`;
+    return roomDetails.join("; "); // Combine multiple room details
   };
 
+  // Edit schedule
+  const handleEdit = (schedule) => {
+    setCurrentSchedule(schedule);
+  };
+
+  // Delete schedule
   const handleDelete = async (scheduleId) => {
     try {
       if (window.confirm("Are you sure you want to delete this schedule?")) {
-        await axios.delete(`/api/schedules/${scheduleId}`); // Adjust the endpoint as needed
-        fetchSchedules(); // Refresh the schedule list after deletion
+        // Check if the schedule is occupied
+        const checkResponse = await axios.get(`/api/enrollments/check-schedule/${scheduleId}`);
+        
+        if (checkResponse.status === 200) {
+          // Proceed to delete
+          await axios.delete(`/api/schedules/${scheduleId}`);
+          alert("Schedule deleted successfully.");
+          fetchSchedules();
+        }
       }
     } catch (error) {
-      console.error("Error deleting schedule:", error);
+      if (error.response && error.response.data.message) {
+        alert(error.response.data.message); // Display the backend message
+      } else {
+        console.error("Error deleting schedule:", error);
+        alert("An error occurred while deleting the schedule.");
+      }
     }
   };
+
+  
+
 
   return (
     <div className="card-body">
@@ -157,7 +375,7 @@ const ScheduleList = () => {
                   <td>{new Date(schedule.end_date).toLocaleDateString()}</td>
                   <td>{schedule.role_id?.role_name || "N/A"}</td>
                   <td>{formatTrainerNames(schedule.trainer_id)}</td>
-                  <td>{formatRoomDetails(schedule.room_id)}</td>
+                  <td>{getRoomDetails(schedule.room_id)}</td>
                   <td>{schedule.training_type}</td>
                   <td>{schedule.schedule_status}</td>
                   <td>
@@ -165,12 +383,13 @@ const ScheduleList = () => {
                       className="text-primary me-3"
                       style={{ cursor: "pointer" }}
                       title="Edit Schedule"
+                      onClick={() => handleEdit(schedule)}
                     />
                     <FaTrash
                       className="text-danger"
                       style={{ cursor: "pointer" }}
                       title="Delete Schedule"
-                      onClick={() => handleDelete(schedule._id)} // Call delete handler
+                      onClick={() => handleDelete(schedule._id)}
                     />
                   </td>
                 </tr>
@@ -178,8 +397,18 @@ const ScheduleList = () => {
           )}
         </tbody>
       </table>
+
+      {currentSchedule && (
+        <UpdateSchedule
+          currentSchedule={currentSchedule}
+          onUpdate={fetchSchedules}
+          setCurrentSchedule={setCurrentSchedule}
+        />
+      )}
     </div>
   );
 };
 
 export default ScheduleList;
+
+

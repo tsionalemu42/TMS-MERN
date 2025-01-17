@@ -23,4 +23,9 @@ router.get("/enrolled/:scheduleId", EnrollmentController.getEnrolledTrainees);
 router.post("/unenroll", EnrollmentController.unenrollTrainees); // Unenroll trainees
 //router.get('/unenrolled/:id', unenrollTrainees);
 
+// Route to check if a schedule is occupied
+router.get("/check-schedule/:scheduleId", EnrollmentController.checkScheduleOccupied);
+
+
+
 module.exports = router;
