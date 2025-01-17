@@ -1,3 +1,4 @@
+
 const mongoose = require("mongoose");
 
 const enrollmentSchema = new mongoose.Schema({
@@ -5,6 +6,10 @@ const enrollmentSchema = new mongoose.Schema({
     type: mongoose.Schema.Types.ObjectId,
     ref: "Schedule",
     required: true,
+  },
+  approved: {
+    type: Boolean,
+    default: false, // Approval at the enrollment level
   },
   requests: [
     {
@@ -22,7 +27,7 @@ const enrollmentSchema = new mongoose.Schema({
           },
           status: {
             type: String,
-            enum: ["Enrolled", "Replaced", "Completed", "Incomplete"],
+            enum: ["Enrolled", "Completed", "Incomplete", "Canceled"], // Added "Canceled"
             required: true,
             default: "Enrolled",
           },
@@ -39,5 +44,4 @@ const enrollmentSchema = new mongoose.Schema({
 });
 
 const Enrollment = mongoose.model("Enrollment", enrollmentSchema);
-
 module.exports = Enrollment;

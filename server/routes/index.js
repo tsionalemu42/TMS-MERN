@@ -12,6 +12,7 @@ const enrollmentRoutes = require("./enrollmentRoutes");
 const locationRoutes = require("./locationRoutes");
 const roomRoutes = require("./roomRoutes");
 const trainingCenterRoutes = require("./trainingCenterRoutes");
+const reports = require("./reportRoutes");
 
 // Using routes
 router.use("/organizations", organizationRoutes);
@@ -25,5 +26,6 @@ router.use("/enrollments", enrollmentRoutes);
 router.use("/locations", locationRoutes);
 router.use("/rooms", roomRoutes);
 router.use("/trainingCenters", trainingCenterRoutes);
+router.use("/reports", reports);
 
 module.exports = router;

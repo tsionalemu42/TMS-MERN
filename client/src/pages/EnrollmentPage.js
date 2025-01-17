@@ -1,5 +1,6 @@
 // import React, { useState, useEffect } from "react";
 // import axios from "axios";
+// import { Tabs, Tab, Spinner, Alert } from "react-bootstrap";
 // import EnrollmentForm from "../components/Enrollment/EnrollmentForm";
 // import ScheduleDetail from "../components/Schedule/ScheduleDetail";
 // import EnrolledList from "../components/Enrollment/EnrolledTraineeList";
@@ -11,7 +12,7 @@
 //   const [loading, setLoading] = useState(false);
 //   const [error, setError] = useState(null);
 
-//   // Fetch enrolled and eligible trainees for the selected schedule
+//   // Fetch enrolled and eligible trainees
 //   const fetchTrainees = async (id) => {
 //     setLoading(true);
 //     setError(null);
@@ -23,14 +24,14 @@
 //       setEnrolledTrainees(enrolledResponse.data);
 //       setEligibleTrainees(eligibleResponse.data);
 //     } catch (err) {
-//       console.error("Error fetching trainees:", err);
+//       console.error("Failed to load trainees:", err);
 //       setError("Failed to load trainees. Please try again.");
 //     } finally {
 //       setLoading(false);
 //     }
 //   };
 
-//   // Handle new schedule selection
+//   // Fetch trainees when scheduleId changes
 //   useEffect(() => {
 //     if (scheduleId) {
 //       fetchTrainees(scheduleId);
@@ -40,113 +41,72 @@
 //     }
 //   }, [scheduleId]);
 
-//   // Enroll trainee and refresh lists
-//   const handleEnroll = async (traineeId) => {
-//     try {
-//       await axios.post(`/api/enrollments/enroll`, {
-//         scheduleId,
-//         traineeId,
-//       });
-//       // Re-fetch both enrolled and eligible trainees
-//       fetchTrainees(scheduleId);
-//     } catch (err) {
-//       console.error("Error enrolling trainee:", err);
-//       setError("Failed to enroll trainee. Please try again.");
-//     }
+//   // Handle successful enrollment
+//   const handleEnrollSuccess = () => {
+//     fetchTrainees(scheduleId);
 //   };
 
-//   // Unenroll trainee and refresh lists
-//   const handleUnenroll = async (traineeId) => {
-//     try {
-//       await axios.post(`/api/enrollments/unenroll`, {
-//         scheduleId,
-//         traineeId,
-//       });
-//       // Re-fetch both enrolled and eligible trainees
-//       fetchTrainees(scheduleId);
-//     } catch (err) {
-//       console.error("Error unenrolling trainee:", err);
-//       setError("Failed to unenroll trainee. Please try again.");
-//     }
+//   // Handle successful unenrollment
+//   const handleUnenrollSuccess = () => {
+//     fetchTrainees(scheduleId);
 //   };
 
 //   return (
 //     <div className="content-wrapper">
 //       <section className="content">
 //         <div className="container-fluid">
-//           <div className="row">
-//             <div className="col-md-12">
-//               <div className="card">
-//                 <div className="card-header d-flex justify-content-between align-items-center">
-//                   <h4 className="card-title">Assign Trainees</h4>
-//                 </div>
-//                 <div className="card-body">
-//                   <div>
-//                     <ScheduleDetail
-//                       setScheduleId={(id) => {
-//                         setScheduleId(id);
-//                       }}
-//                     />
-//                   </div>
-//                   <div>
-//                     {scheduleId ? (
-//                       <div className="row">
-//                         {/* Enrollment Form */}
-//                         <div className="col-md-8">
-//                           <div className="card shadow-sm">
-//                             <div className="card-header">
-//                               <h5 className="card-title">Assign Trainees</h5>
-//                             </div>
-//                             <div className="card-body">
-//                               <EnrollmentForm
-//                                 scheduleId={scheduleId}
-//                                 eligibleTrainees={eligibleTrainees}
-//                                 onEnroll={handleEnroll}
-//                               />
-//                             </div>
-//                           </div>
-//                         </div>
+//           <h3 className="text-center my-4">Trainee Enrollment Management</h3>
 
-//                         {/* Enrolled List */}
-//                         <div className="col-md-4">
-//                           <div className="card shadow-sm">
-//                             <div className="card-header">
-//                               <h5 className="card-title">Assigned Trainees</h5>
-//                             </div>
-//                             <div className="card-body">
-//                               {loading ? (
-//                                 <div className="text-center my-4">
-//                                   <div
-//                                     className="spinner-border text-primary"
-//                                     role="status"
-//                                   >
-//                                     <span className="visually-hidden">
-//                                       Loading...
-//                                     </span>
-//                                   </div>
-//                                 </div>
-//                               ) : (
-//                                 <EnrolledList
-//                                   scheduleId={scheduleId}
-//                                   enrolledTrainees={enrolledTrainees}
-//                                   onUnenroll={handleUnenroll}
-//                                 />
-//                               )}
-//                             </div>
-//                           </div>
-//                         </div>
+//           <div className="card shadow-sm">
+//             <div className="card-header">
+//               <ScheduleDetail setScheduleId={setScheduleId} />
+//             </div>
+//             <div className="card-body">
+//               {scheduleId ? (
+//                 <Tabs defaultActiveKey="enrolled" className="mb-3">
+//                   <Tab eventKey="enrolled" title="Enrolled Trainees">
+//                     {loading ? (
+//                       <div className="text-center my-4">
+//                         <Spinner animation="border" variant="primary" />
 //                       </div>
 //                     ) : (
-//                       <div className="alert alert-info text-center">
-//                         Please select a schedule to manage enrollments.
-//                       </div>
+//                       <EnrolledList
+//                         scheduleId={scheduleId}
+//                         enrolledTrainees={enrolledTrainees}
+//                         onUnenrollSuccess={handleUnenrollSuccess}
+//                       />
 //                     )}
-//                   </div>
-//                   {error && (
-//                     <div className="alert alert-danger mt-3">{error}</div>
-//                   )}
-//                 </div>
-//               </div>
+//                   </Tab>
+
+//                   <Tab eventKey="eligible" title="Eligible Trainees">
+//                     {loading ? (
+//                       <div className="text-center my-4">
+//                         <Spinner animation="border" variant="primary" />
+//                       </div>
+//                     ) : eligibleTrainees.length > 0 ? (
+//                       <EnrollmentForm
+//                         scheduleId={scheduleId}
+//                         eligibleTrainees={eligibleTrainees}
+//                         onEnrollSuccess={handleEnrollSuccess}
+//                       />
+//                     ) : (
+//                       <Alert variant="info" className="text-center">
+//                         No eligible trainees available for this schedule.
+//                       </Alert>
+//                     )}
+//                   </Tab>
+//                 </Tabs>
+//               ) : (
+//                 <Alert variant="info" className="text-center">
+//                   Please select a schedule to view enrollment details.
+//                 </Alert>
+//               )}
+
+//               {error && (
+//                 <Alert variant="danger" className="mt-3">
+//                   {error}
+//                 </Alert>
+//               )}
 //             </div>
 //           </div>
 //         </div>
@@ -157,12 +117,12 @@
 
 // export default EnrollmentPage;
 
-// import React, { useState, useEffect } from "react";
+// import React, { useState, useEffect, useCallback } from "react";
 // import axios from "axios";
+// import { Tabs, Tab, Spinner, Alert } from "react-bootstrap";
 // import EnrollmentForm from "../components/Enrollment/EnrollmentForm";
 // import ScheduleDetail from "../components/Schedule/ScheduleDetail";
 // import EnrolledList from "../components/Enrollment/EnrolledTraineeList";
-// import { Modal, Button } from "react-bootstrap";
 
 // const EnrollmentPage = () => {
 //   const [scheduleId, setScheduleId] = useState(null);
@@ -170,196 +130,109 @@
 //   const [eligibleTrainees, setEligibleTrainees] = useState([]);
 //   const [loading, setLoading] = useState(false);
 //   const [error, setError] = useState(null);
-//   const [showModal, setShowModal] = useState(false);
 
-//   // Fetch enrolled and eligible trainees for the selected schedule
-//   const fetchTrainees = async (id) => {
+//   // Fetch enrolled and eligible trainees for a specific schedule
+//   const fetchTrainees = useCallback(async () => {
+//     if (!scheduleId) return;
+
 //     setLoading(true);
 //     setError(null);
+
 //     try {
 //       const [enrolledResponse, eligibleResponse] = await Promise.all([
-//         axios.get(`/api/enrollments/enrolled/${id}`),
-//         axios.get(`/api/enrollments/${id}/eligible-trainees`),
+//         axios.get(`/api/enrollments/enrolled/${scheduleId}`),
+//         axios.get(`/api/enrollments/${scheduleId}/eligible-trainees`),
 //       ]);
 //       setEnrolledTrainees(enrolledResponse.data);
 //       setEligibleTrainees(eligibleResponse.data);
 //     } catch (err) {
-//       console.error("Error fetching trainees:", err);
+//       console.error("Failed to load trainees:", err);
 //       setError("Failed to load trainees. Please try again.");
 //     } finally {
 //       setLoading(false);
 //     }
-//   };
-
-//   // Handle new schedule selection
-//   useEffect(() => {
-//     if (scheduleId) {
-//       fetchTrainees(scheduleId);
-//     } else {
-//       setEnrolledTrainees([]);
-//       setEligibleTrainees([]);
-//     }
 //   }, [scheduleId]);
 
-//   // Enroll trainee and refresh lists
-//   // const handleEnroll = async (traineeId) => {
-//   //   try {
-//   //     await axios.post(`/api/enrollments/enroll`, {
-//   //       scheduleId,
-//   //       traineeId,
-//   //     });
-//   //     // Re-fetch both enrolled and eligible trainees
-//   //     fetchTrainees(scheduleId);
-//   //   } catch (err) {
-//   //     console.error("Error enrolling trainee:", err);
-//   //     setError("Failed to enroll trainee. Please try again.");
-//   //   }
-//   // };
+//   useEffect(() => {
+//     fetchTrainees();
+//   }, [fetchTrainees]);
 
-//   // Unenroll trainee and refresh lists
-//   const handleEnroll = async (traineeId) => {
-//     try {
-//       await axios.post(`/api/enrollments/enroll`, { scheduleId, traineeId });
-//       const enrolledTrainee = eligibleTrainees.find((t) => t.id === traineeId);
-//       setEnrolledTrainees((prev) => [...prev, enrolledTrainee]);
-//       setEligibleTrainees((prev) => prev.filter((t) => t.id !== traineeId));
-//     } catch (err) {
-//       console.error("Error enrolling trainee:", err);
-//       setError("Failed to enroll trainee. Please try again.");
-//     }
-//   };
-
-//   // const handleUnenroll = async (traineeId) => {
-//   //   try {
-//   //     await axios.post(`/api/enrollments/unenroll`, {
-//   //       scheduleId,
-//   //       traineeId,
-//   //     });
-//   //     // Re-fetch both enrolled and eligible trainees
-//   //     fetchTrainees(scheduleId);
-//   //   } catch (err) {
-//   //     console.error("Error unenrolling trainee:", err);
-//   //     setError("Failed to unenroll trainee. Please try again.");
-//   //   }
-//   // };
-//   const handleUnenroll = async (traineeId) => {
-//     try {
-//       await axios.post(`/api/enrollments/unenroll`, { scheduleId, traineeId });
-//       const unenrolledTrainee = enrolledTrainees.find(
-//         (t) => t.id === traineeId
-//       );
-//       setEligibleTrainees((prev) => [...prev, unenrolledTrainee]);
-//       setEnrolledTrainees((prev) => prev.filter((t) => t.id !== traineeId));
-//     } catch (err) {
-//       console.error("Error unenrolling trainee:", err);
-//       setError("Failed to unenroll trainee. Please try again.");
-//     }
+//   // Trigger a refresh of trainees after enrolling
+//   const handleEnrollSuccess = () => {
+//     fetchTrainees(); // Re-fetch the trainees after successful enrollment
 //   };
 
 //   return (
 //     <div className="content-wrapper">
 //       <section className="content">
 //         <div className="container-fluid">
-//           <div className="row">
-//             <div className="col-md-12">
-//               <div className="card">
-//                 <div className="card-header d-flex justify-content-between align-items-center">
-//                   <h4 className="card-title">Enroll Trainees</h4>
-//                 </div>
-//                 <div className="card-body">
-//                   <ScheduleDetail
-//                     setScheduleId={(id) => {
-//                       setScheduleId(id);
-//                     }}
-//                   />
+//           <h5 className="text-left my-1">Trainee Enrollment Management</h5>
 
-//                   {scheduleId ? (
-//                     <div className="mt-4">
-//                       <div className="card shadow-sm">
-//                         <div className="card-header d-flex justify-content-between align-items-center">
-//                           <h5 className="card-title">Assigned Trainees</h5>
-//                           <Button
-//                             variant="primary"
-//                             onClick={() => setShowModal(true)}
-//                           >
-//                             Enroll Trainees
-//                           </Button>
-//                         </div>
-//                         <div className="card-body">
-//                           {loading ? (
-//                             <div className="text-center my-4">
-//                               <div
-//                                 className="spinner-border text-primary"
-//                                 role="status"
-//                               >
-//                                 <span className="visually-hidden">
-//                                   Loading...
-//                                 </span>
-//                               </div>
-//                             </div>
-//                           ) : (
-//                             <EnrolledList
-//                               scheduleId={scheduleId}
-//                               enrolledTrainees={enrolledTrainees}
-//                               onUnenroll={handleUnenroll}
-//                             />
-//                           )}
-//                         </div>
+//           <div className="card shadow-sm">
+//             <div className="card-header">
+//               <ScheduleDetail setScheduleId={setScheduleId} />
+//             </div>
+//             <div className="card-body">
+//               {scheduleId ? (
+//                 <Tabs defaultActiveKey="enrolled" className="mb-3">
+//                   <Tab eventKey="enrolled" title="Enrolled Trainees">
+//                     {loading ? (
+//                       <div className="text-center my-4">
+//                         <Spinner animation="border" variant="primary" />
 //                       </div>
-//                     </div>
-//                   ) : (
-//                     <div className="alert alert-info text-center mt-3">
-//                       Please select a schedule to manage enrollments.
-//                     </div>
-//                   )}
+//                     ) : (
+//                       <EnrolledList
+//                         scheduleId={scheduleId}
+//                         enrolledTrainees={enrolledTrainees}
+//                         onUnenrollSuccess={handleEnrollSuccess} // Pass handleEnrollSuccess to refresh after unenroll
+//                       />
+//                     )}
+//                   </Tab>
 
-//                   {error && (
-//                     <div className="alert alert-danger mt-3">{error}</div>
-//                   )}
-//                 </div>
-//               </div>
+//                   <Tab eventKey="eligible" title="Eligible Trainees">
+//                     {loading ? (
+//                       <div className="text-center my-4">
+//                         <Spinner animation="border" variant="primary" />
+//                       </div>
+//                     ) : eligibleTrainees.length > 0 ? (
+//                       <EnrollmentForm
+//                         scheduleId={scheduleId}
+//                         eligibleTrainees={eligibleTrainees}
+//                         onEnrollSuccess={handleEnrollSuccess} // Trigger refresh after enrollment
+//                       />
+//                     ) : (
+//                       <Alert variant="info" className="text-center">
+//                         No eligible trainees available for this schedule.
+//                       </Alert>
+//                     )}
+//                   </Tab>
+//                 </Tabs>
+//               ) : (
+//                 <Alert variant="info" className="text-center">
+//                   Please select a schedule to view enrollment details.
+//                 </Alert>
+//               )}
+
+//               {error && (
+//                 <Alert variant="danger" className="mt-3">
+//                   {error}
+//                 </Alert>
+//               )}
 //             </div>
 //           </div>
 //         </div>
 //       </section>
-
-//       {/* Enrollment Modal */}
-//       <Modal show={showModal} onHide={() => setShowModal(false)}>
-//         <Modal.Header closeButton>
-//           <Modal.Title>Enroll Trainees</Modal.Title>
-//         </Modal.Header>
-//         <Modal.Body>
-//           {/* <EnrollmentForm
-//             scheduleId={scheduleId}
-//             eligibleTrainees={eligibleTrainees}
-//             onEnroll={(traineeId) => {
-//               handleEnroll(traineeId);
-//               setShowModal(false);
-//             }}
-//           /> */}
-//           <EnrollmentForm
-//             scheduleId={scheduleId}
-//             eligibleTrainees={eligibleTrainees}
-//             onEnroll={(traineeId) => {
-//               handleEnroll(traineeId); // Enroll the trainee
-//               setShowModal(false); // Close the modal
-//               fetchTrainees(scheduleId); // Refresh the enrolled and eligible lists
-//             }}
-//           />
-//         </Modal.Body>
-//       </Modal>
 //     </div>
 //   );
 // };
 
 // export default EnrollmentPage;
-
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback, useMemo } from "react";
 import axios from "axios";
+import { Tabs, Tab, Spinner, Alert } from "react-bootstrap";
 import EnrollmentForm from "../components/Enrollment/EnrollmentForm";
 import ScheduleDetail from "../components/Schedule/ScheduleDetail";
 import EnrolledList from "../components/Enrollment/EnrolledTraineeList";
-import { Modal, Button } from "react-bootstrap";
 
 const EnrollmentPage = () => {
   const [scheduleId, setScheduleId] = useState(null);
@@ -367,149 +240,105 @@ const EnrollmentPage = () => {
   const [eligibleTrainees, setEligibleTrainees] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
-  const [showModal, setShowModal] = useState(false);
 
-  // Fetch enrolled and eligible trainees for the selected schedule
-  const fetchTrainees = async (id) => {
+  const fetchTrainees = useCallback(async () => {
+    if (!scheduleId) return;
+
     setLoading(true);
     setError(null);
+
     try {
       const [enrolledResponse, eligibleResponse] = await Promise.all([
-        axios.get(`/api/enrollments/enrolled/${id}`),
-        axios.get(`/api/enrollments/${id}/eligible-trainees`),
+        axios.get(`/api/enrollments/enrolled/${scheduleId}`),
+        axios.get(`/api/enrollments/${scheduleId}/eligible-trainees`),
       ]);
       setEnrolledTrainees(enrolledResponse.data);
       setEligibleTrainees(eligibleResponse.data);
     } catch (err) {
-      console.error("Error fetching trainees:", err);
-      setError("Failed to load trainees. Please try again.");
+      console.error("Failed to load trainees:", err);
+      setError(err.response?.data?.message || "Failed to load trainees. Please try again.");
     } finally {
       setLoading(false);
     }
-  };
-
-  // Handle new schedule selection
-  useEffect(() => {
-    if (scheduleId) {
-      fetchTrainees(scheduleId);
-    } else {
-      setEnrolledTrainees([]);
-      setEligibleTrainees([]);
-    }
   }, [scheduleId]);
 
-  // Enroll trainee and update lists
-  const handleEnroll = async (traineeId) => {
-    try {
-      await axios.post(`/api/enrollments/enroll`, { scheduleId, traineeId });
-      const enrolledTrainee = eligibleTrainees.find((t) => t.id === traineeId);
-      setEnrolledTrainees((prev) => [...prev, enrolledTrainee]);
-      setEligibleTrainees((prev) => prev.filter((t) => t.id !== traineeId));
-    } catch (err) {
-      console.error("Error enrolling trainee:", err);
-      setError("Failed to enroll trainee. Please try again.");
-    }
-  };
+  useEffect(() => {
+    setEnrolledTrainees([]);
+    setEligibleTrainees([]);
+    fetchTrainees();
+  }, [scheduleId, fetchTrainees]);
 
-  // Unenroll trainee and update lists
-  const handleUnenroll = async (traineeId) => {
-    try {
-      await axios.post(`/api/enrollments/unenroll`, { scheduleId, traineeId });
-      const unenrolledTrainee = enrolledTrainees.find(
-        (t) => t.id === traineeId
-      );
-      setEligibleTrainees((prev) => [...prev, unenrolledTrainee]);
-      setEnrolledTrainees((prev) => prev.filter((t) => t.id !== traineeId));
-    } catch (err) {
-      console.error("Error unenrolling trainee:", err);
-      setError("Failed to unenroll trainee. Please try again.");
-    }
-  };
+  const refreshTraineeData = useCallback(() => {
+    fetchTrainees();
+  }, [fetchTrainees]);
+
+  const memoizedEnrolledTrainees = useMemo(() => enrolledTrainees, [enrolledTrainees]);
+  const memoizedEligibleTrainees = useMemo(() => eligibleTrainees, [eligibleTrainees]);
 
   return (
     <div className="content-wrapper">
       <section className="content">
         <div className="container-fluid">
-          <div className="row">
-            <div className="col-md-12">
-              <div className="card">
-                <div className="card-header d-flex justify-content-between align-items-center">
-                  <h4 className="card-title">Enroll Trainees</h4>
-                </div>
-                <div className="card-body">
-                  <ScheduleDetail
-                    setScheduleId={(id) => {
-                      setScheduleId(id);
-                    }}
-                  />
+          <h5 className="text-left my-1">Trainee Enrollment Management</h5>
 
-                  {scheduleId ? (
-                    <div className="mt-4">
-                      <div className="card shadow-sm">
-                        <div className="card-header d-flex justify-content-between align-items-center">
-                          <h5 className="card-title">Assigned Trainees</h5>
-                          <Button
-                            variant="primary"
-                            onClick={() => setShowModal(true)}
-                          >
-                            Enroll Trainees
-                          </Button>
-                        </div>
-                        <div className="card-body">
-                          {loading ? (
-                            <div className="text-center my-4">
-                              <div
-                                className="spinner-border text-primary"
-                                role="status"
-                              >
-                                <span className="visually-hidden">
-                                  Loading...
-                                </span>
-                              </div>
-                            </div>
-                          ) : (
-                            <EnrolledList
-                              scheduleId={scheduleId}
-                              enrolledTrainees={enrolledTrainees}
-                              onUnenroll={handleUnenroll}
-                            />
-                          )}
-                        </div>
+          <div className="card shadow-sm">
+            <div className="card-header">
+              <ScheduleDetail setScheduleId={setScheduleId} />
+            </div>
+            <div className="card-body">
+              {scheduleId ? (
+                <Tabs defaultActiveKey="enrolled" className="mb-3">
+                  <Tab eventKey="enrolled" title="Enrolled Trainees">
+                    {loading ? (
+                      <div className="text-center my-4">
+                        <Spinner animation="border" variant="primary" />
                       </div>
-                    </div>
-                  ) : (
-                    <div className="alert alert-info text-center mt-3">
-                      Please select a schedule to manage enrollments.
-                    </div>
-                  )}
+                    ) : memoizedEnrolledTrainees.length > 0 ? (
+                      <EnrolledList
+                        scheduleId={scheduleId}
+                        onUnenrollSuccess={refreshTraineeData}
+                        refreshData={refreshTraineeData} // Pass this prop
+                      />
+                    ) : (
+                      <Alert variant="info" className="text-center">
+                        No trainees have been enrolled for this schedule.
+                      </Alert>
+                    )}
+                  </Tab>
 
-                  {error && (
-                    <div className="alert alert-danger mt-3">{error}</div>
-                  )}
-                </div>
-              </div>
+                  <Tab eventKey="eligible" title="Eligible Trainees">
+                    {loading ? (
+                      <div className="text-center my-4">
+                        <Spinner animation="border" variant="primary" />
+                      </div>
+                    ) : memoizedEligibleTrainees.length > 0 ? (
+                      <EnrollmentForm
+                        scheduleId={scheduleId}
+                        eligibleTrainees={memoizedEligibleTrainees}
+                        onEnrollSuccess={refreshTraineeData}
+                      />
+                    ) : (
+                      <Alert variant="info" className="text-center">
+                        No eligible trainees available for this schedule.
+                      </Alert>
+                    )}
+                  </Tab>
+                </Tabs>
+              ) : (
+                <Alert variant="info" className="text-center">
+                  Please select a schedule to view enrollment details.
+                </Alert>
+              )}
+
+              {error && (
+                <Alert variant="danger" className="mt-3">
+                  {error}
+                </Alert>
+              )}
             </div>
           </div>
         </div>
       </section>
-
-      {/* Enrollment Modal */}
-      <Modal show={showModal} onHide={() => setShowModal(false)}>
-        <Modal.Header closeButton>
-          <Modal.Title>Enroll Trainees</Modal.Title>
-        </Modal.Header>
-        <Modal.Body>
-          <EnrollmentForm
-            scheduleId={scheduleId}
-            eligibleTrainees={eligibleTrainees}
-            onEnroll={(traineeId) => {
-              handleEnroll(traineeId); // Enroll the trainee
-              setShowModal(false); // Close the modal
-              fetchTrainees(scheduleId); // Refresh the enrolled and eligible lists
-            }}
-          />
-        </Modal.Body>
-      </Modal>
     </div>
   );
 };

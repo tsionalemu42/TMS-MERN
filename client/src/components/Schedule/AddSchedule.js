@@ -254,7 +254,7 @@ const AddSchedule = ({ onAdd }) => {
     start_date: "",
     end_date: "",
     role_id: "",
-    trainer_ids: [],
+    trainer_id: [],
     room_id: "",
     training_type: "New",
     schedule_status: "Upcoming",
@@ -349,7 +349,7 @@ const AddSchedule = ({ onAdd }) => {
     const selectedValues = Array.from(options)
       .filter((option) => option.selected)
       .map((option) => option.value);
-    setScheduleData((prev) => ({ ...prev, trainer_ids: selectedValues }));
+    setScheduleData((prev) => ({ ...prev, trainer_id: selectedValues }));
   };
 
   const handleSubmit = async (e) => {
@@ -363,7 +363,7 @@ const AddSchedule = ({ onAdd }) => {
         start_date: "",
         end_date: "",
         role_id: "",
-        trainer_ids: [],
+        trainer_id: [],
         room_id: "",
         training_type: "New",
         schedule_status: "Upcoming",
@@ -441,13 +441,13 @@ const AddSchedule = ({ onAdd }) => {
 
       <div className="row">
         <div className="col-md-6 form-group mb-3">
-          <label htmlFor="trainer_ids">Trainers</label>
+          <label htmlFor="trainer_id">Trainers</label>
           <select
-            id="trainer_ids"
-            name="trainer_ids"
+            id="trainer_id"
+            name="trainer_id"
             className="form-control"
             multiple
-            value={scheduleData.trainer_ids}
+            value={scheduleData.trainer_id}
             onChange={handleMultiSelectChange}
             required
           >

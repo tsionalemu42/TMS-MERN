@@ -1,6 +1,6 @@
 const Schedule = require("../models/Schedule");
 const TrainingCenter = require("../models/TrainingCenter");
-
+const Enrollment = require("../models/Enrollment");
 // Create a new schedule
 exports.createSchedule = async (req, res) => {
   try {
@@ -49,19 +49,6 @@ exports.createSchedule = async (req, res) => {
   }
 };
 
-// Get all schedules
-// exports.getAllSchedules = async (req, res) => {
-//   try {
-//     const schedules = await Schedule.find();
-//     res.status(200).json(schedules);
-//   } catch (error) {
-//     res
-//       .status(500)
-//       .json({ message: "Error fetching schedules", error: error.message });
-//   }
-// };
-
-// Get a single schedule by ID
 exports.getAllSchedules = async (req, res) => {
   try {
     const schedules = await Schedule.find()
@@ -95,10 +82,11 @@ exports.getAllSchedules = async (req, res) => {
 
     res.status(200).json(schedules);
   } catch (error) {
-    res.status(500).json({ message: "Error fetching schedules", error: error.message });
+    res
+      .status(500)
+      .json({ message: "Error fetching schedules", error: error.message });
   }
 };
-
 
 exports.getScheduleById = async (req, res) => {
   try {
@@ -206,12 +194,55 @@ exports.getScheduleInfo = async (req, res) => {
 };
 
 // Get filtered schedules (Upcoming and In Progress)
+// exports.getFilteredSchedules = async (req, res) => {
+//   try {
+//     const schedules = await Schedule.find({
+//       schedule_status: { $in: ["Upcoming", "In Progress"] },
+//     }).populate("role_id trainer_id room_id"); // Populate references if needed
+//     res.status(200).json(schedules);
+//   } catch (error) {
+//     console.error("Error fetching schedules:", error);
+//     res.status(500).json({ message: "Error fetching schedules", error });
+//   }
+// };
 exports.getFilteredSchedules = async (req, res) => {
   try {
-    const schedules = await Schedule.find({
+    // Fetch "Upcoming" and "In Progress" schedules
+    const upcomingAndInProgressSchedules = await Schedule.find({
       schedule_status: { $in: ["Upcoming", "In Progress"] },
-    }).populate("role_id trainer_id room_id"); // Populate references if needed
-    res.status(200).json(schedules);
+    }).populate("role_id trainer_id room_id");
+
+    // Fetch "Completed" schedules where enrollment is not approved
+    const completedSchedules = await Schedule.find({
+      schedule_status: "Completed",
+    }).populate("role_id trainer_id room_id");
+
+    const unapprovedCompletedSchedules = await Promise.all(
+      completedSchedules.map(async (schedule) => {
+        const enrollment = await Enrollment.findOne({
+          schedule_id: schedule._id,
+        });
+
+        // Include "Completed" schedules only if enrollment is not approved
+        if (enrollment && !enrollment.approved) {
+          return schedule;
+        }
+        return null; // Exclude schedules where enrollment is approved
+      })
+    );
+
+    // Filter out null values (approved enrollments)
+    const filteredCompletedSchedules = unapprovedCompletedSchedules.filter(
+      (schedule) => schedule !== null
+    );
+
+    // Combine all filtered schedules
+    const filteredSchedules = [
+      ...upcomingAndInProgressSchedules,
+      ...filteredCompletedSchedules,
+    ];
+
+    res.status(200).json(filteredSchedules);
   } catch (error) {
     console.error("Error fetching schedules:", error);
     res.status(500).json({ message: "Error fetching schedules", error });
