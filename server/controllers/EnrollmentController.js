@@ -605,6 +605,20 @@ const unenrollTrainees = async (req, res) => {
     res.status(500).json({ message: "Server error.", error: error.message });
   }
 };
+// Check if a schedule is occupied by enrollment
+const checkScheduleOccupied = async (req, res) => {
+  const { scheduleId } = req.params;
+  try {
+    const isOccupied = await Enrollment.exists({ schedule_id: scheduleId });
+    if (isOccupied) {
+      return res.status(400).json({ message: "This schedule is occupied by enrollment." });
+    }
+    res.status(200).json({ message: "Schedule can be deleted." });
+  } catch (error) {
+    res.status(500).json({ message: "Error checking schedule status", error });
+  }
+};
+
 
 module.exports = {
   getEnrollmentsBySchedule,
@@ -616,4 +630,5 @@ module.exports = {
   getEligibleTraineesForEnrollment,
   unenrollTrainees,
   getEnrolledTrainees,
+  checkScheduleOccupied,
 };
