@@ -23,8 +23,13 @@ router.get("/enrolled/:scheduleId", EnrollmentController.getEnrolledTrainees);
 router.post("/unenroll", EnrollmentController.unenrollTrainees); // Unenroll trainees
 //router.get('/unenrolled/:id', unenrollTrainees);
 
+
 router.post("/update-status", EnrollmentController.updateTraineeStatus);
 router.post("/approve-status", EnrollmentController.approveEnrollment);
 router.get("/attendance/:scheduleId", EnrollmentController.getAttendanceSheet);
+router.get("/check-schedule/:scheduleId", EnrollmentController.checkScheduleOccupied);
+
+
+
 
 module.exports = router;

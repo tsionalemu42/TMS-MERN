@@ -557,6 +557,7 @@ const unenrollTrainees = async (req, res) => {
     res.status(500).json({ message: "Server error.", error: error.message });
   }
 };
+
 // Backend controller function
 
 const updateTraineeStatus = async (req, res) => {
@@ -993,6 +994,7 @@ exports.generateReport = async (req, res) => {
   }
 };
 
+
 module.exports = {
   getEnrollmentsBySchedule,
   getEnrollmentById,
@@ -1006,4 +1008,5 @@ module.exports = {
   updateTraineeStatus,
   approveEnrollment,
   getAttendanceSheet,
+
 };
