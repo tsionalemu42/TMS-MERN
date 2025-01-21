@@ -1,0 +1,21 @@
+// const express = require("express");
+// const { generateReport } = require("../controllers/ReportController");
+// const router = express.Router();
+
+// router.get("/", generateReport);
+// router.get("/", consolidateReport);
+
+// module.exports = router;
+
+const express = require("express");
+const ReportController = require("../controllers/ReportController");
+
+// Example of importing the controller
+
+const router = express.Router();
+
+router.get("/generateReport", ReportController.generateReport);
+//router.get("/consolidateReport", ReportController.consolidateReport);
+
+router.get("/report-data", ReportController.generateConsolidatedReport);
+module.exports = router;

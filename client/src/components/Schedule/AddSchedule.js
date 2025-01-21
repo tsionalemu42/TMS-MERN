@@ -412,6 +412,7 @@ const AddSchedule = ({ onAdd }) => {
     });
 
     return rooms.filter((room) => !occupiedRooms.has(room._id));
+
   };
 
     useEffect(() => {
