@@ -335,3 +335,40 @@ exports.deleteRoom = async (req, res) => {
     res.status(500).json({ message: error.message });
   }
 };
+
+exports.countRooms = async (req, res) => {
+  try {
+    const result = await TrainingCenter.aggregate([
+      { $unwind: "$buildings",},  // Deconstruct buildings array
+      { $unwind: "$buildings.floors",},  // Deconstruct floors array within buildings
+      { $unwind: "$buildings.floors.rooms" },  // Deconstruct rooms array
+      { $group: { 
+        _id: "$buildings.floors.rooms.available",  // Group by availability
+        count: { $sum: 1 },  // Count the number of rooms in each group
+        },},
+      { $project: {
+        _id: 0,  // Remove _id from the response
+        available: {$cond: [{ $eq: ["$_id", true] }, "$count", 0] },
+        unavailable: { $cond: [{ $eq:  ["$_id", false] }, "$count", 0] },
+      }, },
+  ]);
+
+  // Combine the results into a single object
+  const availableRooms = result.find(r => r.available > 0)?.available || 0;
+  const unavailableRooms = result.find(r => r.unavailable > 0)?.unavailable || 0;
+
+  // Send the response
+    res.status(200).json({ 
+      success: true,
+      availableRooms,
+      unavailableRooms,
+   });
+  }catch (error) {
+    console.error('Error counting total rooms from training center controller:', error);
+    res.status(500).json({
+      success: false,
+      message: 'An error occured while counting training rooms from training center controller.',
+    error: error.message,
+    });
+  }
+};

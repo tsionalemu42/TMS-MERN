@@ -82,6 +82,8 @@ import RequestPage from "./pages/RequestPage";
 import SchedulePage from "./pages/SchedulePage";
 import EnrollmentPage from "./pages/EnrollmentPage";
 
+import HomePage from "./pages/HomePage";
+
 const App = () => {
   return (
     <Router>
@@ -106,7 +108,7 @@ const App = () => {
             }}
           >
             <Routes>
-              <Route path="/" element={<Dashboard />} />
+              <Route path="/" element={<HomePage />} />
               <Route path="/modules" element={<ModulePage />} />
               <Route path="/organizations" element={<OrganizationPage />} />
               <Route path="/trainees" element={<TraineeAllPage />} />
@@ -115,6 +117,8 @@ const App = () => {
               <Route path="/trainingCenters" element={<TrainingCenterPage />} />
               <Route path="/requests" element={<RequestPage />} />
               <Route path="/schedules" element={<SchedulePage />} />
+
+              <Route path="/dashboard" element={<Dashboard />} ></Route>
               <Route
                 path="/enrollments/:scheduleId"
                 element={<EnrollmentPage />}
