@@ -207,7 +207,7 @@ const RolePage = () => {
                             <div className="card">
                                 <div className="card-header d-flex justify-content-between align-items-center">
                                     <h4 className="card-title" align="center">
-                                        Role Registration
+                                     Role Registration 
                                     </h4>
                                     <button
                                         className="btn btn-primary"

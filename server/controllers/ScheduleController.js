@@ -1,101 +1,141 @@
+const mongoose = require("mongoose");
 const Schedule = require("../models/Schedule");
 const TrainingCenter = require("../models/TrainingCenter");
+const Enrollment = require("../models/Enrollment");
 
-// Create a new schedule
+
 exports.createSchedule = async (req, res) => {
   try {
-    const { start_date, end_date, room_id, ...scheduleData } = req.body;
+    const { start_date, end_date, trainer_id, room_id, forceSave, ...scheduleData } = req.body;
 
-    // Get the current date
+    // Validate input
+    if (!start_date || !end_date || isNaN(new Date(start_date)) || isNaN(new Date(end_date))) {
+      return res.status(400).json({ message: "Invalid or missing start_date or end_date" });
+    }
+
+    if (!room_id) {
+      return res.status(400).json({ message: "room_id is required" });
+    }
+
+    // Automatically set schedule_status
     const currentDate = new Date();
-
-    // Automatically set schedule_status based on the dates
-    let scheduleStatus = "Upcoming"; // Default status is Upcoming
-
-    if (
-      currentDate > new Date(start_date) &&
-      currentDate < new Date(end_date)
-    ) {
-      scheduleStatus = "In Progress"; // If the current date is between start and end date
+    let scheduleStatus = "Upcoming";
+    if (currentDate > new Date(start_date) && currentDate < new Date(end_date)) {
+      scheduleStatus = "In Progress";
     } else if (currentDate > new Date(end_date)) {
-      scheduleStatus = "Completed"; // If the current date is after the end date
+      scheduleStatus = "Completed";
     }
 
-    // Verify that the room_id exists in TrainingCenter
-    const trainingCenter = await TrainingCenter.findOne({
-      "buildings.floors.rooms._id": room_id,
-    });
-    if (!trainingCenter) {
-      return res
-        .status(404)
-        .json({ message: "Room not found in any training center" });
+    // Check for conflicts if not forced
+    if (!forceSave) {
+      const conflictingSchedules = await Schedule.find({
+        trainer_id: { $in: trainer_id },
+        $or: [
+          {
+            start_date: { $lte: new Date(end_date) },
+            end_date: { $gte: new Date(start_date) },
+          },
+        ],
+      }).populate("trainer_id");
+
+      const conflictingTrainerNames = conflictingSchedules
+        .flatMap((schedule) => schedule.trainer_id)
+        .filter((trainer) => trainer_id.includes(trainer._id.toString()))
+        .map((trainer) => trainer.first_name.en);
+
+      if (conflictingTrainerNames.length > 0) {
+        return res.status(200).json({
+          message: `Warning: The following trainers are already assigned in the selected date range: ${conflictingTrainerNames.join(
+            ", "
+          )}.`,
+          conflicting: true,
+          conflictingTrainers: conflictingTrainerNames,
+        });
+      }
     }
 
-    // Create a new schedule with the room_id reference and schedule status
+    // Create the schedule
     const newSchedule = new Schedule({
       ...scheduleData,
+      trainer_id,
       room_id,
       start_date: new Date(start_date),
       end_date: new Date(end_date),
-      schedule_status: scheduleStatus, // Automatically set schedule_status
+      schedule_status: scheduleStatus,
     });
 
     await newSchedule.save();
-    res.status(201).json(newSchedule);
+    res.status(201).json({ message: "Schedule created successfully", conflicting: false });
   } catch (error) {
-    res
-      .status(500)
-      .json({ message: "Error creating schedule", error: error.message });
+    console.error("Error creating schedule:", error);
+    res.status(500).json({ message: "Error creating schedule", error: error.message });
   }
 };
 
-// Get all schedules
-// exports.getAllSchedules = async (req, res) => {
-//   try {
-//     const schedules = await Schedule.find();
-//     res.status(200).json(schedules);
-//   } catch (error) {
-//     res
-//       .status(500)
-//       .json({ message: "Error fetching schedules", error: error.message });
-//   }
-// };
 
-// Get a single schedule by ID
+exports.getScheduleCount = async (req, res) => {
+  try {
+    // Fetch the total count of schedules (ignore month/year, count all schedules)
+    const count = await Schedule.countDocuments();
+
+    res.status(200).json({ count });
+  } catch (error) {
+    res.status(500).json({
+      message: "Error fetching schedule count",
+      error: error.message,
+    });
+  }
+};
+
+const Counter = require("../models/Counter");
+
+exports.getNextScheduleNumber = async (req, res) => {
+  try {
+    // Use the specific _id defined in the database
+    const result = await Counter.findOneAndUpdate(
+      { _id: "scheduleCounter" }, // String-based _id
+      { $inc: { value: 1 } }, // Increment value by 1
+      { new: true, upsert: true } // Return updated document, create if doesn't exist
+    );
+
+    res.status(200).json({ nextNumber: result.value });
+  } catch (error) {
+    console.error("Error fetching schedule:", error);
+    res.status(500).json({
+      message: "Error fetching schedule",
+      error: error.message,
+    });
+  }
+};
+
 exports.getAllSchedules = async (req, res) => {
   try {
     const schedules = await Schedule.find()
-      .populate("role_id", "role_name") // Populates role_id with role_name
+      .populate("role_id", "role_name") // Populate role_id with role_name
       .populate({
-        path: "trainer_id", // Populates trainer details
-        select: "first_name middle_name last_name", // Fetch these fields
+        path: "trainer_id", // Populate trainer details
+        select: "first_name middle_name last_name", // Fetch only necessary fields
       })
       .populate({
-        path: "room_id", // Populates room details (Training Center, Building, Floor, Room)
-        populate: [
-          {
-            path: "training_center",
-            select: "locationName",
+        path: "room_id", // Populate room details
+        select: "roomNumber capacity available", // Fetch room fields
+        populate: {
+          path: "building", // Populate the building associated with the room
+          select: "buildingName", // Fetch building name
+          populate: {
+            path: "training_center", // Populate the training center associated with the building
+            select: "locationName", // Fetch training center location name
           },
-          {
-            path: "building",
-            select: "buildingName",
-            populate: {
-              path: "floors",
-              select: "floorNumber",
-              populate: {
-                path: "rooms",
-                select: "roomNumber",
-              },
-            },
-          },
-        ],
+        },
       })
       .exec(); // Execute the query
 
     res.status(200).json(schedules);
   } catch (error) {
-    res.status(500).json({ message: "Error fetching schedules", error: error.message });
+
+    res
+      .status(500)
+      .json({ message: "Error fetching schedules", error: error.message });
   }
 };
 
@@ -103,76 +143,186 @@ exports.getAllSchedules = async (req, res) => {
 exports.getScheduleById = async (req, res) => {
   try {
     const { id } = req.params;
-    const schedule = await Schedule.findById(id);
+
+    if (!id) {
+      return res.status(400).json({ message: "Schedule ID is required" });
+    }
+
+    const schedule = await Schedule.findById(id)
+      .populate("role_id", "role_name")
+      .populate("trainer_id", "name");
+
     if (!schedule) {
       return res.status(404).json({ message: "Schedule not found" });
     }
+
     res.status(200).json(schedule);
   } catch (error) {
-    res
-      .status(500)
-      .json({ message: "Error fetching schedule", error: error.message });
+    console.error("Error fetching schedule:", error);
+    res.status(500).json({ message: "Error fetching schedule", error: error.message });
   }
 };
 
-// Update a schedule
+
+
+
+exports.getAvailableRooms = async (req, res) => {
+  try {
+    const { start_date, end_date, schedule_id } = req.query;
+
+    if (!start_date || !end_date) {
+      return res.status(400).json({ error: "Start date and end date are required." });
+    }
+
+    const startDate = new Date(start_date);
+    const endDate = new Date(end_date);
+
+    // Fetch all room IDs already booked in the given date range
+    const conflictingSchedules = await Schedule.find({
+      _id: { $ne: schedule_id }, // Exclude the current schedule if editing
+      $or: [
+        { start_date: { $lte: endDate }, end_date: { $gte: startDate } }, // Overlapping date range
+      ],
+    });
+
+    const bookedRoomIds = conflictingSchedules.map((schedule) => schedule.room_id?.toString());
+
+    // Fetch all training centers and filter available rooms
+    const trainingCenters = await TrainingCenter.find();
+
+    const availableRooms = trainingCenters.flatMap((center) =>
+      (center.buildings || []).flatMap((building) =>
+        (building.floors || []).flatMap((floor) =>
+          (floor.rooms || []).filter((room) =>
+            room.available && !bookedRoomIds.includes(room._id?.toString())
+          ).map((room) => ({
+            ...room.toObject(),
+            locationName: center.locationName || "Unknown Location",
+            buildingName: building.buildingName || "Unknown Building",
+            floorNumber: floor.floorNumber || "Unknown Floor",
+          }))
+        )
+      )
+    );
+
+    // Return the filtered list of available rooms
+    res.json(availableRooms);
+  } catch (error) {
+    console.error("Error fetching available rooms:", error.message, { stack: error.stack });
+    res.status(500).json({ error: "Failed to fetch available rooms." });
+  }
+};
+
+
+
+
+const Role = require("../models/Role");
+
+
+
+
+
+
 exports.updateSchedule = async (req, res) => {
   try {
     const { id } = req.params;
-    const { start_date, end_date, room_id, ...scheduleData } = req.body;
+    const { start_date, end_date, role_id, room_id, roomDetails, ...scheduleData } = req.body;
 
-    // Get the current date
-    const currentDate = new Date();
-
-    // Automatically set schedule_status based on the dates
-    let scheduleStatus = "Upcoming"; // Default status is Upcoming
-
-    if (
-      currentDate > new Date(start_date) &&
-      currentDate < new Date(end_date)
-    ) {
-      scheduleStatus = "In Progress"; // If the current date is between start and end date
-    } else if (currentDate > new Date(end_date)) {
-      scheduleStatus = "Completed"; // If the current date is after the end date
+    if (!id) {
+      return res.status(400).json({ message: "Schedule ID is required." });
     }
 
-    // If room_id is provided, verify that the room exists in the TrainingCenter
-    if (room_id) {
-      const trainingCenter = await TrainingCenter.findOne({
-        "buildings.floors.rooms._id": room_id,
-      });
-      if (!trainingCenter) {
-        return res
-          .status(404)
-          .json({ message: "Room not found in any training center" });
+    const currentDate = new Date();
+    const startDate = start_date ? new Date(start_date) : null;
+    const endDate = end_date ? new Date(end_date) : null;
+
+    if (startDate && endDate) {
+      if (startDate < currentDate) {
+        return res.status(400).json({ message: "Start date cannot be in the past." });
+      }
+
+      if (endDate < startDate) {
+        return res.status(400).json({ message: "End date cannot be earlier than Start date." });
       }
     }
 
-    // Update the schedule with the calculated status and room_id reference
-    const updatedSchedule = await Schedule.findByIdAndUpdate(
-      id,
-      {
-        ...scheduleData,
-        room_id,
-        start_date: new Date(start_date),
-        end_date: new Date(end_date),
-        schedule_status: scheduleStatus, // Automatically set schedule_status
-      },
-      { new: true, runValidators: true }
-    );
+    // Determine schedule status
+    let scheduleStatus = "Upcoming";
+    if (startDate && currentDate > startDate && currentDate < endDate) {
+      scheduleStatus = "In Progress";
+    } else if (startDate && currentDate > endDate) {
+      scheduleStatus = "Completed";
+    }
+
+    // Find the existing schedule for name preservation and other updates
+    const existingSchedule = await Schedule.findById(id).populate("role_id", "role_name");
+    if (!existingSchedule) {
+      return res.status(404).json({ message: "Schedule not found." });
+    }
+
+    // Validate room conflicts
+    if (room_id) {
+      const conflictingSchedules = await Schedule.find({
+        _id: { $ne: id }, // Exclude the current schedule
+        room_id: room_id, // Check the same room
+        $or: [
+          { start_date: { $lte: endDate }, end_date: { $gte: startDate } }, // Overlapping date range
+        ],
+      });
+
+      if (conflictingSchedules.length > 0) {
+        return res.status(400).json({
+          message: "The selected room is already reserved during the specified date range.",
+          conflictingSchedules,
+        });
+      }
+    }
+
+    // Reconstruct the schedule name
+    const scheduleNameParts = existingSchedule.schedule_name.split("-");
+    const preservedNumber = scheduleNameParts[1]; // Extract "-B123-" part
+    const roleName = role_id
+      ? (await Role.findById(role_id)).role_name
+      : existingSchedule.role_id.role_name;
+    const year = startDate ? startDate.getFullYear() : existingSchedule.start_date.getFullYear();
+    const month = startDate
+      ? String(startDate.getMonth() + 1).padStart(2, "0")
+      : String(existingSchedule.start_date.getMonth() + 1).padStart(2, "0");
+    const updatedYearMonth = `${year}${month}`;
+    const updatedScheduleName = `${updatedYearMonth}-${preservedNumber}-${roleName}`;
+
+    // Construct updated data
+    const updatedData = {
+      ...scheduleData,
+      role_id: role_id || existingSchedule.role_id,
+      room_id: room_id || existingSchedule.room_id,
+      start_date: startDate || existingSchedule.start_date,
+      end_date: endDate || existingSchedule.end_date,
+      schedule_status: scheduleStatus,
+      schedule_name: updatedScheduleName,
+    };
+
+    // Update the schedule in the database
+    const updatedSchedule = await Schedule.findByIdAndUpdate(id, updatedData, {
+      new: true,
+      runValidators: true,
+    }).populate("role_id", "role_name");
 
     if (!updatedSchedule) {
-      return res.status(404).json({ message: "Schedule not found" });
+      return res.status(404).json({ message: "Schedule not found." });
     }
+
     res.status(200).json(updatedSchedule);
   } catch (error) {
-    res
-      .status(500)
-      .json({ message: "Error updating schedule", error: error.message });
+    console.error("Error updating schedule:", error.message, error.stack);
+    res.status(500).json({ message: "Error updating schedule", error: error.message });
   }
 };
 
-// Delete a schedule
+
+
+
+
 exports.deleteSchedule = async (req, res) => {
   try {
     const { id } = req.params;
@@ -205,13 +355,45 @@ exports.getScheduleInfo = async (req, res) => {
   }
 };
 
-// Get filtered schedules (Upcoming and In Progress)
+
 exports.getFilteredSchedules = async (req, res) => {
   try {
-    const schedules = await Schedule.find({
+    // Fetch "Upcoming" and "In Progress" schedules
+    const upcomingAndInProgressSchedules = await Schedule.find({
       schedule_status: { $in: ["Upcoming", "In Progress"] },
-    }).populate("role_id trainer_id room_id"); // Populate references if needed
-    res.status(200).json(schedules);
+    }).populate("role_id trainer_id room_id");
+
+    // Fetch "Completed" schedules where enrollment is not approved
+    const completedSchedules = await Schedule.find({
+      schedule_status: "Completed",
+    }).populate("role_id trainer_id room_id");
+
+    const unapprovedCompletedSchedules = await Promise.all(
+      completedSchedules.map(async (schedule) => {
+        const enrollment = await Enrollment.findOne({
+          schedule_id: schedule._id,
+        });
+
+        // Include "Completed" schedules only if enrollment is not approved
+        if (enrollment && !enrollment.approved) {
+          return schedule;
+        }
+        return null; // Exclude schedules where enrollment is approved
+      })
+    );
+
+    // Filter out null values (approved enrollments)
+    const filteredCompletedSchedules = unapprovedCompletedSchedules.filter(
+      (schedule) => schedule !== null
+    );
+
+    // Combine all filtered schedules
+    const filteredSchedules = [
+      ...upcomingAndInProgressSchedules,
+      ...filteredCompletedSchedules,
+    ];
+
+    res.status(200).json(filteredSchedules);
   } catch (error) {
     console.error("Error fetching schedules:", error);
     res.status(500).json({ message: "Error fetching schedules", error });

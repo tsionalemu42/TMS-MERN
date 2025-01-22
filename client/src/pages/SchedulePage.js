@@ -1,13 +1,16 @@
+
+
 // import React, { useEffect, useState } from "react";
 // import axios from "axios";
 // import AddSchedule from "../components/Schedule/AddSchedule";
 // import UpdateSchedule from "../components/Schedule/UpdateSchedule";
 // import ScheduleList from "../components/Schedule/ScheduleList";
-// //import * as Schedules from '../components/Schedule/AddSchedule'; // Import components for adding, updating, and listing schedules
 
 // const SchedulePage = () => {
 //   const [schedules, setSchedules] = useState([]);
 //   const [currentSchedule, setCurrentSchedule] = useState(null);
+//   const [showAddModal, setShowAddModal] = useState(false); // Modal state for adding schedule
+//   const [showUpdateModal, setShowUpdateModal] = useState(false); // Modal state for updating schedule
 
 //   useEffect(() => {
 //     fetchSchedules();
@@ -21,13 +24,14 @@
 //       console.error("Error fetching schedules:", error);
 //     }
 //   };
-
 //   const handleAdd = () => {
 //     fetchSchedules(); // Refetch the schedules after adding
+//    // setShowAddModal(false); // Close the modal after adding
 //   };
 
 //   const handleUpdate = () => {
 //     fetchSchedules(); // Refetch the schedules after updating
+//     setShowUpdateModal(false); // Close the modal after updating
 //   };
 
 //   const handleDelete = () => {
@@ -35,33 +39,59 @@
 //   };
 
 //   return (
-//     <div>
-//       <h1 align="center">Schedule Management</h1>
-
-//       {/* Add a new schedule */}
-//       <AddSchedule onAdd={handleAdd} />
-
-//       {/* Update a schedule if currentSchedule is selected */}
-//       {currentSchedule && (
-//         <UpdateSchedule
-//           currentSchedule={currentSchedule}
-//           onUpdate={handleUpdate}
-//           setCurrentSchedule={setCurrentSchedule}
-//         />
-//       )}
-
-//       {/* List of schedules */}
-//       <ScheduleList
-//         schedules={schedules}
-//         onEditClick={setCurrentSchedule}
-//         onDelete={handleDelete}
-//       />
+//     <div className="content-wrapper">
+//       <section className="content">
+//         <div className="container-fluid">
+//           <div className="row">
+//             <div className="col-md-12">
+//               <div className="card">
+//                 <div className="card-header d-flex justify-content-between align-items-center">
+//                   <h4 className="card-title" align="center">
+//                     Schedule Registration
+//                   </h4>
+//                   <button
+//                     className="btn btn-primary"
+//                     onClick={() => setShowAddModal(true)} // Show Add Schedule modal
+//                   >
+//                     Add Schedule
+//                   </button>
+//                 </div>
+//                 <div className="card-body">
+//                   {/* Show AddSchedule modal when showAddModal is true */}
+//                   {showAddModal && (
+//                     <AddSchedule
+//                       onAdd={handleAdd}
+//                       onClose={() => setShowAddModal(false)}
+//                     />
+//                   )}
+//                   {/* Show UpdateSchedule modal when currentSchedule is selected */}
+//                   {currentSchedule && showUpdateModal && (
+//                     <UpdateSchedule
+//                       currentSchedule={currentSchedule}
+//                       onUpdate={handleUpdate}
+//                       setCurrentSchedule={setCurrentSchedule}
+//                     />
+//                   )}
+//                   {/* List of schedules */}
+//                   <ScheduleList
+//                     schedules={schedules}
+//                     onEditClick={(schedule) => {
+//                       setCurrentSchedule(schedule);
+//                       setShowUpdateModal(true); // Show the update modal
+//                     }}
+//                     onDelete={handleDelete}
+//                   />
+//                 </div>
+//               </div>
+//             </div>
+//           </div>
+//         </div>
+//       </section>
 //     </div>
 //   );
 // };
 
 // export default SchedulePage;
-
 import React, { useEffect, useState } from "react";
 import axios from "axios";
 import AddSchedule from "../components/Schedule/AddSchedule";
@@ -74,10 +104,12 @@ const SchedulePage = () => {
   const [showAddModal, setShowAddModal] = useState(false); // Modal state for adding schedule
   const [showUpdateModal, setShowUpdateModal] = useState(false); // Modal state for updating schedule
 
+  // Fetch schedules on mount
   useEffect(() => {
     fetchSchedules();
   }, []);
 
+  // Fetch schedules from API
   const fetchSchedules = async () => {
     try {
       const response = await axios.get("/api/schedules");
@@ -87,18 +119,24 @@ const SchedulePage = () => {
     }
   };
 
+  // Handle adding a new schedule
+ 
   const handleAdd = () => {
-    fetchSchedules(); // Refetch the schedules after adding
-    setShowAddModal(false); // Close the modal after adding
+    fetchSchedules(); // Refresh the schedules after adding
+    setShowAddModal(false); // Close the modal
+    console.log("Add schedule handled, schedules refreshed.");
   };
+  
 
+  // Handle updating an existing schedule
   const handleUpdate = () => {
-    fetchSchedules(); // Refetch the schedules after updating
-    setShowUpdateModal(false); // Close the modal after updating
+    fetchSchedules(); // Refresh the schedules after updating
+    setShowUpdateModal(false); // Close the modal
   };
 
+  // Handle deleting a schedule
   const handleDelete = () => {
-    fetchSchedules(); // Refetch the schedules after deleting
+    fetchSchedules(); // Refresh the schedules after deleting
   };
 
   return (
@@ -155,3 +193,4 @@ const SchedulePage = () => {
 };
 
 export default SchedulePage;
+

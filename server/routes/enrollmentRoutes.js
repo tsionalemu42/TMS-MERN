@@ -29,4 +29,12 @@ router.get("/dashboard/current-year-status", EnrollmentController.getCurrentYear
 router.get("/dashboard/all-trainees-by-role", EnrollmentController.getAllTraineesByRole);
 router.get("/dashboard/current-trainees-by-role", EnrollmentController.getCurrentYearTraineesByRole);
 
+router.post("/update-status", EnrollmentController.updateTraineeStatus);
+router.post("/approve-status", EnrollmentController.approveEnrollment);
+router.get("/attendance/:scheduleId", EnrollmentController.getAttendanceSheet);
+router.get("/check-schedule/:scheduleId", EnrollmentController.checkScheduleOccupied);
+
+
+
+
 module.exports = router;
