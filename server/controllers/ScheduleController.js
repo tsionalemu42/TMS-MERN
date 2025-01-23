@@ -1,6 +1,8 @@
 const mongoose = require("mongoose");
 const Schedule = require("../models/Schedule");
 const TrainingCenter = require("../models/TrainingCenter");
+const Role = require("../models/Role");
+
 
 
 // Create a new schedule
@@ -597,7 +599,6 @@ exports.getAvailableRooms = async (req, res) => {
 
 
 
-const Role = require("../models/Role");
 
 // exports.updateSchedule = async (req, res) => {
 //   try {

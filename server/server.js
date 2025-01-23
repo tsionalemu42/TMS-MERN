@@ -26,17 +26,17 @@ app.listen(PORT, () => {
 });
 
 
-const initializeCounter = async () => {
-  try {
-    const counter = await Counter.findById("scheduleCounter");
-    if (!counter) {
-      // Create the counter if it doesn't exist
-      await Counter.create({ _id: "scheduleCounter", value: 0 });
-      console.log("Initialized scheduleCounter");
-    }
-  } catch (error) {
-    console.error("Error initializing counter:", error);
-  }
-};
+// const initializeCounter = async () => {
+//   try {
+//     const counter = await Counter.findById("scheduleCounter");
+//     if (!counter) {
+//       // Create the counter if it doesn't exist
+//       await Counter.create({ _id: "scheduleCounter", value: 0 });
+//       console.log("Initialized scheduleCounter");
+//     }
+//   } catch (error) {
+//     console.error("Error initializing counter:", error);
+//   }
+// };
 
 
