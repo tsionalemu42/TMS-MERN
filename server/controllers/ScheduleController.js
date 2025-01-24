@@ -468,7 +468,7 @@ exports.get5YearSessionCount = async (req, res) => {
     const currentYear = new Date().getFullYear();
     const fiveYearsAgo = currentYear - 5;
 
-    const resultold = await Schedule.aggregate([
+    const result = await Schedule.aggregate([
       {
         $match: {
           start_date: {
@@ -494,13 +494,13 @@ exports.get5YearSessionCount = async (req, res) => {
         },
       },
     ]);
-    const result = [
-      { year: 2019, count: 24 },
-      { year: 2020, count: 27 },
-      { year: 2021, count: 18 },
-      { year: 2022, count: 15 },
-      { year: 2023, count: 8 },
-    ];
+    // const result = [
+    //   { year: 2019, count: 24 },
+    //   { year: 2020, count: 27 },
+    //   { year: 2021, count: 18 },
+    //   { year: 2022, count: 15 },
+    //   { year: 2023, count: 8 },
+    // ];
 
     // Handle the case where no schedules are found
     if (result.length === 0) {

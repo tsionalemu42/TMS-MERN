@@ -596,29 +596,40 @@ const get5YearTraineeCount = async (req, res) => {
         },
       },
       {
-        $group: {
-          _id: {
-            year: {
-              $year: "$_id",  // Extract year from ObjectId
-            },
+        $addFields: {
+            year: { $year: "$requests.trainees.completedDate",  // Extract year from ObjectId
           },
+        },
+      },
+      {
+        $group: {
+          _id: "$year",
           count: { $sum: 1 },  // Count trainees
         },
       },
       {
         $match: {
-          "_id.year": { $gte: startYear, $lte: currentYear },
+          _id: { $gte: startYear, $lte: currentYear },
         },
       },
       {
-        $sort: { "_id.year": 1 },
+        $sort: { _id: 1 },
       },
     ]);
 
-    const formattedResultold = result.map(item => ({
-      year: item._id.year,
-      count: item.count,
-    }));
+    // Generate an array for the last 5 years with counts initialized to 0
+    const yearRange = Array.from({ length: 5 }, (_, i) => startYear + i).map((year) => ({
+      year,
+      count: 0,
+    }))
+
+    const formattedResultOld = yearRange.map(yearObj =>{
+      const found = result.find((item) => item._id === yearObj.year);
+      return{
+        year: yearObj.year,
+        count: found ? found.count : 0,
+      };
+    });
 
 
     const formattedResult = [
@@ -654,6 +665,7 @@ const get5YearTraineeCount = async (req, res) => {
 const getCurrentYearProgress = async (req, res) => {
   try {
     const currentYear = new Date().getFullYear();
+    const currentMonth = new Date().getMonth() + 1;
 
     const result = await Enrollment.aggregate([
       {
@@ -680,14 +692,13 @@ const getCurrentYearProgress = async (req, res) => {
       },
       {
         $group: {
-          _id: {
-            month: {
-              $month: "$month", // Group by month
-            },
-            $sort: { "_id.month": 1 },
-          },
+          _id: "$month", // Group by month
+          count: { $sum: 1 },
         },
-      }
+      },
+      {
+        $sort: { _id: 1 },
+      },
     ]);
     
         // Format the result to include all months, even those with zero counts
@@ -706,13 +717,15 @@ const getCurrentYearProgress = async (req, res) => {
           "December",
         ];
     
-        const formattedResultOld = months.map((month, index) => {
-          const found = result.find((item) => item._id.month === index + 1);
-          return {
-            month,
-            count: found ? found.count : 0,
-          };
-        });
+        const formattedResultOld = months
+          .slice(0, currentMonth)
+          .map((month, index) => {
+            const found = result.find((item) => item._id === index + 1);
+            return {
+              month,
+              count: found ? found.count : 0,
+            };
+          });
     
         const formattedResult = [
           { "month": "January", "count": 47 },
@@ -722,11 +735,11 @@ const getCurrentYearProgress = async (req, res) => {
           { "month": "May", "count": 16 },
           { "month": "June", "count": 0 },
           { "month": "July", "count": 57 },
-          // { "month": "August", "count": 0 },
-          // { "month": "September", "count": 0 },
-          // { "month": "October", "count": 0 },
-          // { "month": "November", "count": 0 },
-          // { "month": "December", "count": 0 }
+        //   // { "month": "August", "count": 0 },
+        //   // { "month": "September", "count": 0 },
+        //   // { "month": "October", "count": 0 },
+        //   // { "month": "November", "count": 0 },
+        //   // { "month": "December", "count": 0 }
         ];
     
         res.status(200).json({
@@ -1350,7 +1363,7 @@ const getCurrentYearTraineesByRole = async (req, res) => {
     });
 
     console.log("Completed Trainees by Role (Current Year):", data);
-    return dataOld;
+    return data;
   } catch (err) {
     console.error("Error fetching completed trainees by role from enrollment controller:", err);
     res.status(500).json({
