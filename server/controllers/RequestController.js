@@ -251,6 +251,23 @@ const getFilteredRequests = async (req, res) => {
     res.status(500).json({ message: "Error fetching request", error });
   }
 };
+
+const countPendedTrainees = async (req, res) => {
+  try {
+    const count = await Request.countDocuments({
+      "details.enroll_status": "Pending"
+    });
+    res.status(200).json({count});
+  }catch (error) {
+    console.error('Error counting pended trainees from request controller:', error);
+    res.status(500).json({
+      success: false,
+      message: 'An error occured while counting pended trainees from request controller.',
+      error: error.message,
+    });
+  }
+};
+
 module.exports = {
   createRequest,
   getAllRequests,
@@ -261,4 +278,6 @@ module.exports = {
   updateRequestDetail,
   deleteRequestDetail,
   getFilteredRequests,
+
+  countPendedTrainees,
 };

@@ -136,6 +136,18 @@ exports.deleteOrganization = async (req, res) => {
   }
 };
 
-
+exports.totalOrganizations = async (req, res) => {
+  try {
+    count = await Organization.countDocuments();
+    res.status(200).json({ count });
+  }catch (error) {
+    console.error('Error counting organizations from organization controller:', error);
+    res.status(500).json({
+      success: false,
+      message: 'An error occured while counting organizations from organization controller.',
+      error: error.message,
+    });
+  }
+};
 
 

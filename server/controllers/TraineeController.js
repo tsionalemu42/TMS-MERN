@@ -1180,6 +1180,71 @@ const getTraineesBySchedule = async (req, res) => {
   }
 };
 
+const countTotalTrainees = async (req, res) => {
+  try {
+    count = await Trainee.countDocuments();
+    res.status(200).json({ count });
+  }catch (error) {
+    console.error('Error counting trainees from trainee controller:', error);
+    res.status(500).json({
+      success: false,
+      message: 'An error occured while counting trainees from trainee controller.',
+      error: error.message,
+    });
+  }
+};
+
+const getTopOrganizations = async (req, res) => {
+  try {
+    const topOrganizations = await Trainee.aggregate([
+    // Unwind the job_detail array to consider each job entry
+    {$unwind: "$job_detail"},
+    // Group by organization_id and count trainees
+    {
+      $group: {
+        _id: "$job_detail.organization_id",
+        totalTrainees: { $sum: 1 },
+      },
+    },
+    // Sort by trainee count in descending order
+    {$sort: { totalTrainees: -1 } },
+    // Limit to top 10 organizations 
+    { $limit: 10 },
+    // Lookup organization details from the Organization collection
+    {
+      $lookup: {
+        from: "organizations",
+        localField: "_id",
+        foreignField: "_id",
+        as: "organization_details",
+      },
+    },
+    // Project final results with organization name and count
+    {
+      $project: {
+        _id: 0,
+        organization: { $arrayElemAt: ["$organization_details.org_name_eng", 0] },
+        totalTrainees: 1,
+      },
+    },
+  ]);
+  res.status(200).json({ 
+    success: true, 
+    title: "Top 10 Organizations by Trainee Count", 
+    legend: "Registered Trainees",
+    data: topOrganizations,
+  });
+  } catch (error) {
+    console.error("Error fetching top organizations from trainee controller:", error);
+    res.status(500).json({
+      success: false,
+      message: "An error occured while fetching top organizations",
+      error: error.message,
+    });
+  }
+};
+
+
 // Route registration
 
 // Controller to get trainee history by phone number
@@ -1273,4 +1338,7 @@ module.exports = {
   deleteResponsibility,
   getTraineesBySchedule,
   getTraineeByPhone,
+
+  countTotalTrainees,
+  getTopOrganizations,
 };

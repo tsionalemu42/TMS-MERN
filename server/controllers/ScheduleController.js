@@ -399,3 +399,127 @@ exports.getFilteredSchedules = async (req, res) => {
     res.status(500).json({ message: "Error fetching schedules", error });
   }
 };
+
+
+exports.countActiveSessions = async (req, res) => {
+  try {
+    const currentDateStart = new Date();
+    currentDateStart.setHours(0, 0, 0, 0);
+
+    const currentDateEnd = new Date();
+    currentDateEnd.setHours(23, 59, 59, 999);
+
+    count = await Schedule.countDocuments({
+      start_date: { $lte: currentDateEnd },
+      end_date: {$gte: currentDateStart},
+    });
+    res.status(200).json({ count });
+  }catch (error) {
+    console.error('Error counting active sessions from schedule controller:', error);
+    res.status(500).json({
+      success: false,
+      message: 'An error occured while counting active sessions from schedule controller.',
+      error: error.message,
+    });
+  }
+};
+
+exports.countActiveRooms = async (req, res) => {
+  try {
+    const currentDateStart = new Date();
+    currentDateStart.setHours(0, 0, 0, 0);
+
+    const currentDateEnd = new Date();
+    currentDateEnd.setHours(23, 59, 59, 999);
+
+    const result = await Schedule.aggregate([
+      {
+        $match: {
+          start_date: { $lte: currentDateEnd},
+          end_date: {$gte: currentDateStart}
+        }
+      },
+      {
+        $group: {
+          _id: "$room_id"  // Group by unique room_id
+        }
+      },
+      {
+        $count: "totalDistinctRooms"  // Count the number of unique groups
+      }
+    ]);
+
+    // Extracting count result
+    const count = result.length > 0 ? result[0].totalDistinctRooms : 0;
+    res.status(200).json({ count });
+  }catch (error) {
+    console.error('Error counting active rooms from schedule controller:', error);
+    res.status(500).json({
+      success: false,
+      message: 'An error occured while counting active sessions from schedule controller.',
+      error: error.message,
+    });
+  }
+};
+
+
+exports.get5YearSessionCount = async (req, res) => {
+  try {
+    const currentYear = new Date().getFullYear();
+    const fiveYearsAgo = currentYear - 5;
+
+    const result = await Schedule.aggregate([
+      {
+        $match: {
+          start_date: {
+            $gte: new Date(`${fiveYearsAgo}-01-01`),
+            $lte: new Date(`${currentYear}-12-31`),
+          },
+        },
+      },
+      {
+        $group: {
+          _id: { $year: "$start_date" }, // Group by the year of start_date
+          count: { $sum: 1 }, // Count the number of schedules
+        },
+      },
+      {
+        $sort: { _id: 1 }, // Sort by year
+      },
+      {
+        $project: {
+          year: "$_id",
+          count: 1,
+          _id: 0,
+        },
+      },
+    ]);
+    // const result = [
+    //   { year: 2019, count: 24 },
+    //   { year: 2020, count: 27 },
+    //   { year: 2021, count: 18 },
+    //   { year: 2022, count: 15 },
+    //   { year: 2023, count: 8 },
+    // ];
+
+    // Handle the case where no schedules are found
+    if (result.length === 0) {
+      return res.json({ success: true, data: [] });
+    }
+
+
+    res.status(200).json({ 
+      success: true, 
+      title: "Past 5 Years Status",
+      legend: "Total Sessions",
+      data: result ,
+    });
+  } catch (error) {
+    console.error("Error fetching session counts from schedule controller:", error);
+    res.status(500).json({ 
+      success: false, 
+      message: "An error occured while fetching past 5 years status from schedule controller",
+      error: error.message, 
+    });
+  }
+};
