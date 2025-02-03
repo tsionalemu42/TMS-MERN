@@ -2,7 +2,8 @@ const mongoose = require("mongoose");
 const Schedule = require("../models/Schedule");
 const TrainingCenter = require("../models/TrainingCenter");
 const Enrollment = require("../models/Enrollment");
-
+const Role = require("../models/Role");
+const Counter = require("../models/Counter");
 
 exports.createSchedule = async (req, res) => {
   try {
@@ -87,7 +88,6 @@ exports.getScheduleCount = async (req, res) => {
   }
 };
 
-const Counter = require("../models/Counter");
 
 exports.getNextScheduleNumber = async (req, res) => {
   try {
@@ -163,9 +163,6 @@ exports.getScheduleById = async (req, res) => {
   }
 };
 
-
-
-
 exports.getAvailableRooms = async (req, res) => {
   try {
     const { start_date, end_date, schedule_id } = req.query;
@@ -212,16 +209,6 @@ exports.getAvailableRooms = async (req, res) => {
     res.status(500).json({ error: "Failed to fetch available rooms." });
   }
 };
-
-
-
-
-const Role = require("../models/Role");
-
-
-
-
-
 
 exports.updateSchedule = async (req, res) => {
   try {
@@ -318,10 +305,6 @@ exports.updateSchedule = async (req, res) => {
     res.status(500).json({ message: "Error updating schedule", error: error.message });
   }
 };
-
-
-
-
 
 exports.deleteSchedule = async (req, res) => {
   try {

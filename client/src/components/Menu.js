@@ -260,6 +260,11 @@ const Menu = () => {
           icon: <PersonBadge className="me-2" />,
         },
         {
+          path: "/reporttrained",
+          label: "Trained List",
+          icon: <PersonBadge className="me-2" />,
+        },
+        {
           path: "/reportschedule",
           label: "Schedule Report",
           icon: <Calendar className="me-2" />,

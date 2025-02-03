@@ -18,4 +18,5 @@ router.get("/generateReport", ReportController.generateReport);
 //router.get("/consolidateReport", ReportController.consolidateReport);
 
 router.get("/report-data", ReportController.generateConsolidatedReport);
+router.get("/trained-list", ReportController.getTrainedListReport);
 module.exports = router;
