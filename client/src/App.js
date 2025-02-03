@@ -18,6 +18,7 @@ import EnrollmentPage from "./pages/EnrollmentPage";
 import Formatpage from "./pages/FormatPage";
 import ConsolidateYearPage from "./pages/Report/ConsolidateYearPage";
 import ScheduleReportPage from "./pages/Report/ScheduleReportPage";
+import TrainedListPage from "./pages/Report/TrainedListPage";
 
 import HomePage from "./pages/HomePage";
 
@@ -71,6 +72,10 @@ const App = () => {
               <Route
                 path="/reportschedule"
                 element={<ScheduleReportPage />}
+              ></Route>
+              <Route
+                path="/reporttrained"
+                element={<TrainedListPage />}
               ></Route>
             </Routes>
           </div>

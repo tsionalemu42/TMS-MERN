@@ -1024,17 +1024,24 @@ const getAttendanceSheet = async (req, res) => {
     const enrollment = await Enrollment.findOne({ schedule_id: scheduleId })
       .populate({
         path: "requests.request_id",
-        select: "details.request_date",
+        select: "org_id request_date",
+        populate: {
+          path: "org_id",
+          select: "org_name_eng", // Fetching organization name
+        },
       })
       .populate({
         path: "requests.trainees.trainee_id",
-        select:
-          "first_name middle_name last_name phone job_detail.organization_id",
+        select: "first_name middle_name last_name phone",
       })
       .populate({
         path: "schedule_id",
         select:
           "schedule_name start_date end_date role_id room_id training_type",
+        populate: [
+          { path: "role_id", select: "role_name" }, // Fetch role name
+          { path: "room_id", select: "room_name" }, // Assuming room has a name field
+        ],
       });
 
     if (!enrollment) {
@@ -1042,7 +1049,7 @@ const getAttendanceSheet = async (req, res) => {
     }
 
     const schedule = enrollment.schedule_id;
-    const { schedule_name, role_id, room_id } = schedule;
+    const { schedule_name, start_date, end_date, role_id, room_id } = schedule;
 
     // Fixed days with two splits (morning and afternoon)
     const weekdays = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
@@ -1055,8 +1062,9 @@ const getAttendanceSheet = async (req, res) => {
             const fullName =
               `${traineeDetails.first_name.en} ${traineeDetails.middle_name.en} ${traineeDetails.last_name.en}`.trim();
 
+            // Get organization from request instead of trainee
             const organization =
-              traineeDetails.job_detail[0]?.organization_id || "N/A";
+              request.request_id.org_id?.org_name_eng || "N/A";
 
             // Generate fixed attendance data for each day
             const attendanceData = weekdays.map((day) => ({
@@ -1080,8 +1088,10 @@ const getAttendanceSheet = async (req, res) => {
       scheduleId,
       scheduleDetails: {
         title: schedule_name,
-        roleName: role_id,
-        room: room_id,
+        roleName: role_id?.role_name || "N/A", // Get role name
+        startDate: start_date,
+        endDate: end_date,
+        room: room_id?.room_name || "N/A", // Get room name if available
       },
       attendanceSheet,
     });
@@ -1090,8 +1100,6 @@ const getAttendanceSheet = async (req, res) => {
     res.status(500).json({ message: "Internal server error." });
   }
 };
-
-
 
 exports.generateReport = async (req, res) => {
   const { startDate, endDate } = req.query; // Accept date range as query parameters
@@ -1189,7 +1197,7 @@ exports.generateReport = async (req, res) => {
           grandTotal: { $sum: "$total" }, // Grand total for all roles
         },
       },
-      { $sort: { "_id": 1 } }, // Sort by budget year
+      { $sort: { _id: 1 } }, // Sort by budget year
     ]);
 
     res.status(200).json(report);
@@ -1199,6 +1207,21 @@ exports.generateReport = async (req, res) => {
   }
 };
 
+// Check if a schedule is occupied by enrollment
+const checkScheduleOccupied = async (req, res) => {
+  const { scheduleId } = req.params;
+  try {
+    const isOccupied = await Enrollment.exists({ schedule_id: scheduleId });
+    if (isOccupied) {
+      return res
+        .status(400)
+        .json({ message: "This schedule is occupied by enrollment." });
+    }
+    res.status(200).json({ message: "Schedule can be deleted." });
+  } catch (error) {
+    res.status(500).json({ message: "Error checking schedule status", error });
+  }
+};
  
 
 const getAllTraineesByRole = async (req, res) => {
@@ -1395,5 +1418,5 @@ module.exports = {
   updateTraineeStatus,
   approveEnrollment,
   getAttendanceSheet,
-
+  checkScheduleOccupied,
 };
