@@ -10,7 +10,7 @@ const scheduleSchema = new mongoose.Schema({
     ref: "Role",
     required: true,
   },
-  trainer_id: [
+  trainer_id: [ 
     { type: mongoose.Schema.Types.ObjectId, ref: "Trainer", required: true },
   ],
   room_id: [{

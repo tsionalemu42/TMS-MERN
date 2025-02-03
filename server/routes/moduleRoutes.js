@@ -10,4 +10,5 @@ router.get('/:id', ModuleController.getModuleById);
 router.patch('/:id', ModuleController.updateModule);
 router.delete('/:id', ModuleController.deleteModule);
 
+router.get('/dashboard/total-courses', ModuleController.countCourses);
 module.exports = router;

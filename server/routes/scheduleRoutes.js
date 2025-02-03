@@ -26,4 +26,8 @@ router.delete("/:id", ScheduleController.deleteSchedule);
 router.get("/info/:id", ScheduleController.getScheduleInfo);
 router.get("/filtered/ready", ScheduleController.getFilteredSchedules);
 
+router.get("/dashboard/active-sessions", ScheduleController.countActiveSessions);
+router.get("/dashboard/active-rooms", ScheduleController.countActiveRooms);
+router.get("/dashboard/yearly-status", ScheduleController.get5YearSessionCount);
+
 module.exports = router;
