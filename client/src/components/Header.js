@@ -1,7 +1,40 @@
 import React from "react";
 import { Navbar, Nav, NavDropdown, Container } from "react-bootstrap";
+import { useNavigate } from "react-router-dom"; // Import useNavigate
+//import axios from "axios";
+import logout from "../services/authService";  // added for the logout
 
-const Header = () => {
+//import logout from "../services/authService"; // Import the logout function
+
+const Header = ({setIsAuthenticated}) => {
+
+  const navigate = useNavigate(); // Hook for navigation
+
+  const handleLogout = async (e) => {
+    e.preventDefault();
+    await logout(setIsAuthenticated, navigate);  };
+  //   try {
+  //     await axios.post("http://localhost:5000/api/auth/logout"); // Call backend logout
+  //     sessionStorage.clear(); // Clear session storage
+  //     navigate("/login"); // Redirect to login page
+  //   } catch (error) {
+  //     console.error("Logout failed:", error.response?.data?.message || error.message);
+  //   }
+  // };
+
+  //the second option
+//   try {
+//     const response = await axios.post("http://localhost:5000/api/auth/logout", {}, { withCredentials: true });
+//     console.log("Logout response:", response.data); // Debugging
+//     sessionStorage.removeItem("user");
+//     sessionStorage.clear(); 
+//     setIsAuthenticated(false); 
+//     navigate("/login"); 
+//   } catch (error) {
+//     console.error("Logout failed", error);
+//   }
+// };
+
   return (
     <Navbar bg="light" expand="lg" sticky="top">
       <Container>
@@ -46,7 +79,10 @@ const Header = () => {
                 Account Settings
               </NavDropdown.Item>
               <NavDropdown.Divider />
-              <NavDropdown.Item href="/logout" style={{ color: "#333" }}>
+              {/* <NavDropdown.Item href="/logout" style={{ color: "#333" }}>
+                Logout
+              </NavDropdown.Item> */}
+              <NavDropdown.Item as="button" onClick={handleLogout} style={{ color: "#333", background: "none", border: "none" }}>
                 Logout
               </NavDropdown.Item>
             </NavDropdown>
