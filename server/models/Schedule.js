@@ -10,13 +10,13 @@ const scheduleSchema = new mongoose.Schema({
     ref: "Role",
     required: true,
   },
-  trainer_id: [
+  trainer_id: [ 
     { type: mongoose.Schema.Types.ObjectId, ref: "Trainer", required: true },
   ],
-  room_id: {
+  room_id: [{
     type: mongoose.Schema.Types.ObjectId, // Reference by ObjectId
     required: true,
-  },
+  }],
 
   training_type: { type: String, enum: ["New", "Refreshment"], required: true },
   schedule_status: {
@@ -28,3 +28,4 @@ const scheduleSchema = new mongoose.Schema({
 
 const Schedule = mongoose.model("Schedule", scheduleSchema);
 module.exports = Schedule;
+

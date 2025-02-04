@@ -18,6 +18,7 @@ const OrganizationList = ({ organizations, onEditClick, onRefresh }) => {
       ) {
         await axios.delete(`/api/organizations/${organizationId}`); // Adjust the endpoint as needed
         onRefresh(); // Refresh the organization list after deletion
+        alert('Organization deleted successfully');
       }
     } catch (error) {
       console.error("Error deleting organization:", error);
@@ -40,7 +41,8 @@ const OrganizationList = ({ organizations, onEditClick, onRefresh }) => {
                 onChange={(e) => setFilter(e.target.value)}
               />
             </th>
-            <th>Organization Name (Amharic)</th>
+            <th>የመስሪያ ቤቱ ስም</th>
+            <th>Segment</th>
             <th>Contact Person Name</th>
             <th>Contact Phone</th>
             <th>Address of Organization</th>
@@ -60,6 +62,7 @@ const OrganizationList = ({ organizations, onEditClick, onRefresh }) => {
                 <td>{index + 1}</td>
                 <td>{org.org_name_eng}</td>
                 <td>{org.org_name_am}</td>
+                <td>{org.segment}</td>
                 <td>{org.focal_person.fullname}</td>
                 <td>{org.focal_person.phone}</td>
                 <td>{org.location}</td>
@@ -87,3 +90,4 @@ const OrganizationList = ({ organizations, onEditClick, onRefresh }) => {
 };
 
 export default OrganizationList;
+

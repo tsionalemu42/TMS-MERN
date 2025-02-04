@@ -1,18 +1,64 @@
 // controllers/OrganizationController.js
 const Organization = require('../models/Organization');
 
-// Create an Organization
+
 exports.createOrganization = async (req, res) => {
   try {
+    const { segment, org_name_eng } = req.body;
+
+    // Check both organization name and segment in parallel
+    const [existingOrg, existingSegment] = await Promise.all([
+      Organization.findOne({ org_name_eng }),
+      Organization.findOne({ segment }),
+    ]);
+
+    // Collect error messages
+    const errors = {};
+    if (existingOrg) {
+      errors.org_name_eng = "Organization name is already taken. Please choose a unique name.";
+    }
+    if (existingSegment) {
+      errors.segment = "Segment value already exists. Please enter a unique segment.";
+    }
+
+    // If there are errors, return them
+    if (Object.keys(errors).length > 0) {
+      return res.status(400).json({ errors });
+    }
+
+    // Create and save the new organization
     const organization = new Organization(req.body);
     await organization.save();
-    res.status(201).json(organization);
+
+    res.status(201).json(organization); // Return the created organization
   } catch (error) {
-    res.status(400).json({ message: error.message });
+    console.error("Error creating organization:", error);
+
+    if (error.code === 11000) {
+      // Handle MongoDB duplicate key error
+      const field = Object.keys(error.keyValue)[0];
+      return res.status(400).json({
+        message: `${field.charAt(0).toUpperCase() + field.slice(1)} must be unique.`,
+      });
+    }
+
+    // Handle other validation errors
+    if (error.name === "ValidationError") {
+      const messages = Object.values(error.errors).map((err) => err.message);
+      return res.status(400).json({
+        message: messages.join(", "),
+      });
+    }
+
+    // Handle unexpected errors
+    res.status(500).json({
+      message: "An unexpected error occurred while creating the organization.",
+    });
   }
 };
 
-// Get all Organizations
+
+
 exports.getOrganizations = async (req, res) => {
   try {
     const organizations = await Organization.find();
@@ -33,63 +79,75 @@ exports.getOrganizationById = async (req, res) => {
   }
 };
 
-// Update an Organization
-/*exports.updateOrganization = async (req, res) => {
-  try {
-    const organization = await Organization.findByIdAndUpdate(req.params.id, req.body, { new: true });
-    if (!organization) return res.status(404).json({ message: 'Organization not found' });
-    res.status(200).json(organization);
-  } catch (error) {
-    res.status(400).json({ message: error.message });
-  }
-};*/
-
 
 // Controller to handle both PUT and PATCH requests
-exports.updateOrganization = async (req, res) => {
+
+ exports.updateOrganization = async (req, res) => {
   try {
     const { id } = req.params;
-    const updates = req.body;
+    const { segment, org_name_eng, focal_person } = req.body;
 
-    // If it's a PUT request, replace the entire document
-    if (req.method === 'PUT') {
-      const updatedOrganization = await Organization.findByIdAndUpdate(id, updates, {
-        new: true,       // Return the updated document
-        overwrite: true, // Replace the entire document
-        runValidators: true, // Ensure validation
-      });
+    // Check for existing organization name or segment conflicts
+    const [existingOrg, existingSegment] = await Promise.all([
+      Organization.findOne({ org_name_eng, _id: { $ne: id } }), // Exclude the current organization
+      Organization.findOne({ segment, _id: { $ne: id } }),
+    ]);
 
-      if (!updatedOrganization) {
-        return res.status(404).json({ message: 'Organization not found' });
-      }
-
-      return res.status(200).json(updatedOrganization);
+    const errors = {};
+    if (existingOrg) {
+      errors.org_name_eng = "Organization name is already taken. Please choose a unique name.";
+    }
+    if (existingSegment) {
+      errors.segment = "Segment value already exists. Please enter a unique segment.";
     }
 
-    // If it's a PATCH request, update only the specific fields
-    const patchedOrganization = await Organization.findByIdAndUpdate(id, updates, {
+       if (Object.keys(errors).length > 0) {
+      return res.status(400).json({ errors });
+    }
+
+    // Update the organization
+    const updatedOrganization = await Organization.findByIdAndUpdate(id, req.body, {
       new: true,       // Return the updated document
       runValidators: true, // Ensure validation
     });
 
-    if (!patchedOrganization) {
-      return res.status(404).json({ message: 'Organization not found' });
+    if (!updatedOrganization) {
+      return res.status(404).json({ message: "Organization not found" });
     }
 
-    res.status(200).json(patchedOrganization);
+    res.status(200).json(updatedOrganization);
   } catch (error) {
-    res.status(500).json({ message: 'Error updating organization', error: error.message });
+    console.error("Error updating organization:", error);
+    res.status(500).json({ message: "Error updating organization", error: error.message });
   }
 };
 
-
 // Delete an Organization
+
 exports.deleteOrganization = async (req, res) => {
   try {
     const organization = await Organization.findByIdAndDelete(req.params.id);
-    if (!organization) return res.status(404).json({ message: 'Organization not found' });
-    res.status(204).send();
+    if (!organization) {
+      return res.status(404).json({ message: 'Organization not found' });}
+      res.status(200).json({ message: 'orginization deleted' });
+      //res.status(204).send();
   } catch (error) {
     res.status(400).json({ message: error.message });
   }
 };
+
+exports.totalOrganizations = async (req, res) => {
+  try {
+    count = await Organization.countDocuments();
+    res.status(200).json({ count });
+  }catch (error) {
+    console.error('Error counting organizations from organization controller:', error);
+    res.status(500).json({
+      success: false,
+      message: 'An error occured while counting organizations from organization controller.',
+      error: error.message,
+    });
+  }
+};
+
+

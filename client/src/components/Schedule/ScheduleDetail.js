@@ -54,19 +54,23 @@
 //             <div className="row text-center">
 //               <div className="col-2">
 //                 <strong>Start</strong>
-//                 <div>{new Date(selectedSchedule.start_date).toLocaleDateString()}</div>
+//                 <div>
+//                   {new Date(selectedSchedule.start_date).toLocaleDateString()}
+//                 </div>
 //               </div>
 //               <div className="col-2">
 //                 <strong>End</strong>
-//                 <div>{new Date(selectedSchedule.end_date).toLocaleDateString()}</div>
+//                 <div>
+//                   {new Date(selectedSchedule.end_date).toLocaleDateString()}
+//                 </div>
 //               </div>
-//               <div className="col-2">
+//               <div className="col-1">
 //                 <strong>Status</strong>
 //                 <div>{selectedSchedule.schedule_status}</div>
 //               </div>
 //               <div className="col-2">
 //                 <strong>Role</strong>
-//                 <div>{selectedSchedule.role_id?.name || "N/A"}</div>
+//                 <div>{selectedSchedule.role_id?.role_name || "N/A"}</div>
 //               </div>
 //               <div className="col-1">
 //                 <strong>Type</strong>
@@ -74,13 +78,13 @@
 //               </div>
 //               <div className="col-2">
 //                 <strong>Room</strong>
-//                 <div>{selectedSchedule.room_id?.name || "N/A"}</div>
+//                 <div>{selectedSchedule.room_id?.roomNumber || "N/A"}</div>
 //               </div>
-//               <div className="col-1">
+//               <div className="col-2">
 //                 <strong>Trainer(s)</strong>
 //                 <div>
 //                   {selectedSchedule.trainer_id
-//                     ?.map((trainer) => trainer.name)
+//                     ?.map((trainer) => trainer.first_name.en)
 //                     .join(", ") || "N/A"}
 //                 </div>
 //               </div>
@@ -122,62 +126,86 @@ const ScheduleDetail = ({ setScheduleId }) => {
   };
 
   return (
-    <div className="container mt-4">
-      <h6 className="text-center mb-3">Select Schedule</h6>
+    <div className="container p-2">
+      {/* Dropdown with Inline Label */}
+      <div className="d-flex align-items-center mb-2">
+        <label
+          htmlFor="schedule-select"
+          className="mr-2 mb-0"
+          style={{ whiteSpace: "nowrap" }}
+        >
+          Select Schedule:
+        </label>
+        <select
+          id="schedule-select"
+          className="form-select form-select-sm"
+          style={{ maxWidth: "250px" }}
+          onChange={handleScheduleChange}
+          aria-label="Select a Schedule"
+        >
+          <option value="">Select a Schedule </option>
+          {schedules.map((schedule) => (
+            <option key={schedule._id} value={schedule._id}>
+              {schedule.schedule_name}
+            </option>
+          ))}
+        </select>
+      </div>
 
-      {/* Dropdown with Bottom Spacing */}
-      <select
-        className="form-select form-select-sm mb-4"
-        onChange={handleScheduleChange}
-        aria-label="Select a Schedule"
-      >
-        <option value="">Select a Schedule</option>
-        {schedules.map((schedule) => (
-          <option key={schedule._id} value={schedule._id}>
-            {schedule.schedule_name}
-          </option>
-        ))}
-      </select>
-
-      {/* Compact Horizontal Schedule Details */}
+      {/* Compact Schedule Details */}
       {selectedSchedule && (
-        <div className="card border-primary shadow-sm mb-3">
-          {/* Top Padding for Details */}
+        <div className="card border-primary shadow-sm">
           <div className="card-body p-2">
-            <h6 className="text-primary text-center mb-3">
-              {selectedSchedule.schedule_name}
-            </h6>
-            <div className="row text-center">
-              <div className="col-2">
-                <strong>Start</strong>
-                <div>{new Date(selectedSchedule.start_date).toLocaleDateString()}</div>
+            <div className="row">
+              {/* Column 1 */}
+              <div className="col-4">
+                <div className="d-flex">
+                  <strong className="mr-2">Schedule Name: </strong>
+                  <span>{selectedSchedule.schedule_name}</span>
+                </div>
+                <div className="d-flex">
+                  <strong className="mr-2">Start: </strong>
+                  <span>
+                    {new Date(selectedSchedule.start_date).toLocaleDateString()}
+                  </span>
+                </div>
+                <div className="d-flex">
+                  <strong className="mr-2">End:</strong>
+                  <span>
+                    {new Date(selectedSchedule.end_date).toLocaleDateString()}
+                  </span>
+                </div>
               </div>
-              <div className="col-2">
-                <strong>End</strong>
-                <div>{new Date(selectedSchedule.end_date).toLocaleDateString()}</div>
+
+              {/* Column 2 */}
+              <div className="col-4">
+                <div className="d-flex">
+                  <strong className="mr-2">Status:</strong>
+                  <span>{selectedSchedule.schedule_status}</span>
+                </div>
+                <div className="d-flex">
+                  <strong className="mr-2">Role:</strong>
+                  <span>{selectedSchedule.role_id?.role_name || "N/A"}</span>
+                </div>
+                <div className="d-flex">
+                  <strong className="mr-2">Type:</strong>
+                  <span>{selectedSchedule.training_type}</span>
+                </div>
               </div>
-              <div className="col-1">
-                <strong>Status</strong>
-                <div>{selectedSchedule.schedule_status}</div>
-              </div>
-              <div className="col-2">
-                <strong>Role</strong>
-                <div>{selectedSchedule.role_id?.role_name || "N/A"}</div>
-              </div>
-              <div className="col-1">
-                <strong>Type</strong>
-                <div>{selectedSchedule.training_type}</div>
-              </div>
-              <div className="col-2">
-                <strong>Room</strong>
-                <div>{selectedSchedule.room_id?.roomNumber || "N/A"}</div>
-              </div>
-              <div className="col-2">
-                <strong>Trainer(s)</strong>
-                <div>
-                  {selectedSchedule.trainer_id
-                    ?.map((trainer) => trainer.first_name.en)
-                    .join(", ") || "N/A"}
+
+              {/* Column 3 */}
+              <div className="col-4">
+                <div className="d-flex">
+                  <strong className="mr-2">Room:</strong>
+                  <span>{selectedSchedule.room_id?.roomNumber || "N/A"}</span>
+                </div>
+                <div className="d-flex">
+                  <strong className="mr-2">Trainer(s):</strong>
+                  <span>
+                    {selectedSchedule.trainer_id
+                      ?.map((trainer) => trainer.first_name.en)
+                      .join(", ") || "N/A"}
+                  </span>
                 </div>
               </div>
             </div>

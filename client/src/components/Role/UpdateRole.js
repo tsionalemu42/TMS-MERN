@@ -96,30 +96,32 @@
 // };
 
 // export default UpdateRole;
-import React, { useState, useEffect } from 'react';
-import axios from 'axios';
+import React, { useState, useEffect } from "react";
+import axios from "axios";
 
 const UpdateRole = ({ currentRole, onUpdate, setCurrentRole }) => {
-    const [roleName, setRoleName] = useState('');
+    const [roleName, setRoleName] = useState("");
     const [modules, setModules] = useState([]);
     const [selectedModuleIds, setSelectedModuleIds] = useState([]);
+    const [error, setError] = useState("");
 
-    // Fetch modules and set role data when currentRole changes
     useEffect(() => {
         const fetchModules = async () => {
             try {
-                const response = await axios.get('/api/modules');
-                setModules(response.data);
+                const response = await axios.get("/api/modules");
+                setModules(response.data); // Populate available modules
             } catch (error) {
-                console.error('Error fetching modules:', error);
+                console.error("Error fetching modules:", error);
             }
         };
 
+        // Fetch modules on component mount
         fetchModules();
 
+        // Set current role data (roleName and selectedModuleIds)
         if (currentRole) {
-            setRoleName(currentRole.role_name);
-            setSelectedModuleIds(currentRole.module_ids);
+            setRoleName(currentRole.role_name || "");
+            setSelectedModuleIds(currentRole.module_ids || []);
         }
     }, [currentRole]);
 
@@ -129,26 +131,38 @@ const UpdateRole = ({ currentRole, onUpdate, setCurrentRole }) => {
                 ? prev.filter((id) => id !== moduleId)
                 : [...prev, moduleId]
         );
+        setError(""); // Clear error when a module is selected
     };
 
     const handleSubmit = async (e) => {
         e.preventDefault();
+
+        if (!selectedModuleIds || selectedModuleIds.length === 0) {
+            setError("Please select at least one module.");
+            return;
+        }
+
         try {
             await axios.put(`/api/roles/${currentRole._id}`, {
                 role_name: roleName,
                 module_ids: selectedModuleIds,
             });
-            onUpdate();
-            alert('Role updated successfully');
-            setCurrentRole(null);
+
+            alert("Role updated successfully.");
+            onUpdate(); // Trigger parent refresh
+            setCurrentRole(null); // Close the update form
         } catch (error) {
-            console.error('Error updating role:', error.response || error);
-            alert(`Failed to update role: ${error.response?.data?.message || error.message}`);
+            console.error("Error updating role:", error.response || error);
+            alert(
+                `Failed to update role: ${
+                    error.response?.data?.message || error.message
+                }`
+            );
         }
     };
 
     const handleCancel = () => {
-        setCurrentRole(null);
+        setCurrentRole(null); // Close the update form
     };
 
     return (
@@ -171,22 +185,35 @@ const UpdateRole = ({ currentRole, onUpdate, setCurrentRole }) => {
                     <div className="mb-3">
                         <label className="form-label">Assign Modules</label>
                         <div>
-                            {modules.map((module) => (
-                                <div key={module._id} className="form-check">
-                                    <input
-                                        className="form-check-input"
-                                        type="checkbox"
-                                        value={module._id}
-                                        checked={selectedModuleIds.includes(module._id)}
-                                        onChange={() => handleCheckboxChange(module._id)}
-                                    />
-                                    <label className="form-check-label">
-                                        {module.module_name}
-                                    </label>
-                                </div>
-                            ))}
+                            {modules.length > 0 ? (
+                                modules.map((module) => (
+                                    <div key={module._id} className="form-check">
+                                        <input
+                                            className="form-check-input"
+                                            type="checkbox"
+                                            value={module._id}
+                                            checked={selectedModuleIds.includes(
+                                                module._id
+                                            )}
+                                            onChange={() =>
+                                                handleCheckboxChange(module._id)
+                                            }
+                                        />
+                                        <label className="form-check-label">
+                                            {module.module_name}
+                                        </label>
+                                    </div>
+                                ))
+                            ) : (
+                                <p className="text-muted">Loading modules...</p>
+                            )}
                         </div>
                     </div>
+                    {error && (
+                        <div className="alert alert-danger" role="alert">
+                            {error}
+                        </div>
+                    )}
                     <div className="d-flex justify-content-between">
                         <button type="submit" className="btn btn-primary">
                             Update Role
@@ -206,3 +233,4 @@ const UpdateRole = ({ currentRole, onUpdate, setCurrentRole }) => {
 };
 
 export default UpdateRole;
+

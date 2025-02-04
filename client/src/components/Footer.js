@@ -1,5 +1,3 @@
-
-
 // import React from "react";
 // import { Container, Row, Col } from "react-bootstrap";
 
@@ -28,18 +26,19 @@
 
 // export default Footer;
 
-
-import React from 'react';
-import { Container } from 'react-bootstrap';
+import React from "react";
+import { Container } from "react-bootstrap";
 
 const Footer = () => {
-    return (
-        <footer className="bg-light text-center text-lg-start">
-            <Container className="p-3">
-                <p align ="right">© {new Date().getFullYear()} MOF. All Rights Reserved.</p>
-            </Container>
-        </footer>
-    );
+  return (
+    <footer className="bg-light text-center text-lg-start">
+      <Container className="p-3">
+        <p align="right">
+          © {new Date().getFullYear()} MOF. All Rights Reserved.
+        </p>
+      </Container>
+    </footer>
+  );
 };
 
 export default Footer;

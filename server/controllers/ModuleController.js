@@ -82,3 +82,18 @@ exports.deleteModule = async (req, res) => {
         res.status(500).json({ message: 'Error deleting module', error: error.message });
     }
 };
+
+exports.countCourses = async (req, res) => {
+    try {
+      count = await Module.countDocuments();
+      res.status(200).json({ count });
+    }catch (error) {
+      console.error('Error counting courses from module controller:', error);
+      res.status(500).json({
+        success: false,
+        message: 'An error occured while counting courses from module controller.',
+        error: error.message,
+      });
+    }
+  };
+  

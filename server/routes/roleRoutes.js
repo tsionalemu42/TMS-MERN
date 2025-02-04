@@ -10,4 +10,6 @@ router.get('/:id', RoleController.getRoleById);
 router.put('/:id', RoleController.updateRole);
 router.delete('/:id', RoleController.deleteRole);
 
+router.get('/dashboard/total-roles', RoleController.countTotalRoles);
+
 module.exports = router;
