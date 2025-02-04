@@ -27,5 +27,8 @@ router.use("/locations", locationRoutes);
 router.use("/rooms", roomRoutes);
 router.use("/trainingCenters", trainingCenterRoutes);
 router.use("/reports", reports);
+//router.use("/api", reports);
+
+
 
 module.exports = router;

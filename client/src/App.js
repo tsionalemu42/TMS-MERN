@@ -18,6 +18,7 @@ import EnrollmentPage from "./pages/EnrollmentPage";
 import Formatpage from "./pages/FormatPage";
 import ConsolidateYearPage from "./pages/Report/ConsolidateYearPage";
 import ScheduleReportPage from "./pages/Report/ScheduleReportPage";
+import ConsolidateYearByPBPage from "./pages/Report/ConsolidateYearByPBPage";
 
 const App = () => {
   return (
@@ -67,6 +68,10 @@ const App = () => {
               <Route
                 path="/reportschedule"
                 element={<ScheduleReportPage />}
+              ></Route>
+              <Route
+                path="/ReportConsolidatePB"
+                element={<ConsolidateYearByPBPage />}
               ></Route>
             </Routes>
           </div>

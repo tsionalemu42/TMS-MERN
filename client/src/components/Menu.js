@@ -264,6 +264,11 @@ const Menu = () => {
           label: "Schedule Report",
           icon: <Calendar className="me-2" />,
         },
+        {
+          path: "/ReportConsolidatePB",
+          label: "Consolidated Report by Public Budy ",
+          icon: <Calendar className="me-2" />,
+        },
       ],
     },
   ];
