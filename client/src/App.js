@@ -313,11 +313,11 @@ const App = () => {
               <Route path="/register" element={<Register />} />
 
               {/* Default Route - Redirect after login */}
-              <Route path="/" element={isAuthenticated ? <HomePage />} /> : <Navigate to="/login" />} />
-//               <Route path="/" element={isAuthenticated ? <Navigate to="/HomePage" /> : <Navigate to="/login" />} />
+              <Route path="/" element={isAuthenticated ? <HomePage /> : <Navigate to="/login" />} />
+              {/* <Route path="/" element={isAuthenticated ? <Navigate to="/HomePage" /> : <Navigate to="/login" />} /> */}
 
               {/* Protected Routes */}
-              <Route path="/menu" element={isAuthenticated ? <Dashboard /> : <Navigate to="/login" />} />
+              {/* <Route path="/menu" element={isAuthenticated ? <Dashboard /> : <Navigate to="/login" />} /> */}
               <Route path="/dashboard" element={isAuthenticated ? <Dashboard /> : <Navigate to="/login" />} />
               <Route path="/modules" element={isAuthenticated ? <ModulePage /> : <Navigate to="/login" />} />
               <Route path="/organizations" element={isAuthenticated ? <OrganizationPage /> : <Navigate to="/login" />} />
@@ -334,7 +334,7 @@ const App = () => {
               <Route path="/reporttrained" element={isAuthenticated ? <TrainedListPage /> : <Navigate to="/login" />} />
               <Route path="/logout" element={<Logout setIsAuthenticated={setIsAuthenticated} />} />
               {/* Catch-all Route */}
-              <Route path="*" element={<Navigate to={isAuthenticated ? "/dashboard" : "/login"} />} />
+              <Route path="*" element={<Navigate to={isAuthenticated ? "/" : "/login"} />} />
 
             </Routes>
           </div>
