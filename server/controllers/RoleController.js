@@ -156,3 +156,18 @@ exports.deleteRole = async (req, res) => {
         res.status(500).json({ message: 'Error deleting role', error: error.message });
     }
 };
+
+exports.countTotalRoles = async (req, res) => {
+    try {
+      count = await Role.countDocuments();
+      res.status(200).json({ count });
+    }catch (error) {
+      console.error('Error counting roles from role controller:', error);
+      res.status(500).json({
+        success: false,
+        message: 'An error occured while counting roles from role controller.',
+        error: error.message,
+      });
+    }
+  };
+  

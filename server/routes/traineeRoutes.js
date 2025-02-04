@@ -12,6 +12,8 @@ const {
   deleteResponsibility,
   getTraineesBySchedule,
   getTraineeByPhone,
+  countTotalTrainees,
+  getTopOrganizations,
 } = require("../controllers/TraineeController");
 
 // Routes for Trainee Management
@@ -32,4 +34,6 @@ router.post("/:traineeId/add-responsibility", addResponsibilityToTrainee); // To
 router.patch("/:traineeId/job-detail/:jobDetailId", updateResponsibility); // To update responsibility for a trainee
 router.delete("/:traineeId/job-detail/:jobDetailId", deleteResponsibility); // To delete a responsibility from a trainee
 
+router.get("/dashboard/total-trainees", countTotalTrainees);
+router.get("/dashboard/top-organizations", getTopOrganizations);
 module.exports = router;
