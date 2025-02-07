@@ -191,8 +191,16 @@
 
 import React, { useState, useEffect } from "react";
 import RequestDetailForm from "./RequestDetailForm";
+import DatePicker from "../Utils/DatePicker";
+
 import axios from "axios";
 import { v4 as uuidv4 } from "uuid"; // For unique keys
+import EthiopianDatePicker from "../Utils/EthiopianDatePicker";
+
+// import DatePicker from "react-datepicker";
+// import "react-datepicker/dist/react-datepicker.css";
+// import { toEthiopian, toGregorian } from "ethiopian-date";
+
 
 const RequestForm = ({ onSubmit, currentRequest }) => {
   const [orgId, setOrgId] = useState(currentRequest?.org_id || "");
@@ -211,6 +219,8 @@ const RequestForm = ({ onSubmit, currentRequest }) => {
   const [organizations, setOrganizations] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+
+  const [selectedDate, setSelectedDate] = useState(new Date()); // Move state to top-level
 
   useEffect(() => {
     const fetchOrganizations = async () => {
@@ -298,6 +308,30 @@ const RequestForm = ({ onSubmit, currentRequest }) => {
     }
   };
 
+
+  // Calendar conversion
+  // const CalendarSwitcher = () => {
+  //   const [selectedDate, setSelectedDate] = useState(new Date());
+
+  // Convert Gregorian to Ethiopian
+  // const getEthiopianDate = () => {
+  //   const [year, month, day] = toEthiopian(
+  //     selectedDate.getFullYear(),
+  //     selectedDate.getMonth() + 1,
+  //     selectedDate.getDate()
+  //   );
+  //   return `${year}-${month}-${day}`;
+  // };
+
+  // // Convert Ethiopian to Gregorian
+  // const handleEthiopianChange = (e) => {
+  //   const [year, month, day] = e.target.value.split("-").map(Number);
+  //   const [gYear, gMonth, gDay] = toGregorian(year, month, day);
+  //   setSelectedDate(new Date(gYear, gMonth - 1, gDay));
+  // };
+
+// };
+
   const isFormValid =
     orgId &&
     requestDate &&
@@ -316,6 +350,12 @@ const RequestForm = ({ onSubmit, currentRequest }) => {
         backgroundColor: "#f0f4f8",
       }}
     >
+
+      <div>
+        <EthiopianDatePicker/>
+      </div>
+
+      
       <form onSubmit={handleSubmit}>
         <div style={{ display: "flex", flexWrap: "wrap", gap: "10px" }}>
           {/* Organization Select */}
@@ -351,6 +391,7 @@ const RequestForm = ({ onSubmit, currentRequest }) => {
             )}
           </div>
 
+
           {/* Request Date */}
           <div style={{ flex: "1", maxWidth: "200px" }}>
             <label style={{ fontSize: "14px", fontWeight: "bold" }}>
@@ -370,6 +411,12 @@ const RequestForm = ({ onSubmit, currentRequest }) => {
                 fontSize: "13px",
               }}
             />
+          </div>
+
+          <div>
+
+
+            <DatePicker/>
           </div>
 
           {/* Reference Number */}
@@ -447,3 +494,5 @@ const RequestForm = ({ onSubmit, currentRequest }) => {
 };
 
 export default RequestForm;
+// export default CalendarSwitcher;
+
