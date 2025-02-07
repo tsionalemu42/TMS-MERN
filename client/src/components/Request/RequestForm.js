@@ -195,6 +195,7 @@ import DatePicker from "../Utils/DatePicker";
 
 import axios from "axios";
 import { v4 as uuidv4 } from "uuid"; // For unique keys
+// import EthiopianDatePicker from "../Utils/EthiopianDatePicker";
 import EthiopianDatePicker from "../Utils/EthiopianDatePicker";
 
 // import DatePicker from "react-datepicker";
@@ -220,7 +221,10 @@ const RequestForm = ({ onSubmit, currentRequest }) => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  const [selectedDate, setSelectedDate] = useState(new Date()); // Move state to top-level
+  const [selectedDate, setSelectedDate] = useState(null); // Move state to top-level
+  const handleDateSelect = (dates) => {
+    setSelectedDate(dates.ethiopian);
+  }
 
   useEffect(() => {
     const fetchOrganizations = async () => {
@@ -350,12 +354,12 @@ const RequestForm = ({ onSubmit, currentRequest }) => {
         backgroundColor: "#f0f4f8",
       }}
     >
-
+{/* 
       <div>
         <EthiopianDatePicker/>
-      </div>
+      </div> */}
 
-      
+
       <form onSubmit={handleSubmit}>
         <div style={{ display: "flex", flexWrap: "wrap", gap: "10px" }}>
           {/* Organization Select */}
@@ -392,10 +396,32 @@ const RequestForm = ({ onSubmit, currentRequest }) => {
           </div>
 
 
-          {/* Request Date */}
+          {/* Request Date EC */}
+          <div style={{ flex: "1", maxWidth: "170px" }}>
+
+            <span style={{ fontSize: "14px", fontWeight: "bold", marginBottom: "20px" }}>Request Date EC:</span>
+            
+            
+            
+            <EthiopianDatePicker 
+              onSelect={{handleDateSelect}} 
+              inputStyle={{ width: "170px", padding: "5px" }}
+              calendarStyle={{ 
+                width: "100%",
+                padding: "6px",
+                borderRadius: "4px",
+                border: "1px solid #ccc",
+                marginTop: "5px",
+                fontSize: "13px",
+              }}
+            />
+          </div>
+
+
+          {/* Request Date GC */}
           <div style={{ flex: "1", maxWidth: "200px" }}>
             <label style={{ fontSize: "14px", fontWeight: "bold" }}>
-              Request Date:
+              Request Date GC:
             </label>
             <input
               type="date"
@@ -411,12 +437,6 @@ const RequestForm = ({ onSubmit, currentRequest }) => {
                 fontSize: "13px",
               }}
             />
-          </div>
-
-          <div>
-
-
-            <DatePicker/>
           </div>
 
           {/* Reference Number */}

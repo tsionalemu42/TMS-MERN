@@ -15,7 +15,6 @@ import YearlyStatusChart from "../components/Dashboard/YearlyStatusChart";
 import AnnualProgressChart from "../components/Dashboard/AnnualProgressChart";
 import TotalTraineesPerRoleChart from "../components/Dashboard/TotalTraineesPerRoleChart";
 import CurrentYearTraineesPerRoleChart from "../components/Dashboard/CurrentYearTraineesPerRoleChart";
-import EthiopianDatePicker from "../components/Utils/EthiopianDatePicker";
 
 const CollapsiblePanel = () => {
     return (
@@ -34,11 +33,7 @@ const CollapsiblePanel = () => {
                                 gap: "15px",       // Adds space between elements
                             }}
                             >
-                            <div>
-                                <EthiopianDatePicker/>
-                            </div>
 
-                            
                             <main style={{ marginTop: "5px", padding: "10px" }}>
                                 <Container fluid>
                                     <Row>
