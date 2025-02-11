@@ -32,9 +32,7 @@ router.get("/dashboard/current-trainees-by-role", EnrollmentController.getCurren
 router.post("/update-status", EnrollmentController.updateTraineeStatus);
 router.post("/approve-status", EnrollmentController.approveEnrollment);
 router.get("/attendance/:scheduleId", EnrollmentController.getAttendanceSheet);
-// router.get("/check-schedule/:scheduleId", EnrollmentController.checkScheduleOccupied);
-
-
+router.get("/check-schedule/:scheduleId", EnrollmentController.checkScheduleOccupied);
 
 
 module.exports = router;

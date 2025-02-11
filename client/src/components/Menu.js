@@ -175,6 +175,8 @@
 
 // export default Menu;
 
+
+
 import React, { useState } from "react";
 import { Nav, Collapse, Button } from "react-bootstrap";
 import { NavLink } from "react-router-dom";
@@ -224,6 +226,16 @@ const Menu = () => {
       label: "Formats",
       icon: <FaFileAlt className="me-2" />,
     },
+    // {
+    //   path: "/register",
+    //   label: "Register",
+    //   icon: <FaFileAlt className="me-2" />,
+    // },
+    // {
+    //   path: "/Login",
+    //   label: "Login",
+    //   icon: <FaFileAlt className="me-2" />,
+    // },
     {
       group: "Setup",
       items: [
@@ -231,6 +243,10 @@ const Menu = () => {
           path: "/organizations",
           label: "Organizations",
           icon: <Building className="me-2" />,
+        }, {
+          path: "/register",
+          label: "User Register",
+          icon: <FaFileAlt className="me-2" />,
         },
         { path: "/modules", label: "Modules", icon: <Grid className="me-2" /> },
         {
@@ -260,8 +276,18 @@ const Menu = () => {
           icon: <PersonBadge className="me-2" />,
         },
         {
+          path: "/reporttrained",
+          label: "Trained List",
+          icon: <PersonBadge className="me-2" />,
+        },
+        {
           path: "/reportschedule",
           label: "Schedule Report",
+          icon: <Calendar className="me-2" />,
+        },
+        {
+          path: "/ReportConsolidatePB",
+          label: "Consolidated Report by Public Budy ",
           icon: <Calendar className="me-2" />,
         },
       ],
@@ -372,3 +398,6 @@ const Menu = () => {
 };
 
 export default Menu;
+
+
+

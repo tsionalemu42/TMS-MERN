@@ -1,90 +1,12 @@
-// import React, { useEffect, useState } from "react";
-// import axios from "axios";
-
-// const ReportTable = ({ startDate, endDate }) => {
-//   const [reportData, setReportData] = useState([]); // Initialize as an empty array
-//   const [loading, setLoading] = useState(true);
-//   const [error, setError] = useState(null);
-
-//   useEffect(() => {
-//     const fetchReport = async () => {
-//       try {
-//         setLoading(true);
-//         const { data } = await axios.get("http://localhost:5000/api/reports", {
-//           params: { startDate, endDate },
-//         });
-//         setReportData(data || []); // Ensure `data` is an array or default to an empty array
-//         setLoading(false);
-//       } catch (err) {
-//         setError("Failed to fetch report data");
-//         setReportData([]); // Reset data to an empty array on error
-//         setLoading(false);
-//       }
-//     };
-
-//     fetchReport();
-//   }, [startDate, endDate]);
-
-//   if (loading) return <p>Loading...</p>;
-//   if (error) return <p>{error}</p>;
-
-//   return (
-//     <div style={{ overflowX: "auto" }}>
-//       <table style={{ width: "100%", borderCollapse: "collapse" }}>
-//         {/* Table Headers */}
-//         <thead>
-//           <tr style={{ backgroundColor: "#007bff", color: "#fff" }}>
-//             <th style={{ padding: "10px", border: "1px solid #ddd" }}>
-//               Budget Year
-//             </th>
-//             <th colSpan="3" style={{ border: "1px solid #ddd" }}>
-//               Budget
-//             </th>
-//             {/* Add other column headers here */}
-//           </tr>
-//           <tr style={{ backgroundColor: "#e7f3ff" }}>
-//             <th style={{ border: "1px solid #ddd" }}></th>
-//             {Array(12)
-//               .fill(["Male", "Female", "Total"])
-//               .flat()
-//               .map((header, index) => (
-//                 <th key={index} style={{ border: "1px solid #ddd" }}>
-//                   {header}
-//                 </th>
-//               ))}
-//           </tr>
-//         </thead>
-
-//         {/* Table Body */}
-//         <tbody>
-//           {reportData.length > 0 ? (
-//             reportData.map((row, index) => (
-//               <tr key={index}>
-//                 <td style={{ border: "1px solid #ddd", padding: "10px" }}>
-//                   {row.budget_year}
-//                 </td>
-//                 {/* Dynamically add other data cells */}
-//               </tr>
-//             ))
-//           ) : (
-//             <tr>
-//               <td colSpan="15" style={{ textAlign: "center", padding: "10px" }}>
-//                 No data available for the selected date range.
-//               </td>
-//             </tr>
-//           )}
-//         </tbody>
-//       </table>
-//     </div>
-//   );
-// };
-
-// export default ReportTable;
-
 import React, { useEffect, useState } from "react";
 import axios from "axios";
+import Table from "react-bootstrap/Table";
+import Alert from "react-bootstrap/Alert";
+import Spinner from "react-bootstrap/Spinner";
+import PropTypes from "prop-types";
+import { format } from "date-fns";
 
-const ReportSchedule = ({ startDate, endDate, trainingType, roleId }) => {
+const ReportSchedule = ({ startDate, endDate }) => {
   const [reportData, setReportData] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -94,34 +16,49 @@ const ReportSchedule = ({ startDate, endDate, trainingType, roleId }) => {
       try {
         setLoading(true);
         const { data } = await axios.get(
-          "http://localhost:5000/api/generateReport",
+          "http://localhost:5000/api/reports/generateReport",
           {
-            params: { startDate, endDate, trainingType, roleId },
+            params: { startDate, endDate },
           }
         );
         setReportData(data || []);
-        setLoading(false);
       } catch (err) {
         setError("Failed to fetch report data");
         setReportData([]);
+      } finally {
         setLoading(false);
       }
     };
 
     fetchReport();
-  }, [startDate, endDate, trainingType, roleId]);
+  }, [startDate, endDate]);
 
-  if (loading) return <p>Loading...</p>;
-  if (error) return <p>{error}</p>;
+  if (loading)
+    return (
+      <div className="d-flex justify-content-center my-4">
+        <Spinner animation="border" role="status">
+          <span className="visually-hidden">Loading...</span>
+        </Spinner>
+      </div>
+    );
+
+  if (error)
+    return (
+      <Alert variant="danger" className="text-center">
+        {error}
+      </Alert>
+    );
 
   return (
     <div style={{ overflowX: "auto" }}>
-      <table className="table table-bordered">
+      <Table striped bordered hover responsive>
         <thead>
           <tr>
             <th>Schedule Name</th>
+            <th>Role Name</th>
             <th>Start Date</th>
             <th>End Date</th>
+            <th>Status</th>
             <th>Training Type</th>
             <th>Trainee Count</th>
           </tr>
@@ -131,23 +68,30 @@ const ReportSchedule = ({ startDate, endDate, trainingType, roleId }) => {
             reportData.map((row, index) => (
               <tr key={index}>
                 <td>{row.schedule_name}</td>
-                <td>{new Date(row.start_date).toLocaleDateString()}</td>
-                <td>{new Date(row.end_date).toLocaleDateString()}</td>
+                <td>{row.role_name}</td>
+                <td>{format(new Date(row.start_date), "MM/dd/yyyy")}</td>
+                <td>{format(new Date(row.end_date), "MM/dd/yyyy")}</td>
+                <td>{row.schedule_status}</td>
                 <td>{row.training_type}</td>
                 <td>{row.trainees.length}</td>
               </tr>
             ))
           ) : (
             <tr>
-              <td colSpan="5" className="text-center">
+              <td colSpan="7" className="text-center">
                 No data available for the selected filters.
               </td>
             </tr>
           )}
         </tbody>
-      </table>
+      </Table>
     </div>
   );
+};
+
+ReportSchedule.propTypes = {
+  startDate: PropTypes.string.isRequired,
+  endDate: PropTypes.string.isRequired,
 };
 
 export default ReportSchedule;

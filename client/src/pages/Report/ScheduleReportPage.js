@@ -1,5 +1,13 @@
 import React, { useState } from "react";
-//import ReportTable from "../components/Report/ReportSchedule";
+import {
+  Form,
+  Button,
+  Container,
+  Row,
+  Col,
+  Alert,
+  Spinner,
+} from "react-bootstrap";
 import ReportSchedule from "../../components/Report/ReportSchedule";
 import "bootstrap/dist/css/bootstrap.min.css";
 
@@ -8,87 +16,105 @@ const ScheduleReportPage = () => {
   const [endDate, setEndDate] = useState("2023-12-31");
   const [trainingType, setTrainingType] = useState("");
   const [roleId, setRoleId] = useState("");
-
+  const [validated, setValidated] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
 
-  const handleGenerateReport = () => {
-    if (new Date(startDate) > new Date(endDate)) {
-      alert("Start date cannot be after the end date.");
-      return;
+  const handleGenerateReport = (event) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    if (
+      form.checkValidity() === false ||
+      new Date(startDate) > new Date(endDate)
+    ) {
+      event.stopPropagation();
+      setError(
+        "Please ensure all fields are valid and the start date is not after the end date."
+      );
+    } else {
+      setError(null);
+      setLoading(true);
+      setRefreshKey((prevKey) => prevKey + 1);
     }
-    setRefreshKey(refreshKey + 1);
+    setValidated(true);
   };
 
   return (
-    <div className="container my-5">
+    <Container className="my-5">
       <h1 className="text-center mb-4">Training Report</h1>
 
-      {/* Filter Section */}
-      <div className="row mb-4">
-        <div className="col-md-3">
-          <label htmlFor="startDate" className="form-label">
-            Start Date
-          </label>
-          <input
-            type="date"
-            id="startDate"
-            className="form-control"
-            value={startDate}
-            onChange={(e) => setStartDate(e.target.value)}
-          />
-        </div>
-        <div className="col-md-3">
-          <label htmlFor="endDate" className="form-label">
-            End Date
-          </label>
-          <input
-            type="date"
-            id="endDate"
-            className="form-control"
-            value={endDate}
-            onChange={(e) => setEndDate(e.target.value)}
-          />
-        </div>
-        <div className="col-md-3">
-          <label htmlFor="trainingType" className="form-label">
-            Training Type
-          </label>
-          <input
-            type="text"
-            id="trainingType"
-            className="form-control"
-            value={trainingType}
-            onChange={(e) => setTrainingType(e.target.value)}
-          />
-        </div>
-        <div className="col-md-3">
-          <label htmlFor="roleId" className="form-label">
-            Role ID
-          </label>
-          <input
-            type="text"
-            id="roleId"
-            className="form-control"
-            value={roleId}
-            onChange={(e) => setRoleId(e.target.value)}
-          />
-        </div>
-        <div className="col-md-12 d-flex justify-content-end mt-3">
-          <button className="btn btn-primary" onClick={handleGenerateReport}>
-            Generate Report
-          </button>
-        </div>
-      </div>
+      <Form noValidate validated={validated} onSubmit={handleGenerateReport}>
+        <Row className="mb-4">
+          <Form.Group as={Col} md="3" controlId="startDate">
+            <Form.Label>Start Date</Form.Label>
+            <Form.Control
+              type="date"
+              value={startDate}
+              onChange={(e) => setStartDate(e.target.value)}
+              required
+            />
+            <Form.Control.Feedback type="invalid">
+              Please provide a valid start date.
+            </Form.Control.Feedback>
+          </Form.Group>
+          <Form.Group as={Col} md="3" controlId="endDate">
+            <Form.Label>End Date</Form.Label>
+            <Form.Control
+              type="date"
+              value={endDate}
+              onChange={(e) => setEndDate(e.target.value)}
+              required
+            />
+            <Form.Control.Feedback type="invalid">
+              Please provide a valid end date.
+            </Form.Control.Feedback>
+          </Form.Group>
+          {/* <Form.Group as={Col} md="3" controlId="trainingType">
+            <Form.Label>Training Type</Form.Label>
+            <Form.Control
+              type="text"
+              value={trainingType}
+              onChange={(e) => setTrainingType(e.target.value)}
+            />
+          </Form.Group>
+          <Form.Group as={Col} md="3" controlId="roleId">
+            <Form.Label>Role ID</Form.Label>
+            <Form.Control
+              type="text"
+              value={roleId}
+              onChange={(e) => setRoleId(e.target.value)}
+            />
+          </Form.Group> */}
+        </Row>
+        <Row className="mb-4">
+          <Col className="d-flex justify-content">
+            <Button type="submit">Generate Report</Button>
+          </Col>
+        </Row>
+      </Form>
 
-      {/* Report Table */}
-      <ReportSchedule
-        key={refreshKey}
-        startDate={startDate}
-        endDate={endDate}
-        trainingType={trainingType}
-        roleId={roleId}
-      />
-    </div>
+      {error && (
+        <Alert variant="danger" onClose={() => setError(null)} dismissible>
+          {error}
+        </Alert>
+      )}
+
+      {loading ? (
+        <div className="d-flex justify-content-center">
+          <Spinner animation="border" />
+        </div>
+      ) : (
+        <ReportSchedule
+          key={refreshKey}
+          startDate={startDate}
+          endDate={endDate}
+          trainingType={trainingType}
+          roleId={roleId}
+          setLoading={setLoading}
+        />
+      )}
+    </Container>
   );
 };
 
