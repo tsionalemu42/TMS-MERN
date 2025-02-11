@@ -16,6 +16,8 @@ const UpdateSchedule = ({ currentSchedule, onUpdate, setCurrentSchedule }) => {
   const [rooms, setRooms] = useState([]);
   const [filteredRooms, setFilteredRooms] = useState([]);
   const [errorMessage, setErrorMessage] = useState("");
+ // const [warningMessage, setWarningMessage] = useState("");
+
 
   const trainingTypes = ["New", "Refreshment"];
 
@@ -122,44 +124,7 @@ const UpdateSchedule = ({ currentSchedule, onUpdate, setCurrentSchedule }) => {
     return rooms;
   };
 
-  // const filterRooms = async (start_date, end_date) => {
-  //   try {
-  //     const response = await axios.get("/api/schedules/available-rooms", {
-  //       params: { start_date, end_date, schedule_id: currentSchedule._id },
-  //     });
-  //     setFilteredRooms(response.data);
-  //   } catch {
-  //     setErrorMessage("Error filtering rooms.");
-  //   }
-  // };
-  // const filterRooms = async (start_date, end_date) => {
-  //   // Ensure valid dates are passed
-  //   if (!start_date || !end_date) {
-  //     setErrorMessage("Start date and end date are required to filter rooms.");
-  //     return;
-  //   }
   
-  //   try {
-  //     // Call the backend API with query parameters
-  //     const response = await axios.get("/api/schedules/available-rooms", {
-  //       params: {
-  //         start_date,
-  //         end_date,
-  //         schedule_id: currentSchedule?._id, // Include schedule_id for edit scenarios
-  //       },
-  //     });
-  
-  //     // Update the state with the filtered rooms
-  //     setFilteredRooms(response.data);
-  //     console.log("Filtered rooms fetched successfully:", response.data);
-  //   } catch (error) {
-  //     // Log the error for debugging
-  //     console.error("Error filtering rooms:", error.response?.data || error.message);
-  
-  //     // Provide a user-friendly error message
-  //     setErrorMessage(error.response?.data?.error || "Error filtering rooms. Please try again.");
-  //   }
-  // };
   const filterRooms = async () => {
     const { start_date, end_date } = scheduleData;
     if (!start_date || !end_date) {
@@ -246,6 +211,8 @@ const filterAvailableRooms = (schedules, startDate, endDate) => {
     const handleSubmit = async (e) => {
       e.preventDefault();
       setErrorMessage("");
+      //setWarningMessage(""); // Reset warning before processing
+
     
       try {
         // Ensure start_date and end_date are present in the submission
@@ -265,25 +232,6 @@ const filterAvailableRooms = (schedules, startDate, endDate) => {
           return;
         }
     
-// **Trainer Conflict Check**
-const response = await axios.get("/api/schedules", {
-  params: { start_date: scheduleData.start_date, end_date: scheduleData.end_date },
-});
-
-const conflictingSchedules = response.data.filter(schedule =>
-  schedule._id !== currentSchedule._id && // Exclude the current schedule being updated
-  schedule.trainer_id.some(trainer => scheduleData.trainer_id.includes(trainer))
-);
-
-if (conflictingSchedules.length > 0) {
-  const conflictingTrainerNames = conflictingSchedules.flatMap(schedule =>
-    schedule.trainer_id.filter(trainer => scheduleData.trainer_id.includes(trainer)).map(trainer => trainer.first_name.en)
-  );
-
-  setErrorMessage(`Warning: The following trainers are already assigned in the selected date range: ${conflictingTrainerNames.join(", ")}.`);
-  return;
-}
-
         // Prepare data for submission
         const { schedule_name, ...dataToSubmit } = scheduleData; // Exclude schedule_name if not editable
     
@@ -299,7 +247,7 @@ if (conflictingSchedules.length > 0) {
         setCurrentSchedule(null);
       } catch (error) {
         console.error("Error updating schedule:", error.response?.data || error.message);
-        setErrorMessage(error.response?.data?.error || "The selected room is already reserved during the specified date range.777");
+        setErrorMessage(error.response?.data?.error ||  "The selected room is already reserved during the specified date range.777");
       }
     };
     
@@ -437,6 +385,8 @@ if (conflictingSchedules.length > 0) {
         <button type="submit" className="btn btn-primary">
           Update Schedule
         </button>
+        {/* {warningMessage && <div className="alert alert-warning mt-2">{warningMessage}</div>} */}
+
       </form>
     );
   };

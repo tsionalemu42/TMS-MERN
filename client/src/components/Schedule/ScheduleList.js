@@ -283,7 +283,7 @@ const ScheduleList = () => {
   const updateScheduleStatusInDB = async (schedule) => {
     try {
       const newStatus = determineScheduleStatus(schedule);
-      await axios.put(`/api/schedules/${schedule._id}/update-status`, {
+      await axios.patch(`/api/schedules/${schedule._id}/update-status`, {
         schedule_status: newStatus,
       });
     } catch (error) {
@@ -361,10 +361,7 @@ const ScheduleList = () => {
       }
     }
   };
-
-  
-
-
+ 
   return (
     <div className="card-body">
       <h5 className="mb-3">List of Schedules</h5>

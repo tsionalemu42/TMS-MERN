@@ -16,14 +16,20 @@ router.get("/available-rooms", ScheduleController.getAvailableRooms);
 
 
 router.get("/:id", ScheduleController.getScheduleById);
+router.patch("/api/schedules/:id/update-status", ScheduleController.updateScheduleStatus);
+router.patch("/api/schedules/update-status", ScheduleController.updateScheduleStatus);
 
 // Add a new schedule (increments the counter)
 //router.post('/add', ScheduleController.addSchedule);
 //router.get('/rooms/availability', ScheduleController.getRoomAvailability);
 //router.get('/trainers/availability', ScheduleController.getTrainersAvailability);
 router.patch("/:id", ScheduleController.updateSchedule);
-//router.patch("/:id", ScheduleController.updateScheduleStatus);
+//router.patch("/api/schedules/:id", ScheduleController.updateSchedule);
 
+
+
+router.patch("/api/schedules/:id/update-status", ScheduleController.updateScheduleStatus);
+router.patch("/api/schedules/update-status", ScheduleController.updateScheduleStatus);
 
 router.delete("/:id", ScheduleController.deleteSchedule);
 router.get("/info/:id", ScheduleController.getScheduleInfo);

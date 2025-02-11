@@ -104,10 +104,8 @@ const enrollments = await Enrollment.find({
               request.request_id.details?.some((detail) => detail.role_id?._id.equals(role._id))
           )
         );
-
         let maleCount = 0;
         let femaleCount = 0;
-
         roleEnrollments.forEach((enrollment) => {
           enrollment.requests.forEach((request) => {
             request.trainees?.forEach((trainee) => {

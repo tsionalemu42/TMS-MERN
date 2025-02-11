@@ -4,6 +4,8 @@ const TrainingCenter = require("../models/TrainingCenter");
 const Role = require("../models/Role");
 const Enrollment = require("../models/Enrollment");
 const Counter = require("../models/Counter");
+const cron = require("node-cron");
+
 
 
 exports.createSchedule = async (req, res) => {
@@ -221,7 +223,7 @@ exports.getAvailableRooms = async (req, res) => {
 exports.updateSchedule = async (req, res) => {
   try {
     const { id } = req.params;
-    const { start_date, end_date, role_id, room_id, roomDetails, ...scheduleData } = req.body;
+    const { start_date, end_date, role_id, room_id, trainer_id, roomDetails,forceSave, ...scheduleData } = req.body;
 
     if (!id) {
       return res.status(400).json({ message: "Schedule ID is required." });
@@ -258,6 +260,34 @@ exports.updateSchedule = async (req, res) => {
     if (!existingSchedule) {
       return res.status(404).json({ message: "Schedule not found." });
     }
+ // Trainer Assignment Conflict Check (Only Inform, Don't Block Update)
+ let conflictingTrainerNames = [];
+ if (!forceSave && trainer_id) {
+  const conflictingSchedules = await Schedule.find({
+    _id: { $ne: id }, // Exclude the current schedule being updated
+    trainer_id: { $in: trainer_id }, // Check if any of the trainers are assigned
+    $or: [
+      { start_date: { $lte: endDate }, end_date: { $gte: startDate } }, // Overlapping date range
+    ],
+  }).populate("trainer_id");
+
+  conflictingTrainerNames = conflictingSchedules
+    .flatMap(schedule => schedule.trainer_id)
+    .filter(trainer => trainer_id.includes(trainer._id.toString()))
+    .map(trainer => trainer.first_name.en);
+
+  // if (conflictingTrainerNames.length > 0) {
+  //   return res.status(200).json({
+  //     message: `Warning: The following trainers are already assigned in the selected date range: ${conflictingTrainerNames.join(
+  //       ", "
+  //     )}.`,
+  //     conflicting: true,
+  //     conflictingTrainers: conflictingTrainerNames,
+  //   });
+  // }
+}
+
+
 
     // Validate room conflicts
     if (room_id) {
@@ -295,6 +325,7 @@ exports.updateSchedule = async (req, res) => {
       ...scheduleData,
       role_id: role_id || existingSchedule.role_id,
       room_id: room_id || existingSchedule.room_id,
+      trainer_id: trainer_id || existingSchedule.trainer_id,  // Ensure trainer_id is updated
       start_date: startDate || existingSchedule.start_date,
       end_date: endDate || existingSchedule.end_date,
       schedule_status: scheduleStatus,
@@ -310,13 +341,67 @@ exports.updateSchedule = async (req, res) => {
     if (!updatedSchedule) {
       return res.status(404).json({ message: "Schedule not found." });
     }
+    res.status(200).json({
+      schedule: updatedSchedule,
+      warning: conflictingTrainerNames.length > 0 ? `Warning: The following trainers are already assigned in the selected date range: ${conflictingTrainerNames.join(", ")}.`
+        : null,})
 
-    res.status(200).json(updatedSchedule);
+
+    //res.status(200).json(updatedSchedule);
   } catch (error) {
     console.error("Error updating schedule:", error.message, error.stack);
     res.status(500).json({ message: "Error updating schedule", error: error.message });
   }
 };
+
+exports.updateScheduleStatus = async (req, res) => {
+  try {
+    const { id } = req.params; // Get schedule ID from URL (if provided)
+    const { schedule_status } = req.body; // Get new status from request body
+    const currentDate = new Date();
+
+    if (id) {
+      // If an ID is provided, update only that specific schedule
+      const updatedSchedule = await Schedule.findByIdAndUpdate(
+        id,
+        { schedule_status },
+        { new: true }
+      );
+
+      if (!updatedSchedule) {
+        return res.status(404).json({ error: "Schedule not found" });
+      }
+
+      return res.json({ message: "Schedule status updated", updatedSchedule });
+    }
+
+    // If no ID is provided, perform bulk updates for all schedules
+    await Schedule.updateMany(
+      { start_date: { $lte: currentDate }, end_date: { $gte: currentDate } },
+      { $set: { schedule_status: "In Progress" } }
+    );
+
+    await Schedule.updateMany(
+      { end_date: { $lt: currentDate } },
+      { $set: { schedule_status: "Completed" } }
+    );
+
+    await Schedule.updateMany(
+      { start_date: { $gt: currentDate } },
+      { $set: { schedule_status: "Upcoming" } }
+    );
+
+    console.log("Schedule statuses updated.");
+    res.json({ message: "All schedules updated successfully" });
+
+  } catch (error) {
+    console.error("Error updating schedule statuses:", error);
+    res.status(500).json({ error: "Internal server error" });
+  }
+};
+
+
+
 
 
 exports.deleteSchedule = async (req, res) => {
