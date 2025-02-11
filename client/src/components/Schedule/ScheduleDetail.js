@@ -163,18 +163,42 @@ const ScheduleDetail = ({ setScheduleId }) => {
                   <strong className="mr-2">Schedule Name: </strong>
                   <span>{selectedSchedule.schedule_name}</span>
                 </div>
+
                 <div className="d-flex">
-                  <strong className="mr-2">Start: </strong>
+                  <strong className="mr-2">Start Date (EC): </strong>
                   <span>
-                    {new Date(selectedSchedule.start_date).toLocaleDateString()}
+                    {selectedSchedule.start_date_ec}
                   </span>
                 </div>
                 <div className="d-flex">
-                  <strong className="mr-2">End:</strong>
+                  <strong className="mr-2">End Date (EC):</strong>
                   <span>
-                    {new Date(selectedSchedule.end_date).toLocaleDateString()}
+                    {selectedSchedule.end_date_ec}
                   </span>
                 </div>
+
+
+                <div className="d-flex">
+                  <strong className="mr-2">Start Date (GC): </strong>
+                  <span>
+                    {new Date(selectedSchedule.start_date_gc).toLocaleDateString('en-US', {
+                      month: "2-digit",
+                      day: "2-digit",
+                      year: "numeric",
+                    })}
+                  </span>
+                </div>
+                <div className="d-flex">
+                  <strong className="mr-2">End Date (GC):</strong>
+                  <span>
+                    {new Date(selectedSchedule.end_date_gc).toLocaleDateString('en-US', {
+                      month: "2-digit",
+                      day: "2-digit",
+                      year: "numeric",
+                    })}
+                  </span>
+                </div>
+                
               </div>
 
               {/* Column 2 */}

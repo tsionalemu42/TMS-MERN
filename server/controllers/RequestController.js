@@ -7,9 +7,9 @@ const Schedule = require("../models/Schedule");
 // Create a new request
 const createRequest = async (req, res) => {
   try {
-    const { org_id, request_date, reference_number, details } = req.body;
+    const { org_id, request_date_ec, request_date_gc, reference_number, details } = req.body;
 
-    if (!org_id || !request_date || !reference_number || !details) {
+    if (!org_id || !request_date_gc || !reference_number || !details) {
       return res
         .status(400)
         .json({ message: "Missing required fields", data: req.body });
@@ -37,7 +37,8 @@ const createRequest = async (req, res) => {
 
     const newRequest = new Request({
       org_id,
-      request_date,
+      request_date_ec,
+      request_date_gc,
       reference_number,
       details,
     });

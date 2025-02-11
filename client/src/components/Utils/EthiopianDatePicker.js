@@ -9,7 +9,7 @@ import {
   isEthiopianLeapYear,
 } from "./utils";
 
-const EthiopianDatePicker = ({ onSelect, inputStyle, calendarStyle }) => {
+const EthiopianDatePicker = ({ value, onSelect, inputStyle, calendarStyle }) => {
   const currentDate = new Date();
   const [ethiopianYear, setEthiopianYear] = useState(
     toEthiopian(currentDate.getFullYear(), currentDate.getMonth() + 1, currentDate.getDate())[0]
@@ -35,6 +35,18 @@ const EthiopianDatePicker = ({ onSelect, inputStyle, calendarStyle }) => {
 
   const daysInMonth = ethiopianMonth === 13 ? 5 : 30;
 
+    // Sync internal state with value prop
+    useEffect(() => {
+      if (value) {
+        setInputValue(value);
+        const [day, month, year] = value.split("/").map(Number);
+        setEthiopianYear(year);
+        setEthiopianMonth(month);
+        setSelectedDay(day);
+      }
+    }, [value]);
+  
+
   const getFirstDayOfMonth = () => {
     const [gYear, gMonth, gDay] = toGregorian(ethiopianYear, ethiopianMonth, 1);
     const firstDayGregorian = new Date(gYear, gMonth - 1, gDay);
@@ -44,7 +56,7 @@ const EthiopianDatePicker = ({ onSelect, inputStyle, calendarStyle }) => {
   const handleDateClick = (day) => {
     setSelectedDay(day);
     const [gYear, gMonth, gDay] = toGregorian(ethiopianYear, ethiopianMonth, day);
-    const formattedGregorianDate = format(new Date(gYear, gMonth - 1, gDay), "dd/MM/yyyy");
+    const formattedGregorianDate = format(new Date(gYear, gMonth - 1, gDay), "MM/dd/yyyy");
   
     // Check if onSelect is a function before calling it
     if (typeof onSelect === "function") {
@@ -72,6 +84,8 @@ const EthiopianDatePicker = ({ onSelect, inputStyle, calendarStyle }) => {
     setSelectedDay(day);
     setShowPicker(false);
     setInputValue(`${String(day).padStart(2, '0')}/${String(month).padStart(2, '0')}/${year}`);
+    
+    handleDateClick(day);
   };
 
   const handlePrevMonth = () => {

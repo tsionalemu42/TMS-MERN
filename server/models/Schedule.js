@@ -3,8 +3,10 @@ const mongoose = require("mongoose");
 
 const scheduleSchema = new mongoose.Schema({
   schedule_name: { type: String, required: true },
-  start_date: { type: Date, required: true },
-  end_date: { type: Date, required: true },
+  start_date_ec: { type: String, required: true },
+  end_date_ec: { type: String, required: true },
+  start_date_gc: { type: Date, required: true },
+  end_date_gc: { type: Date, required: true },
   role_id: {
     type: mongoose.Schema.Types.ObjectId,
     ref: "Role",

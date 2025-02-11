@@ -104,8 +104,12 @@ const RequestPage = () => {
                 {currentRequest.reference_number}
               </p>
               <p>
-                <strong>Request Date:</strong>{" "}
-                {new Date(currentRequest.request_date).toLocaleDateString()}
+                <strong>Request Date (EC):</strong>{" "}
+                {currentRequest.request_date_ec}
+              </p>
+              <p>
+                <strong>Request Date (GC):</strong>{" "}
+                {new Date(currentRequest.request_date_gc).toLocaleDateString()}
               </p>
               <p>
                 <strong>Status:</strong>{" "}

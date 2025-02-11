@@ -139,7 +139,8 @@ const RequestList = ({ requests, onEdit, onDelete, onView }) => {
         <thead>
           <tr>
             <th>Organization</th>
-            <th>Request Date</th>
+            <th>Request Date (EC)</th>
+            <th>Request Date (GC)</th>
             <th>Reference Number</th>
             <th>Actions</th>
           </tr>
@@ -148,7 +149,12 @@ const RequestList = ({ requests, onEdit, onDelete, onView }) => {
           {requests.map((request) => (
             <tr key={request._id}>
               <td>{request.org_id?.org_name_eng || "N/A"}</td>
-              <td>{new Date(request.request_date).toLocaleDateString()}</td>
+              <td>{request.request_date_ec}</td>
+              <td>{new Date(request.request_date_gc).toLocaleDateString('en-US', {
+                  month: "2-digit",
+                  day: "2-digit",
+                  year: "numeric",
+                })}</td>
               <td>{request.reference_number}</td>
               <td>
                 <FaEdit
@@ -185,8 +191,16 @@ const RequestList = ({ requests, onEdit, onDelete, onView }) => {
             <>
               <h5>Organization: {selectedRequest.org_id?.org_name_eng}</h5>
               <h6>
-                Request Date:{" "}
-                {new Date(selectedRequest.request_date).toLocaleDateString()}
+                Request Date (EC):{" "}
+                {selectedRequest.request_date_ec}
+              </h6>
+              <h6>
+                Request Date (GC):{" "}
+                {new Date(selectedRequest.request_date_gc).toLocaleDateString('en-US', {
+                  month: "2-digit",
+                  day: "2-digit",
+                  year: "numeric",
+                })}
               </h6>
               <h6>Request Reference: {selectedRequest.reference_number}</h6>
 
