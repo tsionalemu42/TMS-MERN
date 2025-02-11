@@ -44,7 +44,7 @@ const traineeSchema = new mongoose.Schema(
   },
   { timestamps: true } // Adds createdAt and updatedAt to the main trainee schema
 );
-traineeSchema.index({ phone: 1 }); // Add this in your Trainee model
+//traineeSchema.index({ phone: 1 }); // Add this in your Trainee model
 
 // Compile model
 const Trainee = mongoose.model("Trainee", traineeSchema);
