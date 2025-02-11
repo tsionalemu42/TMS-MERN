@@ -22,6 +22,9 @@ router.get("/:id", ScheduleController.getScheduleById);
 //router.get('/rooms/availability', ScheduleController.getRoomAvailability);
 //router.get('/trainers/availability', ScheduleController.getTrainersAvailability);
 router.patch("/:id", ScheduleController.updateSchedule);
+//router.patch("/:id", ScheduleController.updateScheduleStatus);
+
+
 router.delete("/:id", ScheduleController.deleteSchedule);
 router.get("/info/:id", ScheduleController.getScheduleInfo);
 router.get("/filtered/ready", ScheduleController.getFilteredSchedules);

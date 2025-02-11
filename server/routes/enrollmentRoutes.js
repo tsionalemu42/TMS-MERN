@@ -35,7 +35,4 @@ router.get("/attendance/:scheduleId", EnrollmentController.getAttendanceSheet);
 router.get("/check-schedule/:scheduleId", EnrollmentController.checkScheduleOccupied);
 
 
-
-
-
 module.exports = router;

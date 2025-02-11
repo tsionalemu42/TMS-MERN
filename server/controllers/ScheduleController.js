@@ -1,8 +1,8 @@
 const mongoose = require("mongoose");
 const Schedule = require("../models/Schedule");
 const TrainingCenter = require("../models/TrainingCenter");
-const Enrollment = require("../models/Enrollment");
 const Role = require("../models/Role");
+const Enrollment = require("../models/Enrollment");
 const Counter = require("../models/Counter");
 
 exports.createSchedule = async (req, res) => {
@@ -108,6 +108,10 @@ exports.getNextScheduleNumber = async (req, res) => {
   }
 };
 
+
+
+
+
 exports.getAllSchedules = async (req, res) => {
   try {
     const schedules = await Schedule.find()
@@ -163,6 +167,7 @@ exports.getScheduleById = async (req, res) => {
   }
 };
 
+
 exports.getAvailableRooms = async (req, res) => {
   try {
     const { start_date, end_date, schedule_id } = req.query;
@@ -210,6 +215,7 @@ exports.getAvailableRooms = async (req, res) => {
   }
 };
 
+
 exports.updateSchedule = async (req, res) => {
   try {
     const { id } = req.params;
@@ -235,12 +241,16 @@ exports.updateSchedule = async (req, res) => {
 
     // Determine schedule status
     let scheduleStatus = "Upcoming";
-    if (startDate && currentDate > startDate && currentDate < endDate) {
-      scheduleStatus = "In Progress";
-    } else if (startDate && currentDate > endDate) {
-      scheduleStatus = "Completed";
+    if (startDate && endDate) {
+      if (currentDate < startDate) {
+        scheduleStatus = "Upcoming";
+      } else if (currentDate >= startDate && currentDate <= endDate) {
+        scheduleStatus = "In Progress";
+      } else if (currentDate > endDate) {
+        scheduleStatus = "Completed";
+      }
     }
-
+    
     // Find the existing schedule for name preservation and other updates
     const existingSchedule = await Schedule.findById(id).populate("role_id", "role_name");
     if (!existingSchedule) {
@@ -259,7 +269,7 @@ exports.updateSchedule = async (req, res) => {
 
       if (conflictingSchedules.length > 0) {
         return res.status(400).json({
-          message: "The selected room is already reserved during the specified date range.",
+          message: "The selected room is already reserved during the specified date range266.",
           conflictingSchedules,
         });
       }
@@ -305,6 +315,7 @@ exports.updateSchedule = async (req, res) => {
     res.status(500).json({ message: "Error updating schedule", error: error.message });
   }
 };
+
 
 exports.deleteSchedule = async (req, res) => {
   try {
