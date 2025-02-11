@@ -50,6 +50,7 @@ app.use(session({
 app.use('/api', routes);
 //app.use('/api/auth',authRoutes)     //tsion added
 
+
 // Start the server
 app.listen(PORT, () => {
   console.log(`Server is running on http://localhost:${PORT}`);
