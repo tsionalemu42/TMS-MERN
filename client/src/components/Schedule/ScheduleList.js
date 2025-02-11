@@ -383,8 +383,10 @@ const ScheduleList = () => {
           <tr>
             <th style={{ width: "5%" }}>#</th>
             <th>Schedule Name</th>
-            <th>Start Date</th>
-            <th>End Date</th>
+            <th>Start Date (EC)</th>
+            <th>End Date (EC)</th>
+            <th>Start Date (GC)</th>
+            <th>End Date (GC)</th>
             <th>Role</th>
             <th>Trainers</th>
             <th>Room</th>
@@ -411,8 +413,18 @@ const ScheduleList = () => {
                 <tr key={schedule._id}>
                   <td>{index + 1}</td>
                   <td>{schedule.schedule_name}</td>
-                  <td>{new Date(schedule.start_date).toLocaleDateString()}</td>
-                  <td>{new Date(schedule.end_date).toLocaleDateString()}</td>
+                  <td>{schedule.start_date_ec}</td>
+                  <td>{schedule.end_date_ec}</td>
+                  <td>{new Date(schedule.start_date_gc).toLocaleDateString('en-US', {
+                    month: "2-digit",
+                    day: "2-digit",
+                    year: "numeric",
+                  })}</td>
+                  <td>{new Date(schedule.end_date_gc).toLocaleDateString('en-US', {
+                    month: "2-digit",
+                    day: "2-digit",
+                    year: "numeric",
+                  })}</td>
                   <td>{schedule.role_id?.role_name || "N/A"}</td>
                   <td>{formatTrainerNames(schedule.trainer_id)}</td>
                   <td>{getRoomDetails(schedule.room_id)}</td>

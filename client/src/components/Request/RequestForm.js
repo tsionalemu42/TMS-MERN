@@ -259,13 +259,25 @@
 
 import React, { useState, useEffect } from "react";
 import RequestDetailForm from "./RequestDetailForm";
+import DatePicker from "../Utils/DatePicker";
+
 import axios from "axios";
 import { v4 as uuidv4 } from "uuid"; // For unique keys
 
+
+
+import EthiopianDatePicker from "../Utils/EthiopianDatePicker";
+import { toEthiopian, toGregorian } from "ethiopian-date";
+
+
+
 const RequestForm = ({ onSubmit, currentRequest }) => {
   const [orgId, setOrgId] = useState(currentRequest?.org_id || "");
-  const [requestDate, setRequestDate] = useState(
-    currentRequest?.request_date || ""
+  const [requestDateEc, setRequestDateEc] = useState(
+    currentRequest?.request_date_ec || ""
+  );
+  const [requestDateGc, setRequestDateGc] = useState(
+    currentRequest?.request_date_gc || ""
   );
   const [referenceNumber, setReferenceNumber] = useState(
     currentRequest?.reference_number || ""
@@ -279,6 +291,11 @@ const RequestForm = ({ onSubmit, currentRequest }) => {
   const [organizations, setOrganizations] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+
+  const [selectedDate, setSelectedDate] = useState(null); // Move state to top-level
+  const handleDateSelect = (dates) => {
+    setSelectedDate(dates.ethiopian);
+  }
 
   useEffect(() => {
     const fetchOrganizations = async () => {
@@ -298,7 +315,7 @@ const RequestForm = ({ onSubmit, currentRequest }) => {
   }, []);
 
   const handleAddDetail = () => {
-    if (!orgId || !requestDate) {
+    if (!(orgId && (requestDateEc || requestDateGc))) {
       alert("Please select an Organization and enter a Request Date first.");
       return;
     }
@@ -349,10 +366,14 @@ const RequestForm = ({ onSubmit, currentRequest }) => {
       console.error("Invalid details:", invalidDetails);
       return;
     }
-    if (orgId && requestDate && referenceNumber) {
+
+
+    if (orgId && (requestDateEc || requestDateGc) && referenceNumber) {
+
       onSubmit({
         org_id: orgId,
-        request_date: requestDate,
+        request_date_ec: requestDateEc,
+        request_date_gc: requestDateGc,
         reference_number: referenceNumber,
         details,
       });
@@ -361,14 +382,102 @@ const RequestForm = ({ onSubmit, currentRequest }) => {
     }
   };
 
+
+  // Calendar conversion
+  // const CalendarSwitcher = () => {
+  //   const [selectedDate, setSelectedDate] = useState(new Date());
+
+  // Convert Gregorian to Ethiopian
+  // const getEthiopianDate = () => {
+  //   const [year, month, day] = toEthiopian(
+  //     selectedDate.getFullYear(),
+  //     selectedDate.getMonth() + 1,
+  //     selectedDate.getDate()
+  //   );
+  //   return `${year}-${month}-${day}`;
+  // };
+
+  // // Convert Ethiopian to Gregorian
+  // const handleEthiopianChange = (e) => {
+  //   const [year, month, day] = e.target.value.split("-").map(Number);
+  //   const [gYear, gMonth, gDay] = toGregorian(year, month, day);
+  //   setSelectedDate(new Date(gYear, gMonth - 1, gDay));
+  // };
+
+// };
+
   const isFormValid =
     orgId &&
-    requestDate &&
+    (requestDateEc || requestDateGc) &&
     referenceNumber &&
     details.every(
       (detail) =>
         detail.trainee_id && detail.role_id.length > 0 && detail.training_type
     );
+
+
+
+
+  const [ethiopianDate, setEthiopianDate] = useState("");
+  const [gregorianDate, setGregorianDate] = useState("");
+
+  const handleEthiopianDateChange = (dateEC) => {
+
+    const [ eDay, eMonth, eYear ] = dateEC.ethiopian.split("/");
+    const formattedEthiopianDate = `${String(eDay).padStart(2, "0")}/${String(eMonth).padStart(2, "0")}/${eYear}`;
+
+    // alert(dateEC.ethiopian + " " + formattedEthiopianDate);
+    setRequestDateEc(formattedEthiopianDate);
+    setEthiopianDate(formattedEthiopianDate);
+
+    const [month, day, year] = dateEC.gregorian.split("/");
+    const formattedGregorianDate = `${year}-${month.padStart(2, "0")}-${day.padStart(2, "0")}`;
+
+    setRequestDateGc(formattedGregorianDate);
+
+    // Update the state
+    setGregorianDate(formattedGregorianDate);
+  
+  };
+
+  const handleGregorianDateChange = (e) => {
+    // alert(e.target.value);
+    const dateGC = e.target.value; // Format: YYYY-MM-DD
+
+    setRequestDateGc(dateGC);
+
+    // Update Gregorian date state
+    setGregorianDate(dateGC);
+
+    // Convert Gregorian date to Ethiopian date
+    const [gYear, gMonth, gDay] = dateGC.split("-");
+    // const { year: eYear, month: eMonth, day: eDay } = toEthiopian(
+    //   Number(gYear),
+    //   Number(gMonth),
+    //   Number(gDay)
+    // );
+    const [ eYear, eMonth, eDay ] = toEthiopian(
+      Number(gYear),
+      Number(gMonth),
+      Number(gDay)
+    );
+    // alert("gDay "+Number(gDay)+" gMonth "+Number(gMonth)+" gYear "+Number(gYear))
+    // alert("daye "+daye+" monthe "+monthe+" yeare "+yeare)
+    // alert("eDay "+eDay+" eMonth "+eMonth+" eYear "+eYear)
+
+    // const [year, month, day] = toEthiopian(today.getFullYear(), today.getMonth() + 1, today.getDate());
+    
+    // Format Ethiopian date as "dd/mm/yyyy"
+    const formattedEthiopianDate = `${String(eDay).padStart(2, "0")}/${String(eMonth).padStart(2, "0")}/${eYear}`;
+
+    setRequestDateEc(formattedEthiopianDate);
+
+    // alert(formattedEthiopianDate)
+    // Update Ethiopian date state
+    setEthiopianDate(formattedEthiopianDate);
+  };
+
+
 
   return (
     <div
@@ -379,6 +488,8 @@ const RequestForm = ({ onSubmit, currentRequest }) => {
         backgroundColor: "#f0f4f8",
       }}
     >
+
+
       <form onSubmit={handleSubmit}>
         <div style={{ display: "flex", flexWrap: "wrap", gap: "10px" }}>
           {/* Organization Select */}
@@ -414,15 +525,43 @@ const RequestForm = ({ onSubmit, currentRequest }) => {
             )}
           </div>
 
-          {/* Request Date */}
+
+          {/* Request Date EC */}
+          <div style={{ flex: "1", maxWidth: "170px" }}>
+
+            <span style={{ fontSize: "14px", fontWeight: "bold", marginBottom: "20px" }}>Request Date EC:</span>
+              
+            <EthiopianDatePicker 
+              // key={ethiopianDate}
+              value={ethiopianDate}
+              // onSelect={{handleDateSelect}} 
+              onSelect={handleEthiopianDateChange}
+              inputStyle={{ width: "170px", padding: "5px" }}
+              calendarStyle={{ 
+                width: "100%",
+                padding: "6px",
+                borderRadius: "4px",
+                border: "1px solid #ccc",
+                marginTop: "5px",
+                fontSize: "13px",
+              }}
+            />
+          </div>
+
+
+          {/* Request Date GC */}
           <div style={{ flex: "1", maxWidth: "200px" }}>
             <label style={{ fontSize: "14px", fontWeight: "bold" }}>
-              Request Date:
+              Request Date GC:
             </label>
             <input
               type="date"
-              value={requestDate}
-              onChange={(e) => setRequestDate(e.target.value)}
+              id="gregorian-input"
+              // value={requestDate}
+              // onChange={(e) => setRequestDate(e.target.value)}
+              value={gregorianDate}
+              onChange={handleGregorianDateChange}
+              // onChange={handleGregorianDateChange}
               required
               style={{
                 width: "100%",
@@ -467,8 +606,10 @@ const RequestForm = ({ onSubmit, currentRequest }) => {
               handleDetailChange(index, updatedDetail)
             }
             onRemove={() => handleRemoveDetail(index)}
-            requestFormStatus={orgId && requestDate && referenceNumber}
+
+            requestFormStatus={orgId && requestDateEc && requestDateGc && referenceNumber}
             selectedOrgId={orgId} // Pass the selected organization id
+
           />
         ))}
 
@@ -476,15 +617,15 @@ const RequestForm = ({ onSubmit, currentRequest }) => {
           <button
             type="button"
             onClick={handleAddDetail}
-            disabled={!orgId || !requestDate}
+            disabled={!orgId || !requestDateGc}
             style={{
-              backgroundColor: orgId && requestDate ? "#28a745" : "#ccc",
+              backgroundColor: orgId && requestDateGc ? "#28a745" : "#ccc",
               color: "#fff",
               border: "none",
               borderRadius: "4px",
               padding: "6px 12px",
               fontSize: "14px",
-              cursor: orgId && requestDate ? "pointer" : "not-allowed",
+              cursor: orgId && requestDateGc ? "pointer" : "not-allowed",
             }}
           >
             Add Request Detail
@@ -511,3 +652,5 @@ const RequestForm = ({ onSubmit, currentRequest }) => {
 };
 
 export default RequestForm;
+// export default CalendarSwitcher;
+

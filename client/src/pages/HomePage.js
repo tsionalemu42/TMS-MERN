@@ -22,7 +22,18 @@ const CollapsiblePanel = () => {
             <Accordion.Item eventKey="0">
                 <Accordion.Header><b>Dashboard Overview</b></Accordion.Header>
                     <Accordion.Body className="bg-light" style={{ backgroundcolor: "#FFAF50" }}>
-                        <div>
+                        <div 
+                            style={{
+                                border: "1px solid #ddd",
+                                borderRadius: "8px",
+                                padding: "15px",
+                                backgroundColor: "#f0f4f8",
+                                display: "flex",   // This ensures that inner content is laid out properly
+                                flexDirection: "column", // Aligns children vertically
+                                gap: "15px",       // Adds space between elements
+                            }}
+                            >
+
                             <main style={{ marginTop: "5px", padding: "10px" }}>
                                 <Container fluid>
                                     <Row>

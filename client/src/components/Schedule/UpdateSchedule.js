@@ -1,12 +1,18 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
 
+import EthiopianDatePicker from "../Utils/EthiopianDatePicker";
+import { toEthiopian, toGregorian } from "ethiopian-date";
+
+
 const UpdateSchedule = ({ currentSchedule, onUpdate, setCurrentSchedule }) => {
   const [scheduleData, setScheduleData] = useState({
     schedule_name: "",
     role_id: "",
-    start_date: "",
-    end_date: "",
+    start_date_ec: "",
+    end_date_ec: "",
+    start_date_gc: "",
+    end_date_gc: "",
     trainer_id: [],
     room_id: [],
     training_type: "",
@@ -72,22 +78,26 @@ const UpdateSchedule = ({ currentSchedule, onUpdate, setCurrentSchedule }) => {
       const fetchedSchedule = response.data;
 
       // Ensure dates are formatted for display
-      const formattedStartDate = new Date(fetchedSchedule.start_date).toISOString().split("T")[0];
-      const formattedEndDate = new Date(fetchedSchedule.end_date).toISOString().split("T")[0];
+
+      const formattedStartDate = new Date(fetchedSchedule.start_date_gc).toISOString().split("T")[0];
+      const formattedEndDate = new Date(fetchedSchedule.end_date_gc).toISOString().split("T")[0];
     
       // Calculate the schedule status dynamically
     const today = new Date();
     let status = "Upcoming";
-    if (new Date(fetchedSchedule.end_date) < today) {
+    if (new Date(fetchedSchedule.end_date_gc) < today) {
       status = "Completed";
-    } else if (new Date(fetchedSchedule.start_date) <= today && new Date(fetchedSchedule.end_date) >= today) {
+    } else if (new Date(fetchedSchedule.start_date_gc) <= today && new Date(fetchedSchedule.end_date_gc) >= today) {
       status = "In Progress";
     }
+
       setScheduleData({
         schedule_name: fetchedSchedule.schedule_name || "",
         role_id: fetchedSchedule.role_id?._id || "",
-        start_date: formattedStartDate || "",
-        end_date: formattedEndDate || "",
+        start_date_ec: fetchedSchedule.start_date_ec || "",
+        end_date_ec: fetchedSchedule.end_date_ec || "",
+        start_date_gc: formattedStartDate || "",
+        end_date_gc: formattedEndDate || "",
         trainer_id: fetchedSchedule.trainer_id?.map((t) => t._id) || [],
         room_id: fetchedSchedule.room_id || [],
         training_type: fetchedSchedule.training_type || "",
@@ -132,46 +142,36 @@ const UpdateSchedule = ({ currentSchedule, onUpdate, setCurrentSchedule }) => {
   //     setErrorMessage("Error filtering rooms.");
   //   }
   // };
-  // const filterRooms = async (start_date, end_date) => {
-  //   // Ensure valid dates are passed
-  //   if (!start_date || !end_date) {
-  //     setErrorMessage("Start date and end date are required to filter rooms.");
-  //     return;
-  //   }
-  
-  //   try {
-  //     // Call the backend API with query parameters
-  //     const response = await axios.get("/api/schedules/available-rooms", {
-  //       params: {
-  //         start_date,
-  //         end_date,
-  //         schedule_id: currentSchedule?._id, // Include schedule_id for edit scenarios
-  //       },
-  //     });
-  
-  //     // Update the state with the filtered rooms
-  //     setFilteredRooms(response.data);
-  //     console.log("Filtered rooms fetched successfully:", response.data);
-  //   } catch (error) {
-  //     // Log the error for debugging
-  //     console.error("Error filtering rooms:", error.response?.data || error.message);
-  
-  //     // Provide a user-friendly error message
-  //     setErrorMessage(error.response?.data?.error || "Error filtering rooms. Please try again.");
-  //   }
-  // };
-  const filterRooms = async () => {
-    const { start_date, end_date } = scheduleData;
-    if (!start_date || !end_date) {
-      setFilteredRooms(rooms); // Show all rooms if dates are not selected
+
+  const filterRooms = async (start_date_gc, end_date_gc) => {
+    // Ensure valid dates are passed
+    if (!start_date_gc || !end_date_gc) {
+      setErrorMessage("Start date and end date are required to filter rooms.");
+
+ 
+//   const filterRooms = async () => {
+//     const { start_date, end_date } = scheduleData;
+//     if (!start_date || !end_date) {
+//       setFilteredRooms(rooms); // Show all rooms if dates are not selected
+
       return;
     }
 
     try {
-      const response = await axios.get("/api/schedules", {
-        params: { start_date, end_date },
+
+      // Call the backend API with query parameters
+      const response = await axios.get("/api/schedules/available-rooms", {
+        params: {
+          start_date_gc,
+          end_date_gc,
+          schedule_id: currentSchedule?._id, // Include schedule_id for edit scenarios
+        },
+
+      const response_sch = await axios.get("/api/schedules", {
+        params: { start_date_gc, end_date_gc },
+
       });
-      const occupiedRoomIds = response.data.flatMap((schedule) => schedule.room_id);
+      const occupiedRoomIds = response_sch.data.flatMap((schedule) => schedule.room_id);
 
       const availableRooms = rooms.filter(
         (room) => !occupiedRoomIds.includes(room._id)
@@ -185,11 +185,12 @@ const UpdateSchedule = ({ currentSchedule, onUpdate, setCurrentSchedule }) => {
   
   const handleChange = (e) => {
     const { name, value } = e.target;
-    const updatedData = { ...scheduleData, [name]: value };
+    const updatedData = { ...
+                         , [name]: value };
     setScheduleData(updatedData);
   
-    if (name === "start_date" || name === "end_date") {
-      filterRooms(updatedData.start_date, updatedData.end_date);
+    if (name === "start_date_gc" || name === "end_date_gc") {
+      filterRooms(updatedData.start_date_gc, updatedData.end_date_gc);
     }
   };
   
@@ -199,15 +200,15 @@ const UpdateSchedule = ({ currentSchedule, onUpdate, setCurrentSchedule }) => {
     })); };
 
 
-const filterAvailableRooms = (schedules, startDate, endDate) => {
-    const start = new Date(startDate);
-    const end = new Date(endDate);
+const filterAvailableRooms = (schedules, startDateGc, endDateGc) => {
+    const start = new Date(startDateGc);
+    const end = new Date(endDateGc);
 
     const occupiedRooms = new Set();
 
     schedules.forEach((schedule) => {
-      const scheduleStart = new Date(schedule.start_date);
-      const scheduleEnd = new Date(schedule.end_date);
+      const scheduleStart = new Date(schedule.start_date_gc);
+      const scheduleEnd = new Date(schedule.end_date_gc);
 
       if (
         (start >= scheduleStart && start <= scheduleEnd) ||
@@ -228,8 +229,8 @@ const filterAvailableRooms = (schedules, startDate, endDate) => {
           const schedules = await fetchSchedules();
           const filteredRooms = filterAvailableRooms(
             schedules,
-            scheduleData.start_date,
-            scheduleData.end_date
+            scheduleData.start_date_gc,
+            scheduleData.end_date_gc
           );
           setRooms(filteredRooms);
         } catch (error) {
@@ -237,10 +238,10 @@ const filterAvailableRooms = (schedules, startDate, endDate) => {
         }
       };
   
-      if (scheduleData.start_date && scheduleData.end_date) {
+      if (scheduleData.start_date_gc && scheduleData.end_date_gc) {
         fetchAndFilterRooms();
       }
-    }, [scheduleData.start_date, scheduleData.end_date]);
+    }, [scheduleData.start_date_gc, scheduleData.end_date_gc]);
   
 
     const handleSubmit = async (e) => {
@@ -248,14 +249,17 @@ const filterAvailableRooms = (schedules, startDate, endDate) => {
       setErrorMessage("");
     
       try {
-        // Ensure start_date and end_date are present in the submission
-        if (!scheduleData.start_date || !scheduleData.end_date) {
+        // Ensure and end_date are present in the submission
+        
+     
+ 
+        if (!scheduleData.start_date_gc || !scheduleData.end_date_gc) {
           setErrorMessage("Start date and End date are required.");
           return;
         }
     
         // Validate dates
-        if (new Date(scheduleData.end_date) < new Date(scheduleData.start_date)) {
+        if (new Date(scheduleData.end_date_gc) < new Date(scheduleData.start_date_gc)) {
           setErrorMessage("End date cannot be earlier than Start date.");
           return;
         }
@@ -267,7 +271,7 @@ const filterAvailableRooms = (schedules, startDate, endDate) => {
     
 // **Trainer Conflict Check**
 const response = await axios.get("/api/schedules", {
-  params: { start_date: scheduleData.start_date, end_date: scheduleData.end_date },
+  params: { start_date_gc: scheduleData.start_date_gc, end_date_gc: scheduleData.end_date_gc },
 });
 
 const conflictingSchedules = response.data.filter(schedule =>
@@ -302,6 +306,169 @@ if (conflictingSchedules.length > 0) {
         setErrorMessage(error.response?.data?.error || "The selected room is already reserved during the specified date range.777");
       }
     };
+
+
+
+
+
+
+      
+    
+    
+      // const [ethiopianDate, setEthiopianDate] = useState("");
+      // const [gregorianDate, setGregorianDate] = useState("");
+    
+      const [startDateEc, setStartDateEc] = useState("");
+      const [endDateEc, setEndDateEc] = useState("");
+      
+      const [startDateGc, setStartDateGc] = useState("");
+      const [endDateGc, setEndDateGc] = useState("");
+    
+      
+      const handleEthiopianStartDateChange = (dateEC) => {
+        
+        const [ eDay, eMonth, eYear ] = dateEC.ethiopian.split("/");
+        const formattedEthiopianDate = `${String(eDay).padStart(2, "0")}/${String(eMonth).padStart(2, "0")}/${eYear}`;
+    
+        // alert(dateEC.ethiopian + " " + formattedEthiopianDate);
+        // setRequestDateEc(formattedEthiopianDate);
+        setStartDateEc(formattedEthiopianDate);
+
+        scheduleData.start_date_ec = formattedEthiopianDate;
+    
+        const [month, day, year] = dateEC.gregorian.split("/");
+        const formattedGregorianDate = `${year}-${month.padStart(2, "0")}-${day.padStart(2, "0")}`;
+    
+        // setRequestDateGc(formattedGregorianDate);
+    
+        // Update the state
+        setStartDateGc(formattedGregorianDate);
+
+        scheduleData.start_date_gc = formattedGregorianDate;
+
+        // handleChange();
+      
+      };
+    
+      const handleGregorianStartDateChange = (e) => {
+        // alert(e.target.value);
+        const dateGC = e.target.value; // Format: YYYY-MM-DD
+    
+        // setRequestDateGc(dateGC);
+    
+        // Update Gregorian date state
+        setStartDateGc(dateGC);
+
+        scheduleData.start_date_gc = dateGC;
+    
+        // Convert Gregorian date to Ethiopian date
+        const [gYear, gMonth, gDay] = dateGC.split("-");
+        // const { year: eYear, month: eMonth, day: eDay } = toEthiopian(
+        //   Number(gYear),
+        //   Number(gMonth),
+        //   Number(gDay)
+        // );
+        const [ eYear, eMonth, eDay ] = toEthiopian(
+          Number(gYear),
+          Number(gMonth),
+          Number(gDay)
+        );
+        // alert("gDay "+Number(gDay)+" gMonth "+Number(gMonth)+" gYear "+Number(gYear))
+        // alert("daye "+daye+" monthe "+monthe+" yeare "+yeare)
+        // alert("eDay "+eDay+" eMonth "+eMonth+" eYear "+eYear)
+    
+        // const [year, month, day] = toEthiopian(today.getFullYear(), today.getMonth() + 1, today.getDate());
+        
+        // Format Ethiopian date as "dd/mm/yyyy"
+        const formattedEthiopianDate = `${String(eDay).padStart(2, "0")}/${String(eMonth).padStart(2, "0")}/${eYear}`;
+    
+        // setRequestDateEc(formattedEthiopianDate);
+    
+        // alert(formattedEthiopianDate)
+        // Update Ethiopian date state
+        setStartDateEc(formattedEthiopianDate);
+
+        scheduleData.start_date_ec = formattedEthiopianDate;
+
+        handleChange(e);
+      };
+    
+    
+      
+      const handleEthiopianEndDateChange = (dateEC) => {
+        
+        const [ eDay, eMonth, eYear ] = dateEC.ethiopian.split("/");
+        const formattedEthiopianDate = `${String(eDay).padStart(2, "0")}/${String(eMonth).padStart(2, "0")}/${eYear}`;
+    
+        // alert(dateEC.ethiopian + " " + formattedEthiopianDate);
+        // setRequestDateEc(formattedEthiopianDate);
+        setEndDateEc(formattedEthiopianDate);
+
+        scheduleData.end_date_ec = formattedEthiopianDate;
+    
+        const [month, day, year] = dateEC.gregorian.split("/");
+        const formattedGregorianDate = `${year}-${month.padStart(2, "0")}-${day.padStart(2, "0")}`;
+    
+        // setRequestDateGc(formattedGregorianDate);
+    
+        // Update the state
+        setEndDateGc(formattedGregorianDate);
+
+        scheduleData.end_date_gc = formattedGregorianDate;
+
+
+        // handleChange();
+      
+      };
+    
+      const handleGregorianEndDateChange = (e) => {
+        // alert(e.target.value);
+        const dateGC = e.target.value; // Format: YYYY-MM-DD
+    
+        // setRequestDateGc(dateGC);
+    
+        // Update Gregorian date state
+        setEndDateGc(dateGC);
+
+        scheduleData.end_date_gc = dateGC;
+    
+        // Convert Gregorian date to Ethiopian date
+        const [gYear, gMonth, gDay] = dateGC.split("-");
+        // const { year: eYear, month: eMonth, day: eDay } = toEthiopian(
+        //   Number(gYear),
+        //   Number(gMonth),
+        //   Number(gDay)
+        // );
+        const [ eYear, eMonth, eDay ] = toEthiopian(
+          Number(gYear),
+          Number(gMonth),
+          Number(gDay)
+        );
+        // alert("gDay "+Number(gDay)+" gMonth "+Number(gMonth)+" gYear "+Number(gYear))
+        // alert("daye "+daye+" monthe "+monthe+" yeare "+yeare)
+        // alert("eDay "+eDay+" eMonth "+eMonth+" eYear "+eYear)
+    
+        // const [year, month, day] = toEthiopian(today.getFullYear(), today.getMonth() + 1, today.getDate());
+        
+        // Format Ethiopian date as "dd/mm/yyyy"
+        const formattedEthiopianDate = `${String(eDay).padStart(2, "0")}/${String(eMonth).padStart(2, "0")}/${eYear}`;
+    
+        // setRequestDateEc(formattedEthiopianDate);
+    
+        // alert(formattedEthiopianDate)
+        // Update Ethiopian date state
+        setEndDateEc(formattedEthiopianDate);
+
+        scheduleData.end_date_ec = formattedEthiopianDate;
+
+        handleChange(e);
+      };
+    
+    
+
+
+
+
     
     return (
       <form onSubmit={handleSubmit} className="p-3">
@@ -344,15 +511,15 @@ if (conflictingSchedules.length > 0) {
         </div>
   
         {/* Start Date and End Date */}
-        <div className="row">
+        {/* <div className="row">
           <div className="col-md-6 form-group mb-3">
-            <label htmlFor="start_date">Start Date</label>
+            <label htmlFor="start_date_gc">Start Date</label>
             <input
               type="date"
-              id="start_date"
-              name="start_date"
+              id="start_date_gc"
+              name="start_date_gc"
               className="form-control"
-              value={scheduleData.start_date}
+              value={scheduleData.start_date_gc}
               onChange={handleChange}
               required
             />
@@ -365,12 +532,101 @@ if (conflictingSchedules.length > 0) {
               id="end_date"
               name="end_date"
               className="form-control"
-              value={scheduleData.end_date}
+              value={scheduleData.end_date_gc}
               onChange={handleChange}
               required
             />
           </div>
+        </div> */}
+
+
+
+
+      <div className="row" style={{ marginBottom: "20px" }}>
+        <div className="col-md-6">
+          <div className="row">
+        <div className="col-md-auto">
+          <label htmlFor="start_date_ec">Start Date (EC)</label>
+          <div style={{ flex: "1", maxWidth: "170px", marginTop: "-5px" }}>             
+            <EthiopianDatePicker 
+              // value={startDateEc}
+              value={scheduleData.start_date_ec}
+              id="start_date_ec"
+              name="start_date_ec"
+              onSelect={handleEthiopianStartDateChange}
+              inputStyle={{ width: "170px", padding: "5px" }}
+              calendarStyle={{ 
+                width: "100%",
+                padding: "6px",
+                borderRadius: "4px",
+                border: "1px solid #ccc",
+                marginTop: "5px",
+                fontSize: "13px",
+              }}
+            />
+          </div> 
         </div>
+        <div className="col-md-auto">
+          <label htmlFor="end_date_ec">End Date (EC)</label>
+          <div style={{ flex: "1", maxWidth: "170px", marginTop: "-5px" }}>             
+            <EthiopianDatePicker 
+              // value={endDateEc}
+              value={scheduleData.end_date_ec}
+              id="end_date_ec"
+              name="end_date_ec"
+              onSelect={handleEthiopianEndDateChange}
+              inputStyle={{ width: "170px", padding: "5px" }}
+              calendarStyle={{ 
+                width: "100%",
+                padding: "6px",
+                borderRadius: "4px",
+                border: "1px solid #ccc",
+                marginTop: "5px",
+                fontSize: "13px",
+              }}
+            />
+          </div>
+        </div>
+        </div>
+        </div>
+
+        
+        <div className="col-md-6">
+          <div className="row">
+        <div className="col-md-auto">
+          <label htmlFor="start_date_gc">Start Date (GC)</label>
+          <input
+            type="date"
+            id="start_date_gc"
+            name="start_date_gc"
+            className="form-control"
+            value={scheduleData.start_date_gc}
+            // value={startDateGc}
+            onChange={handleGregorianStartDateChange}
+            required
+          />
+        </div>
+
+        <div className="col-md-auto">
+          <label htmlFor="end_date_gc">End Date (GC)</label>
+          <input
+            type="date"
+            id="end_date_gc"
+            name="end_date_gc"
+            className="form-control"
+            value={scheduleData.end_date_gc}
+            // value={endDateGc}
+            onChange={handleGregorianEndDateChange}
+            required
+          />
+        </div>
+        </div>
+        </div>
+
+      </div>
+
+
+
   
         {/* Trainer Selection */}
         <div className="row">
