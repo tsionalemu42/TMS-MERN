@@ -120,12 +120,14 @@ const AttendanceSheet = ({ scheduleId, scheduleDetails }) => {
       </div>
 
       <div ref={printRef}>
-        <h5 className="text-center">
-          <b>MoF-Ibex/Ifmis Project Office</b>
-        </h5>
-        <h5 className="text-center">
-          <b>Ifmis Attendance Sheet for Trainees</b>
-        </h5>
+        <div className="text-center">
+          <h5>
+            <b>MoF-Ibex/Ifmis Project Office</b>
+          </h5>
+          <h5>
+            <b>Ifmis Attendance Sheet for Trainees</b>
+          </h5>
+        </div>
 
         <div>
           <strong>Module:</strong> {role ? role.role_name : "N/A"}
@@ -135,7 +137,6 @@ const AttendanceSheet = ({ scheduleId, scheduleDetails }) => {
           {start_date ? new Date(start_date).toLocaleDateString() : "N/A"} -{" "}
           {end_date ? new Date(end_date).toLocaleDateString() : "N/A"}
         </div>
-
         <div>
           <strong>Training location:</strong>{" "}
           {room_id ? room_id.join(", ") : "N/A"}
