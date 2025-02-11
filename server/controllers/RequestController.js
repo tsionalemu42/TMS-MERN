@@ -7,9 +7,9 @@ const Schedule = require("../models/Schedule");
 // Create a new request
 const createRequest = async (req, res) => {
   try {
-    const { org_id, request_date, reference_number, details } = req.body;
+    const { org_id, request_date_ec, request_date_gc, reference_number, details } = req.body;
 
-    if (!org_id || !request_date || !reference_number || !details) {
+    if (!org_id || !request_date_gc || !reference_number || !details) {
       return res
         .status(400)
         .json({ message: "Missing required fields", data: req.body });
@@ -37,7 +37,8 @@ const createRequest = async (req, res) => {
 
     const newRequest = new Request({
       org_id,
-      request_date,
+      request_date_ec,
+      request_date_gc,
       reference_number,
       details,
     });
@@ -251,6 +252,23 @@ const getFilteredRequests = async (req, res) => {
     res.status(500).json({ message: "Error fetching request", error });
   }
 };
+
+const countPendedTrainees = async (req, res) => {
+  try {
+    const count = await Request.countDocuments({
+      "details.enroll_status": "Pending"
+    });
+    res.status(200).json({count});
+  }catch (error) {
+    console.error('Error counting pended trainees from request controller:', error);
+    res.status(500).json({
+      success: false,
+      message: 'An error occured while counting pended trainees from request controller.',
+      error: error.message,
+    });
+  }
+};
+
 module.exports = {
   createRequest,
   getAllRequests,
@@ -261,4 +279,6 @@ module.exports = {
   updateRequestDetail,
   deleteRequestDetail,
   getFilteredRequests,
+
+  countPendedTrainees,
 };

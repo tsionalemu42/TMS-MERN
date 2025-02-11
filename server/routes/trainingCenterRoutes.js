@@ -23,4 +23,6 @@ router.post('/:trainingCenterId/buildings/:buildingId/floors/:floorId/rooms', tr
 router.patch('/:trainingCenterId/buildings/:buildingId/floors/:floorId/rooms/:roomId', trainingCenterController.updateRoom);
 router.delete('/:trainingCenterId/buildings/:buildingId/floors/:floorId/rooms/:roomId', trainingCenterController.deleteRoom);
 
+router.get('/dashboard/count-rooms', trainingCenterController.countRooms)
+
 module.exports = router;

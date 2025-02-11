@@ -32,6 +32,10 @@ const router = express.Router();
 // ✅ Ensure this matches your frontend request
 router.get("/reportbyorg", ReportController.generateReport2);
 
+
+router.get("/report-data", ReportController.generateConsolidatedReport);
+router.get("/trained-list", ReportController.getTrainedListReport);
+
 module.exports = router;
 
 
