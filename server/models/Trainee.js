@@ -9,7 +9,7 @@ const traineeJobDetailSchema = new mongoose.Schema(
       ref: "Organization", // Reference to Organization model
       required: true,
     },
-    responsibility: { type: String, required: false }, // E.g., "Technical Trainer"
+    responsibility: { type: String, required: false }, 
     description: { type: String, required: false }, // Optional description for responsibility
   },
   { timestamps: true } // Adds createdAt and updatedAt to job detail schema
