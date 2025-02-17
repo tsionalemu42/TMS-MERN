@@ -313,8 +313,8 @@ const App = () => {
               <Route path="/register" element={<Register />} />
 
               {/* Default Route - Redirect after login */}
-              <Route path="/" element={isAuthenticated ? <HomePage />} /> : <Navigate to="/login" />} />
-//               <Route path="/" element={isAuthenticated ? <Navigate to="/HomePage" /> : <Navigate to="/login" />} />
+              {/* <Route path="/" element={isAuthenticated ? <HomePage />} /> : <Navigate to="/login" />} /> */}
+              <Route path="/" element={isAuthenticated ? <Navigate to="/Dashboard" /> : <Navigate to="/login" />} />
 
               {/* Protected Routes */}
               <Route path="/menu" element={isAuthenticated ? <Dashboard /> : <Navigate to="/login" />} />
