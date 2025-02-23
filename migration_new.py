@@ -1,6 +1,7 @@
 import pandas as pd
 from pymongo import MongoClient
 from datetime import datetime, timezone
+from time import time
 from bson import ObjectId
 from ethiopian_date import EthiopianDateConverter  # pip install ethiopian-date
 
@@ -405,7 +406,7 @@ def migrate_training_data(training_df, role_ids):
             continue
 
         request_id = upsert_request(request_date_ec, request_reference, trainee_doc["_id"], role_id, org_id, request_date_gc)
-        schedule_name = f"Schedule {request_reference}"
+        schedule_name = f"Auto Schedule {request_reference}"
         schedule_id = upsert_schedule(schedule_name, start_date_ec, end_date_ec, start_date_gc, end_date_gc, role_id, trainer_doc["_id"], room_id)
         enrollment_id = upsert_enrollment(schedule_id, request_id, trainee_doc["_id"])
 
@@ -415,6 +416,9 @@ def migrate_training_data(training_df, role_ids):
 # Main Migration Function
 # ----------------------------
 def migrate():
+    start = time()
+    print("Process started...")
+
     XLSX_PATH = "/home/sisay/Documents/ifmis/TMS_TEMPLATE_V2.xlsx"
     organizations_df = pd.read_excel(XLSX_PATH, sheet_name="ORGANIZATION")
     trainers_df      = pd.read_excel(XLSX_PATH, sheet_name="TRAINER")
@@ -438,9 +442,14 @@ def migrate():
     role_ids = {}
     for _, row in lov_role_df.iterrows():
         role_name = row["ROLE NAME"]  # Adjust column name if needed
+        short_name = row["SHORT NAME"]
         role_doc = db.roles.find_one({"role_name": {"$regex": f"^{role_name}$", "$options": "i"}})
         if not role_doc:
-            new_role = {"role_name": role_name, "module_ids": []}
+            new_role = {
+                "role_name": role_name, 
+                "short_name": short_name,
+                "module_ids": []
+            }
             result = db.roles.insert_one(new_role)
             role_ids[role_name.strip().lower()] = result.inserted_id
             print(f"Inserted Role: {role_name}")
@@ -451,7 +460,9 @@ def migrate():
     # Process Training Data to create/update Training Centers, Requests, Schedules, and Enrollments.
     migrate_training_data(training_df, role_ids)
     
-    print("Migration complete.")
+    finish = time()
+    duration = (finish - start) / 60
+    print(f"Migration completed successfully in {duration} minutes.")
 
 if __name__ == "__main__":
     migrate()

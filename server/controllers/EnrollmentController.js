@@ -7,6 +7,8 @@ const Schedule = require("../models/Schedule");
 const Request = require("../models/Request");
 const Role = require("../models/Role");
 const Enrollment = require("../models/Enrollment");
+const { toEthiopian, toGregorian } = require("ethiopian-date");
+
 
 const createOrUpdateEnrollment = async (req, res) => {
   const { schedule_id, requests } = req.body;
@@ -1226,7 +1228,7 @@ const checkScheduleOccupied = async (req, res) => {
 
 const getAllTraineesByRole = async (req, res) => {
   try {
-    const dataOld = await Enrollment.aggregate([
+    const data = await Enrollment.aggregate([
       // Unwind the requests array to process each request separately
       { $unwind: "$requests" },
       // Unwind the trainees array to process each trainee separately
@@ -1258,7 +1260,7 @@ const getAllTraineesByRole = async (req, res) => {
       // Group by role_name and count the number of trainees
       {
         $group: {
-          _id: "$roleDetails.role_name", // Group by role_name
+          _id: "$roleDetails.short_name", // Group by role_name
           totalTrainees: { $sum: 1 }, // Count the number of trainees
         },
       },
@@ -1266,23 +1268,23 @@ const getAllTraineesByRole = async (req, res) => {
       {
         $project: {
           _id: 0, // Exclude the _id field from the output
-          role_name: "$_id", // Rename _id to role_name
+          short_name: "$_id", // Rename _id to role_name
           totalTrainees: 1, // Include totalTrainees in the output
         },
       },
     ]);
 
-    const data = [
-      { "role_name": "GL", "totalTrainees": 85 },
-      { "role_name": "PSB", "totalTrainees": 33 },
-      { "role_name": "Payroll", "totalTrainees": 25 },
-      { "role_name": "CM", "totalTrainees": 113 },
-      { "role_name": "INV", "totalTrainees": 75 },
-      { "role_name": "AP", "totalTrainees": 143 },
-      { "role_name": "AR", "totalTrainees": 135 },
-      { "role_name": "Purchase", "totalTrainees": 65 },
-      { "role_name": "FA", "totalTrainees": 45 },
-    ];
+    // const data = [
+    //   { "role_name": "GL", "totalTrainees": 85 },
+    //   { "role_name": "PSB", "totalTrainees": 33 },
+    //   { "role_name": "Payroll", "totalTrainees": 25 },
+    //   { "role_name": "CM", "totalTrainees": 113 },
+    //   { "role_name": "INV", "totalTrainees": 75 },
+    //   { "role_name": "AP", "totalTrainees": 143 },
+    //   { "role_name": "AR", "totalTrainees": 135 },
+    //   { "role_name": "Purchase", "totalTrainees": 65 },
+    //   { "role_name": "FA", "totalTrainees": 45 },
+    // ];
 
     res.status(200).json({
       sucess: true,
@@ -1292,7 +1294,7 @@ const getAllTraineesByRole = async (req, res) => {
 
     
 
-    console.log("Completed Trainees by Role:", data);
+    console.log("Trainees by Role Collected:", data);
     return data;
   } catch (err) {
     console.error("Error fetching completed trainees by role from enrollment controller:", err);
@@ -1304,99 +1306,216 @@ const getAllTraineesByRole = async (req, res) => {
   }
 };
 
+// const getCurrentYearTraineesByRole = async (req, res) => {
+//   try {
+//     // Get the current year
+//     const currentYear = new Date().getFullYear();
+//     const startOfYear = new Date(currentYear, 0, 1); // Jan 1st
+//     const endOfYear = new Date(currentYear, 11, 31, 23, 59, 59, 999); // Dec 31st
+
+//     const data = await Enrollment.aggregate([
+//       // Unwind the requests array to process each request separately
+//       { $unwind: "$requests" },
+//       // Unwind the trainees array to process each trainee separately
+//       { $unwind: "$requests.trainees" },
+//       // Match only trainees with status "Completed" and within the current year
+//       {
+//         $match: {
+//           "requests.trainees.status": "Completed",
+//           "requests.trainees.completion_date": {
+//             $gte: startOfYear,
+//             $lte: endOfYear,
+//           },
+//         },
+//       },
+//       // Lookup to join the Request collection and fetch details
+//       {
+//         $lookup: {
+//           from: "requests", // Collection name for the Request model
+//           localField: "requests.request_id",
+//           foreignField: "_id",
+//           as: "requestDetails",
+//         },
+//       },
+//       // Unwind the requestDetails array
+//       { $unwind: "$requestDetails" },
+//       // Lookup to join the Role collection
+//       {
+//         $lookup: {
+//           from: "roles", // Collection name for the Role model
+//           localField: "requestDetails.details.role_id",
+//           foreignField: "_id",
+//           as: "roleDetails",
+//         },
+//       },
+//       // Unwind the roleDetails array
+//       { $unwind: "$roleDetails" },
+//       // Group by role_name and count the number of trainees
+//       {
+//         $group: {
+//           _id: "$roleDetails.short_name", // Group by role_name
+//           totalTrainees: { $sum: 1 }, // Count the number of trainees
+//         },
+//       },
+//       // Project the result into a cleaner format
+//       {
+//         $project: {
+//           _id: 0, // Exclude the _id field from the output
+//           short_name: "$_id", // Rename _id to role_name
+//           totalTrainees: 1, // Include totalTrainees in the output
+//         },
+//       },
+//     ]);
+
+
+//     // const data = [
+//     //   { "role_name": "GL", "totalTrainees": 85 },
+//     //   { "role_name": "PSB", "totalTrainees": 33 },
+//     //   { "role_name": "Payroll", "totalTrainees": 25 },
+//     //   { "role_name": "CM", "totalTrainees": 113 },
+//     //   { "role_name": "INV", "totalTrainees": 75 },
+//     //   { "role_name": "AP", "totalTrainees": 143 },
+//     //   { "role_name": "AR", "totalTrainees": 0 },
+//     //   { "role_name": "Purchase", "totalTrainees": 0 },
+//     //   { "role_name": "FA", "totalTrainees": 0 },
+//     // ];
+
+
+//     res.status(200).json({
+//       success: true,
+//       title: `${currentYear} Trainees by Role`,
+//       data: data, // Send the filtered data
+//     });
+
+//     console.log("Trainees by Role for Current Year has been collected:", data);
+//     return data;
+//   } catch (err) {
+//     console.error("Error fetching completed trainees by role from enrollment controller:", err);
+//     res.status(500).json({
+//       success: false,
+//       message:
+//         "An error occurred while fetching completed trainees by role from enrollment controller.",
+//       error: err.message,
+//     });
+//   };
+// };
+
+// Compute fiscal boundaries for Ethiopia:
+// Fiscal year starts on July 8 and ends on July 7 (of the next year)
+
+function getFiscalBoundaries() {
+  const now = new Date();
+  // Convert the current Gregorian date to Ethiopian
+  // Assume toEthiopian returns an array: [year, month, day]
+  const [ethYear, ethMonth, ethDay] = toEthiopian(now.getFullYear(), now.getMonth() + 1, now.getDate());
+
+  let fiscalStartEthiopian, fiscalEndEthiopian;
+  // If today's Ethiopian date is before July 8, then we are still in the previous fiscal year.
+  if (ethMonth < 7 || (ethMonth === 7 && ethDay < 8)) {
+    fiscalStartEthiopian = [ethYear - 1, 10, 30];
+    fiscalEndEthiopian   = [ethYear, 11, 1];
+  } else {
+    fiscalStartEthiopian = [ethYear, 10, 30];
+    fiscalEndEthiopian   = [ethYear + 1, 11, 1];
+  }
+  
+  // Convert Ethiopian fiscal boundaries to Gregorian.
+  // toGregorian is assumed to return an array: [year, month, day]
+  const [gsYear, gsMonth, gsDay] = toGregorian(...fiscalStartEthiopian);
+  const [geYear, geMonth, geDay] = toGregorian(...fiscalEndEthiopian);
+  
+  // Create Gregorian Date objects (note: JavaScript months are 0-indexed)
+  const fiscalStartDate = new Date(gsYear, gsMonth - 1, gsDay);
+  const fiscalEndDate = new Date(geYear, geMonth - 1, geDay, 23, 59, 59, 999);
+
+  return { ethYear, fiscalStartDate, fiscalEndDate };
+}
+
 const getCurrentYearTraineesByRole = async (req, res) => {
   try {
-    // Get the current year
-    const currentYear = new Date().getFullYear();
-    const startOfYear = new Date(currentYear, 0, 1); // Jan 1st
-    const endOfYear = new Date(currentYear, 11, 31, 23, 59, 59, 999); // Dec 31st
+    // Compute fiscal boundaries in Gregorian dates.
+    const { ethYear, fiscalStartDate, fiscalEndDate } = getFiscalBoundaries();
+    console.log("Fiscal boundaries (Gregorian):", fiscalStartDate, fiscalEndDate, ethYear);
 
-    const dataOld = await Enrollment.aggregate([
-      // Unwind the requests array to process each request separately
+    // Aggregation pipeline:
+    const data = await Enrollment.aggregate([
+      // Join schedule details.
+      {
+        $lookup: {
+          from: "schedules",
+          localField: "schedule_id",
+          foreignField: "_id",
+          as: "scheduleDetails"
+        }
+      },
+      { $unwind: "$scheduleDetails" },
+      // Unwind requests and trainees arrays.
       { $unwind: "$requests" },
-      // Unwind the trainees array to process each trainee separately
       { $unwind: "$requests.trainees" },
-      // Match only trainees with status "Completed" and within the current year
+      // Match enrollments:
+      // - Trainees with status "Completed"
+      // - And the schedule's Gregorian dates fall within the fiscal boundaries.
       {
         $match: {
           "requests.trainees.status": "Completed",
-          "requests.trainees.completion_date": {
-            $gte: startOfYear,
-            $lte: endOfYear,
-          },
-        },
+          "scheduleDetails.start_date_gc": { $gte: fiscalStartDate },
+          "scheduleDetails.end_date_gc": { $lte: fiscalEndDate }
+        }
       },
-      // Lookup to join the Request collection and fetch details
+      // Optionally join Request details
       {
         $lookup: {
-          from: "requests", // Collection name for the Request model
+          from: "requests",
           localField: "requests.request_id",
           foreignField: "_id",
-          as: "requestDetails",
-        },
+          as: "requestDetails"
+        }
       },
-      // Unwind the requestDetails array
       { $unwind: "$requestDetails" },
-      // Lookup to join the Role collection
+      // Lookup Role details (assuming role_id is stored in requestDetails.details)
       {
         $lookup: {
-          from: "roles", // Collection name for the Role model
+          from: "roles",
           localField: "requestDetails.details.role_id",
           foreignField: "_id",
-          as: "roleDetails",
-        },
+          as: "roleDetails"
+        }
       },
-      // Unwind the roleDetails array
       { $unwind: "$roleDetails" },
-      // Group by role_name and count the number of trainees
+      // Group by the role's short_name and count the number of trainees.
       {
         $group: {
-          _id: "$roleDetails.role_name", // Group by role_name
-          totalTrainees: { $sum: 1 }, // Count the number of trainees
-        },
+          _id: "$roleDetails.short_name",
+          totalTrainees: { $sum: 1 }
+        }
       },
-      // Project the result into a cleaner format
+      // Format the output.
       {
         $project: {
-          _id: 0, // Exclude the _id field from the output
-          role_name: "$_id", // Rename _id to role_name
-          totalTrainees: 1, // Include totalTrainees in the output
-        },
-      },
+          _id: 0,
+          short_name: "$_id",
+          totalTrainees: 1
+        }
+      }
     ]);
-
-
-    const data = [
-      { "role_name": "GL", "totalTrainees": 85 },
-      { "role_name": "PSB", "totalTrainees": 33 },
-      { "role_name": "Payroll", "totalTrainees": 25 },
-      { "role_name": "CM", "totalTrainees": 113 },
-      { "role_name": "INV", "totalTrainees": 75 },
-      { "role_name": "AP", "totalTrainees": 143 },
-      { "role_name": "AR", "totalTrainees": 0 },
-      { "role_name": "Purchase", "totalTrainees": 0 },
-      { "role_name": "FA", "totalTrainees": 0 },
-    ];
-
 
     res.status(200).json({
       success: true,
-      title: `${currentYear} Trainees by Role`,
-      data: data, // Send the filtered data
+      title: `Trainees by Role  ${ethYear} Fiscal Year`,
+      data: data
     });
-
-    console.log("Completed Trainees by Role (Current Year):", data);
-    return data;
+    console.log("Trainees by Role for Fiscal Year has been collected:", data);
   } catch (err) {
-    console.error("Error fetching completed trainees by role from enrollment controller:", err);
+    console.error("Error fetching completed trainees by role:", err);
     res.status(500).json({
       success: false,
-      message:
-        "An error occurred while fetching completed trainees by role from enrollment controller.",
+      message: "An error occurred while fetching completed trainees by role.",
       error: err.message,
     });
-  };
+  }
 };
+
+
 
 
 module.exports = {
