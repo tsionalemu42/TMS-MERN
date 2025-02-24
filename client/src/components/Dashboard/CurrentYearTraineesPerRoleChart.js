@@ -255,7 +255,7 @@ const customLabelsPlugin = {
         const centerY = chartArea.top + (chartArea.bottom - chartArea.top) / 2;
 
         // Define an offset factor (e.g., 1.2 pushes labels 20% further from the center)
-        const factor = 1.4;
+        const factor = 1.2;
 
         ctx.save();
 

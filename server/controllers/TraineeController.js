@@ -754,7 +754,7 @@ const getTopOrganizations = async (req, res) => {
         $project: {
           _id: 0,
           organization: {
-            $arrayElemAt: ["$organization_details.org_name_eng", 0],
+            $arrayElemAt: ["$organization_details.short_name_en", 0],
           },
           totalTrainees: 1,
         },

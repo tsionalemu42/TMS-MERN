@@ -580,189 +580,446 @@ const countActiveTrainees = async (req, res) => {
   }
 };
 
+// const get5YearTraineeCount = async (req, res) => {
+//   try {
+//     const currentYear = new Date().getFullYear();
+//     const startYear = currentYear - 4;
+
+//     const result = await Enrollment.aggregate([
+//       {
+//         $unwind: "$requests",
+//       },
+//       {
+//         $unwind: "$requests.trainees",
+//       },
+//       {
+//         $match: {
+//           "requests.trainees.status": "Completed",
+//         },
+//       },
+//       {
+//         $addFields: {
+//             year: { $year: "$requests.trainees.completedDateGc",  // Extract year from ObjectId
+//           },
+//         },
+//       },
+//       {
+//         $group: {
+//           _id: "$year",
+//           count: { $sum: 1 },  // Count trainees
+//         },
+//       },
+//       {
+//         $match: {
+//           _id: { $gte: startYear, $lte: currentYear },
+//         },
+//       },
+//       {
+//         $sort: { _id: 1 },
+//       },
+//     ]);
+
+//     // Generate an array for the last 5 years with counts initialized to 0
+//     const yearRange = Array.from({ length: 5 }, (_, i) => startYear + i).map((year) => ({
+//       year,
+//       count: 0,
+//     }))
+
+//     const formattedResult = yearRange.map(yearObj =>{
+//       const found = result.find((item) => item._id === yearObj.year);
+//       return{
+//         year: yearObj.year,
+//         count: found ? found.count : 0,
+//       };
+//     });
+
+
+//     // const formattedResult = [
+//     //   { year: 2021, count: 510 },
+//     //   { year: 2022, count: 415 },
+//     //   { year: 2023, count: 320 },
+//     //   { year: 2024, count: 525 },
+//     //   { year: 2025, count: 30 },
+//     // ];
+
+
+//     res.status(200).json({
+//       success: true,
+//       title: "Past 5 Years Status",
+//       legend: "Total Trainees",
+//       data: formattedResult,
+//     });
+
+//     console.log("Completed Trainees Per Year (Last 5 Years):", formattedResult);
+//     return formattedResult;
+//   } catch (err) {
+//     console.error("Error fetching trainee counts from enrollment controller:", err);
+//     res.status(500).json({
+//       success: false,
+//       message: "An error occured while fetching past 5 years status from enrollment controller",
+//       error: err.message,
+//     })
+//     throw err;
+//   }
+// }
+
 const get5YearTraineeCount = async (req, res) => {
   try {
-    const currentYear = new Date().getFullYear();
-    const startYear = currentYear - 4;
+    const { fiscalStartYear } = getFiscalBoundaries();
+    const minFiscalYear = fiscalStartYear - 4;
+    const maxFiscalYear = fiscalStartYear;
+    console.log("Ethiopian Fiscal Years:", minFiscalYear, "to", maxFiscalYear);
 
+    // Aggregation pipeline:
+    // 1. Join schedule details.
+    // 2. Unwind arrays.
+    // 3. Filter enrollments with Completed status.
+    // 4. Extract Ethiopian date parts from scheduleDetails.start_date_ec (format "DD/MM/YYYY").
+    // 5. Compute a derived fiscalYear for each record.
+    // 6. Filter for records within the desired fiscal year range.
+    // 7. Group by fiscalYear counting trainees and unique schedule_id (sessions).
     const result = await Enrollment.aggregate([
       {
-        $unwind: "$requests",
+        $lookup: {
+          from: "schedules",
+          localField: "schedule_id",
+          foreignField: "_id",
+          as: "scheduleDetails"
+        }
       },
-      {
-        $unwind: "$requests.trainees",
-      },
-      {
-        $match: {
-          "requests.trainees.status": "Completed",
-        },
-      },
-      {
-        $addFields: {
-            year: { $year: "$requests.trainees.completedDate",  // Extract year from ObjectId
-          },
-        },
-      },
-      {
-        $group: {
-          _id: "$year",
-          count: { $sum: 1 },  // Count trainees
-        },
-      },
-      {
-        $match: {
-          _id: { $gte: startYear, $lte: currentYear },
-        },
-      },
-      {
-        $sort: { _id: 1 },
-      },
+      { $unwind: "$scheduleDetails" },
+      { $unwind: "$requests" },
+      { $unwind: "$requests.trainees" },
+      { $match: { "requests.trainees.status": "Completed" } },
+      { $addFields: {
+          ethiopian: {
+            day: { 
+              $toInt: { 
+                $arrayElemAt: [ { $split: [ "$scheduleDetails.start_date_ec", "/" ] }, 0 ] 
+              } 
+            },
+            month: { 
+              $toInt: { 
+                $arrayElemAt: [ { $split: [ "$scheduleDetails.start_date_ec", "/" ] }, 1 ] 
+              } 
+            },
+            year: { 
+              $toInt: { 
+                $arrayElemAt: [ { $split: [ "$scheduleDetails.start_date_ec", "/" ] }, 2 ] 
+              } 
+            }
+          }
+      }},
+      // Compute fiscalYear: if ethiopian.month >= 11, fiscalYear = ethiopian.year; else fiscalYear = ethiopian.year - 1.
+      { $addFields: {
+          fiscalYear: {
+            $cond: [
+              { $gte: [ "$ethiopian.month", 11 ] },
+              { $add: [ "$ethiopian.year", 1 ] },
+              "$ethiopian.year"
+            ]
+          }
+      }},
+      // Filter records for fiscalYear between minFiscalYear and maxFiscalYear.
+      { $match: {
+          fiscalYear: { $gte: minFiscalYear, $lte: maxFiscalYear }
+      }},
+      { $group: {
+          _id: "$fiscalYear",
+          traineeCount: { $sum: 1 },
+          sessionSet: { $addToSet: "$schedule_id" }
+      }},
+      { $project: {
+          _id: 0,
+          fiscalYear: "$_id",
+          traineeCount: 1,
+          sessionCount: { $size: "$sessionSet" }
+      }},
+      { $sort: { fiscalYear: 1 } }
     ]);
 
-    // Generate an array for the last 5 years with counts initialized to 0
-    const yearRange = Array.from({ length: 5 }, (_, i) => startYear + i).map((year) => ({
-      year,
-      count: 0,
-    }))
-
-    const formattedResultOld = yearRange.map(yearObj =>{
-      const found = result.find((item) => item._id === yearObj.year);
-      return{
-        year: yearObj.year,
-        count: found ? found.count : 0,
+    // Build an array for each fiscal year from minFiscalYear to maxFiscalYear.
+    const fiscalYears = [];
+    for (let year = minFiscalYear; year <= maxFiscalYear; year++) {
+      fiscalYears.push(year);
+    }
+    const formattedResult = fiscalYears.map(year => {
+      const found = result.find(item => item.fiscalYear === year);
+      return {
+        fiscalYear: year,
+        traineeCount: found ? found.traineeCount : 0,
+        sessionCount: found ? found.sessionCount : 0
       };
     });
 
-
-    const formattedResult = [
-      { year: 2021, count: 510 },
-      { year: 2022, count: 415 },
-      { year: 2023, count: 320 },
-      { year: 2024, count: 525 },
-      { year: 2025, count: 30 },
-    ];
-
-
     res.status(200).json({
       success: true,
-      title: "Past 5 Years Status",
-      legend: "Total Trainees",
+      title: "Past 5 Fiscal Years Progress",
       data: formattedResult,
     });
-
-    console.log("Completed Trainees Per Year (Last 5 Years):", formattedResult);
-    return formattedResult;
+    console.log("Past 5 Fiscal Years Progress:", formattedResult);
   } catch (err) {
-    console.error("Error fetching trainee counts from enrollment controller:", err);
+    console.error("Error fetching 5-year progress:", err);
     res.status(500).json({
       success: false,
-      message: "An error occured while fetching past 5 years status from enrollment controller",
-      error: err.message,
-    })
-    throw err;
-  }
-}
-
-
-const getCurrentYearProgress = async (req, res) => {
-  try {
-    const currentYear = new Date().getFullYear();
-    const currentMonth = new Date().getMonth() + 1;
-
-    const result = await Enrollment.aggregate([
-      {
-        $unwind: "$requests",
-      },
-      {
-        $unwind: "$requests.trainees",
-      },
-      {
-        $match: {
-          "requests.trainees.status": "Completed",
-        },
-      },
-      {
-        $addFields: {
-          year: { $year: "$requests.trainees.completedDate" }, // Extract year from the completed date
-          month: { $month: "$requests.trainees.completedDate" }, // Extract month from the completed date
-        },
-      },
-      {
-        $match: {
-          year: currentYear,
-        },
-      },
-      {
-        $group: {
-          _id: "$month", // Group by month
-          count: { $sum: 1 },
-        },
-      },
-      {
-        $sort: { _id: 1 },
-      },
-    ]);
-    
-        // Format the result to include all months, even those with zero counts
-        const months = [
-          "January",
-          "February",
-          "March",
-          "April",
-          "May",
-          "June",
-          "July",
-          "August",
-          "September",
-          "October",
-          "November",
-          "December",
-        ];
-    
-        const formattedResultOld = months
-          .slice(0, currentMonth)
-          .map((month, index) => {
-            const found = result.find((item) => item._id === index + 1);
-            return {
-              month,
-              count: found ? found.count : 0,
-            };
-          });
-    
-        const formattedResult = [
-          { "month": "January", "count": 47 },
-          { "month": "February", "count": 16 },
-          { "month": "March", "count": 55 },
-          { "month": "April", "count": 29 },
-          { "month": "May", "count": 16 },
-          { "month": "June", "count": 0 },
-          { "month": "July", "count": 57 },
-        //   // { "month": "August", "count": 0 },
-        //   // { "month": "September", "count": 0 },
-        //   // { "month": "October", "count": 0 },
-        //   // { "month": "November", "count": 0 },
-        //   // { "month": "December", "count": 0 }
-        ];
-    
-        res.status(200).json({
-          success: true,
-          title: `${currentYear} Progress`,
-          legend: "Monthly Count",
-          data: formattedResult,
-        });
-    
-        console.log("Completed Trainees Per Year (Last 5 Years):", formattedResult);
-  } catch (err) {
-    console.error("Error fetching trainee counts from enrollment controller:", err);
-    res.status(500).json({
-      success: false,
-      message: "An error occurred while fetching current year progress from enrollment controller",
+      message: "An error occurred while fetching 5-year progress.",
       error: err.message,
     });
   }
 };
- 
+
+function getFiscalBoundaries() {
+  const now = new Date();
+  // Convert the current Gregorian date to Ethiopian
+  // Assume toEthiopian returns an array: [year, month, day]
+  const [ethYear, ethMonth, ethDay] = toEthiopian(now.getFullYear(), now.getMonth() + 1, now.getDate());
+
+  let fiscalStartEthiopian, fiscalEndEthiopian;
+  // If today's Ethiopian date is before July 8, then we are still in the previous fiscal year.
+  // if (ethMonth < 7 || (ethMonth === 7 && ethDay < 8)) {
+  //   fiscalStartEthiopian = [ethYear - 1, 10, 30];
+  //   fiscalEndEthiopian   = [ethYear, 11, 1];
+  // } else {
+  //   fiscalStartEthiopian = [ethYear, 10, 30];
+  //   fiscalEndEthiopian   = [ethYear + 1, 11, 1];
+  // }
+
+  fiscalStartEthiopian = [ethYear, 11, 1];
+  fiscalEndEthiopian   = [ethYear + 1, 10, 30];
+
+  //   sene meskerem tirr
+  // et 16  17        17
+  // gr 24  24        25
+  
+  // Convert Ethiopian fiscal boundaries to Gregorian.
+  // toGregorian is assumed to return an array: [year, month, day]
+  const [gsYear, gsMonth, gsDay] = toGregorian(...fiscalStartEthiopian);
+  const [geYear, geMonth, geDay] = toGregorian(...fiscalEndEthiopian);
+  
+  // Create Gregorian Date objects (note: JavaScript months are 0-indexed)
+  // const fiscalStartDate = new Date(gsYear, gsMonth - 1, gsDay);
+  // const fiscalEndDate = new Date(geYear, geMonth - 1, geDay, 23, 59, 59, 999);
+
+  const fiscalStartYear = ethMonth >= 11 ? ethYear + 1 : ethYear;
+
+  return { ethMonth, fiscalStartYear };
+}
+
+// const getCurrentYearProgress = async (req, res) => {
+//   try {
+//     const currentYear = new Date().getFullYear();
+//     const currentMonth = new Date().getMonth() + 1;
+
+//     const result = await Enrollment.aggregate([
+//       {
+//         $unwind: "$requests",
+//       },
+//       {
+//         $unwind: "$requests.trainees",
+//       },
+//       {
+//         $match: {
+//           "requests.trainees.status": "Completed",
+//         },
+//       },
+//       {
+//         $addFields: {
+//           year: { $year: "$requests.trainees.completedDate" }, // Extract year from the completed date
+//           month: { $month: "$requests.trainees.completedDate" }, // Extract month from the completed date
+//         },
+//       },
+//       {
+//         $match: {
+//           year: currentYear,
+//         },
+//       },
+//       {
+//         $group: {
+//           _id: "$month", // Group by month
+//           count: { $sum: 1 },
+//         },
+//       },
+//       {
+//         $sort: { _id: 1 },
+//       },
+//     ]);
     
+//         // Format the result to include all months, even those with zero counts
+//         const months_gc = [
+//           "January",
+//           "February",
+//           "March",
+//           "April",
+//           "May",
+//           "June",
+//           "July",
+//           "August",
+//           "September",
+//           "October",
+//           "November",
+//           "December",
+//         ];
+//         const months_ec = [
+//           "Hamle",
+//           "Nehase",
+//           "Meskerem",
+//           "Tikimt",
+//           "Hidar",
+//           "Tahisas",
+//           "Tir",
+//           "Yekatit",
+//           "Megabit",
+//           "Miazia",
+//           "Ginbot",
+//           "Sene",
+//         ];
+    
+//         const formattedResult = months_ec
+//           .slice(0, currentMonth)
+//           .map((month, index) => {
+//             const found = result.find((item) => item._id === index + 1);
+//             return {
+//               month,
+//               count: found ? found.count : 0,
+//             };
+//           });
+    
+//         // const formattedResult = [
+//         //   { "month": "January", "count": 47 },
+//         //   { "month": "February", "count": 16 },
+//         //   { "month": "March", "count": 55 },
+//         //   { "month": "April", "count": 29 },
+//         //   { "month": "May", "count": 16 },
+//         //   { "month": "June", "count": 0 },
+//         //   { "month": "July", "count": 57 },
+//         //   // { "month": "August", "count": 0 },
+//         //   // { "month": "September", "count": 0 },
+//         //   // { "month": "October", "count": 0 },
+//         //   // { "month": "November", "count": 0 },
+//         //   // { "month": "December", "count": 0 }
+//         // ];
+    
+//         res.status(200).json({
+//           success: true,
+//           title: `${currentYear} Progress`,
+//           legend: "Monthly Count",
+//           data: formattedResult,
+//         });
+    
+//         console.log("Completed Trainees Per Year (Last 5 Years):", formattedResult);
+//   } catch (err) {
+//     console.error("Error fetching trainee counts from enrollment controller:", err);
+//     res.status(500).json({
+//       success: false,
+//       message: "An error occurred while fetching current year progress from enrollment controller",
+//       error: err.message,
+//     });
+//   }
+// };
+ 
+
+const getCurrentYearProgress = async (req, res) => {
+  try {
+    const {ethMonth, fiscalStartYear } = getFiscalBoundaries();
+    console.log("Fiscal Start Year (Ethiopian):", fiscalStartYear);
+
+    // Aggregation pipeline:
+    const data = await Enrollment.aggregate([
+      // Join schedule details.
+      {
+        $lookup: {
+          from: "schedules",
+          localField: "schedule_id",
+          foreignField: "_id",
+          as: "scheduleDetails"
+        }
+      },
+      { $unwind: "$scheduleDetails" },
+      // Unwind enrollment arrays.
+      { $unwind: "$requests" },
+      { $unwind: "$requests.trainees" },
+      // Only consider enrollments with Completed status.
+      { $match: { "requests.trainees.status": "Completed" } },
+      // Extract Ethiopian date parts from scheduleDetails.start_date_ec (format "DD/MM/YYYY")
+      { $addFields: {
+          ethiopian: {
+            day: { $toInt: { $arrayElemAt: [{ $split: ["$scheduleDetails.start_date_ec", "/"] }, 0] } },
+            month: { $toInt: { $arrayElemAt: [{ $split: ["$scheduleDetails.start_date_ec", "/"] }, 1] } },
+            year: { $toInt: { $arrayElemAt: [{ $split: ["$scheduleDetails.start_date_ec", "/"] }, 2] } }
+          }
+      }},
+      // Filter for enrollments falling within the Ethiopian fiscal year.
+      {
+        $match: {
+          $or: [
+            { "ethiopian.year": fiscalStartYear + 1, "ethiopian.month": { $gte: 11 } },
+            { "ethiopian.year": fiscalStartYear, "ethiopian.month": { $lte: 10 } }
+          ]
+        }
+      },
+      // Group by the extracted Ethiopian month and count trainees.
+      {
+        $group: {
+          _id: "$ethiopian.month",
+          count: { $sum: 1 }
+        }
+      },
+      { $sort: { _id: 1 } }
+    ]);
+
+    // Map Ethiopian month numbers to month names.
+    // Adjust names if needed.
+    const ethiopianMonths = {
+      1: "Meskerem",
+      2: "Tikimt",
+      3: "Hidar",
+      4: "Tahsas",
+      5: "Tir",
+      6: "Yekatit",
+      7: "Megabit",
+      8: "Miazia",
+      9: "Ginbot",
+      10: "Sene",
+      11: "Hamle",
+      12: "Nehase",
+      13: "Pagume"
+    };
+
+    // Reorder results to follow the Ethiopian fiscal year order:
+    // Fiscal year starts in November: 11, 12, then 1 ... 10.
+    const fiscalOrder = [11, 12, 13, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+    const formattedResult = fiscalOrder.map(m => {
+      const found = data.find(item => item._id === m);
+      return {
+        month: ethiopianMonths[m] || m,
+        count: found ? found.count : 0
+      };
+    });
+
+    // Construct a title with the fiscal boundaries in Ethiopian date format.
+    const fiscalStartStr = `01/11/${fiscalStartYear}`;
+    const fiscalEndStr = `30/10/${fiscalStartYear + 1}`;
+    // const now = new Date();
+    // const { ethiopianMonth } = toEthiopianDate(now);
+    const currentMonthIndex = fiscalOrder.indexOf(ethMonth);
+
+    res.status(200).json({
+      success: true,
+      title: `Progress for ${fiscalStartYear} Fiscal Year`,
+      legend: "Monthly Count",
+      data: formattedResult,
+      currentMonthIndex,
+    });
+    console.log("Current Year Progress (Ethiopian Fiscal):", formattedResult, currentMonthIndex);
+  } catch (err) {
+    console.error("Error fetching current year progress:", err);
+    res.status(500).json({
+      success: false,
+      message: "An error occurred while fetching current year progress.",
+      error: err.message,
+    });
+  }
+};
     
 // Backend controller function
 
@@ -1403,43 +1660,14 @@ const getAllTraineesByRole = async (req, res) => {
 // Compute fiscal boundaries for Ethiopia:
 // Fiscal year starts on July 8 and ends on July 7 (of the next year)
 
-function getFiscalBoundaries() {
-  const now = new Date();
-  // Convert the current Gregorian date to Ethiopian
-  // Assume toEthiopian returns an array: [year, month, day]
-  const [ethYear, ethMonth, ethDay] = toEthiopian(now.getFullYear(), now.getMonth() + 1, now.getDate());
-
-  let fiscalStartEthiopian, fiscalEndEthiopian;
-  // If today's Ethiopian date is before July 8, then we are still in the previous fiscal year.
-  if (ethMonth < 7 || (ethMonth === 7 && ethDay < 8)) {
-    fiscalStartEthiopian = [ethYear - 1, 10, 30];
-    fiscalEndEthiopian   = [ethYear, 11, 1];
-  } else {
-    fiscalStartEthiopian = [ethYear, 10, 30];
-    fiscalEndEthiopian   = [ethYear + 1, 11, 1];
-  }
-  
-  // Convert Ethiopian fiscal boundaries to Gregorian.
-  // toGregorian is assumed to return an array: [year, month, day]
-  const [gsYear, gsMonth, gsDay] = toGregorian(...fiscalStartEthiopian);
-  const [geYear, geMonth, geDay] = toGregorian(...fiscalEndEthiopian);
-  
-  // Create Gregorian Date objects (note: JavaScript months are 0-indexed)
-  const fiscalStartDate = new Date(gsYear, gsMonth - 1, gsDay);
-  const fiscalEndDate = new Date(geYear, geMonth - 1, geDay, 23, 59, 59, 999);
-
-  return { ethYear, fiscalStartDate, fiscalEndDate };
-}
 
 const getCurrentYearTraineesByRole = async (req, res) => {
   try {
-    // Compute fiscal boundaries in Gregorian dates.
-    const { ethYear, fiscalStartDate, fiscalEndDate } = getFiscalBoundaries();
-    console.log("Fiscal boundaries (Gregorian):", fiscalStartDate, fiscalEndDate, ethYear);
+    const { fiscalStartYear } = getFiscalBoundaries();
+    console.log("Fiscal Start Year (Ethiopian):", fiscalStartYear);
 
-    // Aggregation pipeline:
     const data = await Enrollment.aggregate([
-      // Join schedule details.
+      // Join schedule details from the schedules collection.
       {
         $lookup: {
           from: "schedules",
@@ -1452,17 +1680,43 @@ const getCurrentYearTraineesByRole = async (req, res) => {
       // Unwind requests and trainees arrays.
       { $unwind: "$requests" },
       { $unwind: "$requests.trainees" },
-      // Match enrollments:
-      // - Trainees with status "Completed"
-      // - And the schedule's Gregorian dates fall within the fiscal boundaries.
+      // Only consider enrollments where the trainee's status is Completed.
+      { $match: { "requests.trainees.status": "Completed" } },
+      // Extract Ethiopian date parts from scheduleDetails.start_date_ec (format "DD/MM/YYYY")
       {
-        $match: {
-          "requests.trainees.status": "Completed",
-          "scheduleDetails.start_date_gc": { $gte: fiscalStartDate },
-          "scheduleDetails.end_date_gc": { $lte: fiscalEndDate }
+        $addFields: {
+          ethiopian: {
+            day: {
+              $toInt: {
+                $arrayElemAt: [{ $split: ["$scheduleDetails.start_date_ec", "/"] }, 0]
+              }
+            },
+            month: {
+              $toInt: {
+                $arrayElemAt: [{ $split: ["$scheduleDetails.start_date_ec", "/"] }, 1]
+              }
+            },
+            year: {
+              $toInt: {
+                $arrayElemAt: [{ $split: ["$scheduleDetails.start_date_ec", "/"] }, 2]
+              }
+            }
+          }
         }
       },
-      // Optionally join Request details
+      // Filter to include only enrollments that fall within the Ethiopian fiscal year.
+      // Fiscal year is defined as:
+      //   - For records in the fiscal start year, only those with month >= 11.
+      //   - For records in the next year (fiscalStartYear + 1), only those with month <= 10.
+      {
+        $match: {
+          $or: [
+            { "ethiopian.year": fiscalStartYear + 1, "ethiopian.month": { $gte: 11 } },
+            { "ethiopian.year": fiscalStartYear, "ethiopian.month": { $lte: 10 } }
+          ]
+        }
+      },
+      // Optionally join Request details if needed.
       {
         $lookup: {
           from: "requests",
@@ -1472,7 +1726,7 @@ const getCurrentYearTraineesByRole = async (req, res) => {
         }
       },
       { $unwind: "$requestDetails" },
-      // Lookup Role details (assuming role_id is stored in requestDetails.details)
+      // Lookup Role details based on the role_id stored inside requestDetails.details.
       {
         $lookup: {
           from: "roles",
@@ -1499,12 +1753,17 @@ const getCurrentYearTraineesByRole = async (req, res) => {
       }
     ]);
 
+    // Construct a title using the fiscal boundaries in Ethiopian format.
+    // Fiscal year: 01/11/fiscalStartYear to 30/10/(fiscalStartYear+1)
+    // const fiscalStartStr = `01/11/${fiscalStartYear}`;
+    // const fiscalEndStr = `30/10/${fiscalStartYear + 1}`;
+
     res.status(200).json({
       success: true,
-      title: `Trainees by Role  ${ethYear} Fiscal Year`,
+      title: `Trainees by Role ${fiscalStartYear} Fiscal Year`,
       data: data
     });
-    console.log("Trainees by Role for Fiscal Year has been collected:", data);
+    console.log("Trainees by Role for Ethiopian Fiscal Year has been collected:", data);
   } catch (err) {
     console.error("Error fetching completed trainees by role:", err);
     res.status(500).json({
