@@ -441,40 +441,49 @@ const RequestForm = ({ onSubmit, currentRequest }) => {
   };
 
   const handleGregorianDateChange = (e) => {
-    // alert(e.target.value);
-    const dateGC = e.target.value; // Format: YYYY-MM-DD
-
-    setRequestDateGc(dateGC);
-
-    // Update Gregorian date state
-    setGregorianDate(dateGC);
-
-    // Convert Gregorian date to Ethiopian date
-    const [gYear, gMonth, gDay] = dateGC.split("-");
-    // const { year: eYear, month: eMonth, day: eDay } = toEthiopian(
-    //   Number(gYear),
-    //   Number(gMonth),
-    //   Number(gDay)
-    // );
-    const [ eYear, eMonth, eDay ] = toEthiopian(
-      Number(gYear),
-      Number(gMonth),
-      Number(gDay)
-    );
-    // alert("gDay "+Number(gDay)+" gMonth "+Number(gMonth)+" gYear "+Number(gYear))
-    // alert("daye "+daye+" monthe "+monthe+" yeare "+yeare)
-    // alert("eDay "+eDay+" eMonth "+eMonth+" eYear "+eYear)
-
-    // const [year, month, day] = toEthiopian(today.getFullYear(), today.getMonth() + 1, today.getDate());
     
-    // Format Ethiopian date as "dd/mm/yyyy"
-    const formattedEthiopianDate = `${String(eDay).padStart(2, "0")}/${String(eMonth).padStart(2, "0")}/${eYear}`;
+    const dateGC = e.target.value; // Format: YYYY-MM-DD
+    // alert(dateGC);
+      setRequestDateGc(dateGC);
 
-    setRequestDateEc(formattedEthiopianDate);
+      // Update Gregorian date state
+      setGregorianDate(dateGC);
 
-    // alert(formattedEthiopianDate)
-    // Update Ethiopian date state
-    setEthiopianDate(formattedEthiopianDate);
+    // If any day is selected from gregorian datepicker
+    if (dateGC) {
+      // Convert Gregorian date to Ethiopian date
+      const [gYear, gMonth, gDay] = dateGC.split("-");
+      // const { year: eYear, month: eMonth, day: eDay } = toEthiopian(
+      //   Number(gYear),
+      //   Number(gMonth),
+      //   Number(gDay)
+      // );
+      const [ eYear, eMonth, eDay ] = toEthiopian(
+        Number(gYear),
+        Number(gMonth),
+        Number(gDay)
+      );
+      // alert("gDay "+Number(gDay)+" gMonth "+Number(gMonth)+" gYear "+Number(gYear))
+      // alert("daye "+daye+" monthe "+monthe+" yeare "+yeare)
+      // alert("eDay "+eDay+" eMonth "+eMonth+" eYear "+eYear)
+
+      // const [year, month, day] = toEthiopian(today.getFullYear(), today.getMonth() + 1, today.getDate());
+      
+      // Format Ethiopian date as "dd/mm/yyyy"
+      const formattedEthiopianDate = `${String(eDay).padStart(2, "0")}/${String(eMonth).padStart(2, "0")}/${eYear}`;
+
+      setRequestDateEc(formattedEthiopianDate);
+
+      // alert(formattedEthiopianDate)
+      // Update Ethiopian date state
+      setEthiopianDate(formattedEthiopianDate);
+
+    } else {
+      // If clear button is selected from gregorian calendar
+      // setRequestDateEc("dd/mm/yyyy");
+      // setEthiopianDate("dd/mm/yyyy");
+    }
+
   };
 
 

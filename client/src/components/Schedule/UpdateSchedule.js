@@ -166,7 +166,7 @@ const UpdateSchedule = ({ currentSchedule, onUpdate, setCurrentSchedule }) => {
           end_date_gc,
           schedule_id: currentSchedule?._id, // Include schedule_id for edit scenarios
         },
-
+      });
       const response_sch = await axios.get("/api/schedules", {
         params: { start_date_gc, end_date_gc },
 
@@ -185,8 +185,7 @@ const UpdateSchedule = ({ currentSchedule, onUpdate, setCurrentSchedule }) => {
   
   const handleChange = (e) => {
     const { name, value } = e.target;
-    const updatedData = { ...
-                         , [name]: value };
+    const updatedData = { ...scheduleData, [name]: value };
     setScheduleData(updatedData);
   
     if (name === "start_date_gc" || name === "end_date_gc") {
@@ -360,37 +359,38 @@ if (conflictingSchedules.length > 0) {
         setStartDateGc(dateGC);
 
         scheduleData.start_date_gc = dateGC;
-    
-        // Convert Gregorian date to Ethiopian date
-        const [gYear, gMonth, gDay] = dateGC.split("-");
-        // const { year: eYear, month: eMonth, day: eDay } = toEthiopian(
-        //   Number(gYear),
-        //   Number(gMonth),
-        //   Number(gDay)
-        // );
-        const [ eYear, eMonth, eDay ] = toEthiopian(
-          Number(gYear),
-          Number(gMonth),
-          Number(gDay)
-        );
-        // alert("gDay "+Number(gDay)+" gMonth "+Number(gMonth)+" gYear "+Number(gYear))
-        // alert("daye "+daye+" monthe "+monthe+" yeare "+yeare)
-        // alert("eDay "+eDay+" eMonth "+eMonth+" eYear "+eYear)
-    
-        // const [year, month, day] = toEthiopian(today.getFullYear(), today.getMonth() + 1, today.getDate());
-        
-        // Format Ethiopian date as "dd/mm/yyyy"
-        const formattedEthiopianDate = `${String(eDay).padStart(2, "0")}/${String(eMonth).padStart(2, "0")}/${eYear}`;
-    
-        // setRequestDateEc(formattedEthiopianDate);
-    
-        // alert(formattedEthiopianDate)
-        // Update Ethiopian date state
-        setStartDateEc(formattedEthiopianDate);
+        if (dateGC) {
+          // Convert Gregorian date to Ethiopian date
+          const [gYear, gMonth, gDay] = dateGC.split("-");
+          // const { year: eYear, month: eMonth, day: eDay } = toEthiopian(
+          //   Number(gYear),
+          //   Number(gMonth),
+          //   Number(gDay)
+          // );
+          const [ eYear, eMonth, eDay ] = toEthiopian(
+            Number(gYear),
+            Number(gMonth),
+            Number(gDay)
+          );
+          // alert("gDay "+Number(gDay)+" gMonth "+Number(gMonth)+" gYear "+Number(gYear))
+          // alert("daye "+daye+" monthe "+monthe+" yeare "+yeare)
+          // alert("eDay "+eDay+" eMonth "+eMonth+" eYear "+eYear)
+      
+          // const [year, month, day] = toEthiopian(today.getFullYear(), today.getMonth() + 1, today.getDate());
+          
+          // Format Ethiopian date as "dd/mm/yyyy"
+          const formattedEthiopianDate = `${String(eDay).padStart(2, "0")}/${String(eMonth).padStart(2, "0")}/${eYear}`;
+      
+          // setRequestDateEc(formattedEthiopianDate);
+      
+          // alert(formattedEthiopianDate)
+          // Update Ethiopian date state
+          setStartDateEc(formattedEthiopianDate);
 
-        scheduleData.start_date_ec = formattedEthiopianDate;
+          scheduleData.start_date_ec = formattedEthiopianDate;
 
-        handleChange(e);
+          handleChange(e);
+        }
       };
     
     
@@ -429,39 +429,41 @@ if (conflictingSchedules.length > 0) {
     
         // Update Gregorian date state
         setEndDateGc(dateGC);
-
+          
         scheduleData.end_date_gc = dateGC;
-    
-        // Convert Gregorian date to Ethiopian date
-        const [gYear, gMonth, gDay] = dateGC.split("-");
-        // const { year: eYear, month: eMonth, day: eDay } = toEthiopian(
-        //   Number(gYear),
-        //   Number(gMonth),
-        //   Number(gDay)
-        // );
-        const [ eYear, eMonth, eDay ] = toEthiopian(
-          Number(gYear),
-          Number(gMonth),
-          Number(gDay)
-        );
-        // alert("gDay "+Number(gDay)+" gMonth "+Number(gMonth)+" gYear "+Number(gYear))
-        // alert("daye "+daye+" monthe "+monthe+" yeare "+yeare)
-        // alert("eDay "+eDay+" eMonth "+eMonth+" eYear "+eYear)
-    
-        // const [year, month, day] = toEthiopian(today.getFullYear(), today.getMonth() + 1, today.getDate());
-        
-        // Format Ethiopian date as "dd/mm/yyyy"
-        const formattedEthiopianDate = `${String(eDay).padStart(2, "0")}/${String(eMonth).padStart(2, "0")}/${eYear}`;
-    
-        // setRequestDateEc(formattedEthiopianDate);
-    
-        // alert(formattedEthiopianDate)
-        // Update Ethiopian date state
-        setEndDateEc(formattedEthiopianDate);
+      
+        if(dateGC) {
+          // Convert Gregorian date to Ethiopian date
+          const [gYear, gMonth, gDay] = dateGC.split("-");
+          // const { year: eYear, month: eMonth, day: eDay } = toEthiopian(
+          //   Number(gYear),
+          //   Number(gMonth),
+          //   Number(gDay)
+          // );
+          const [ eYear, eMonth, eDay ] = toEthiopian(
+            Number(gYear),
+            Number(gMonth),
+            Number(gDay)
+          );
+          // alert("gDay "+Number(gDay)+" gMonth "+Number(gMonth)+" gYear "+Number(gYear))
+          // alert("daye "+daye+" monthe "+monthe+" yeare "+yeare)
+          // alert("eDay "+eDay+" eMonth "+eMonth+" eYear "+eYear)
+      
+          // const [year, month, day] = toEthiopian(today.getFullYear(), today.getMonth() + 1, today.getDate());
+          
+          // Format Ethiopian date as "dd/mm/yyyy"
+          const formattedEthiopianDate = `${String(eDay).padStart(2, "0")}/${String(eMonth).padStart(2, "0")}/${eYear}`;
+      
+          // setRequestDateEc(formattedEthiopianDate);
+      
+          // alert(formattedEthiopianDate)
+          // Update Ethiopian date state
+          setEndDateEc(formattedEthiopianDate);
 
-        scheduleData.end_date_ec = formattedEthiopianDate;
+          scheduleData.end_date_ec = formattedEthiopianDate;
 
-        handleChange(e);
+          handleChange(e);
+        }
       };
     
     
