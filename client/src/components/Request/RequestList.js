@@ -335,7 +335,7 @@ const RequestList = ({ requests, onEdit, onView }) => {
       )}
 
       {/* Modal for Viewing Trainees */}
-      <Modal show={showModal} onHide={handleCloseModal} size="lg">
+      {/* <Modal show={showModal} onHide={handleCloseModal} size="lg">
         <Modal.Header closeButton>
           <Modal.Title>List of Requested Trainees</Modal.Title>
         </Modal.Header>
@@ -372,6 +372,72 @@ const RequestList = ({ requests, onEdit, onView }) => {
                 <tbody>
                   {selectedRequest.details.map((detail) => (
                     <tr key={detail._id}>
+                      <td>
+                        {detail.trainee_id
+                          ? `${detail.trainee_id.first_name.en} ${detail.trainee_id.middle_name.en} ${detail.trainee_id.last_name.en}`
+                          : "N/A"}
+                      </td>
+                      <td>{detail.role_id?.role_name || "N/A"}</td>
+                      <td>{detail.training_type}</td>
+                      <td>{detail.enroll_status}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </Table>
+            </>
+          ) : (
+            <p>No trainees found for this request.</p>
+          )}
+        </Modal.Body>
+        <Modal.Footer>
+          <Button variant="secondary" onClick={handleCloseModal}>
+            Close
+          </Button>
+        </Modal.Footer>
+      </Modal> */}
+      <Modal show={showModal} onHide={handleCloseModal} size="lg">
+        <Modal.Header closeButton>
+          <Modal.Title>List of Requested Trainees</Modal.Title>
+        </Modal.Header>
+        <Modal.Body style={{ maxHeight: "60vh", overflowY: "auto" }}>
+          {selectedRequest ? (
+            <>
+              <h5>
+                Organization: {selectedRequest.org_id?.org_name_eng || "N/A"}
+              </h5>
+              <h6>Request Date (EC): {selectedRequest.request_date_ec}</h6>
+              <h6>
+                Request Date (GC):{" "}
+                {new Date(selectedRequest.request_date_gc).toLocaleDateString(
+                  "en-US",
+                  {
+                    month: "2-digit",
+                    day: "2-digit",
+                    year: "numeric",
+                  }
+                )}
+              </h6>
+              <h6>Request Reference: {selectedRequest.reference_number}</h6>
+
+              {/* Display the number of trainees */}
+              <h6>Trainees : ({selectedRequest.details.length})</h6>
+
+              <Table striped bordered hover>
+                <thead>
+                  <tr>
+                    <th>No.</th>
+                    <th>Name</th>
+                    <th style={{ width: "auto", whiteSpace: "nowrap" }}>
+                      Role
+                    </th>
+                    <th>Training Type</th>
+                    <th> Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {selectedRequest.details.map((detail, index) => (
+                    <tr key={detail._id}>
+                      <td>{index + 1}</td>
                       <td>
                         {detail.trainee_id
                           ? `${detail.trainee_id.first_name.en} ${detail.trainee_id.middle_name.en} ${detail.trainee_id.last_name.en}`
