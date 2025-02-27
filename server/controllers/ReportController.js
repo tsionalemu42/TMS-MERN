@@ -4,12 +4,13 @@ const Enrollment = require("../models/Enrollment");
 const Request = require("../models/Request");
 const Organization = require("../models/Organization");
 const Role = require("../models/Role");
+
 exports.generateReport2 = async (req, res) => {
   try {
     const { year } = req.query;
 
     // // Fetch enrollments with approved trainees & completed status
-   
+
     const numericYear = parseInt(year, 10);
 
     const schedules = await Schedule.find({
@@ -19,33 +20,32 @@ exports.generateReport2 = async (req, res) => {
       },
     });
     // console.log(`Schedules found for ${numericYear}:`, schedules);
-    
 
-const enrollments = await Enrollment.find({
-  approved: true,
-  "requests.trainees.status": "Completed",
-})
-  .populate({
-    path: "requests.request_id",
-    populate: [
-      { path: "details.role_id", model: "Role" },
-      { path: "org_id", model: "Organization" },
-    ],
-  })
-  .populate({
-    path: "requests.trainees.trainee_id",
-    model: "Trainee",
-    select: "gender",
-  })
-  .populate({
-    path: "schedule_id",
-    match: {
-      start_date: {
-        $gte: new Date(`${numericYear}-01-01T00:00:00.000Z`),
-        $lt: new Date(`${numericYear + 1}-01-01T00:00:00.000Z`),
-      },
-    },
-  });
+    const enrollments = await Enrollment.find({
+      approved: true,
+      "requests.trainees.status": "Completed",
+    })
+      .populate({
+        path: "requests.request_id",
+        populate: [
+          { path: "details.role_id", model: "Role" },
+          { path: "org_id", model: "Organization" },
+        ],
+      })
+      .populate({
+        path: "requests.trainees.trainee_id",
+        model: "Trainee",
+        select: "gender",
+      })
+      .populate({
+        path: "schedule_id",
+        match: {
+          start_date: {
+            $gte: new Date(`${numericYear}-01-01T00:00:00.000Z`),
+            $lt: new Date(`${numericYear + 1}-01-01T00:00:00.000Z`),
+          },
+        },
+      });
 
     // console.log("Filtered Enrollments for Year:", numericYear, enrollments);
     // console.log("Enrollments:", enrollments);
@@ -63,16 +63,23 @@ const enrollments = await Enrollment.find({
 
       enrollment.requests?.forEach((request) => {
         if (request.request_id) {
-          console.log("Request Organization ID:", request.request_id.org_id?._id);
+          console.log(
+            "Request Organization ID:",
+            request.request_id.org_id?._id
+          );
 
           request.request_id.details?.forEach((detail) => {
             console.log("Request Role ID:", detail.role_id?._id);
             console.log(
               "Matching?",
-              detail.role_id?._id?.toString() === enrollment.schedule_id?.role_id?.toString()
+              detail.role_id?._id?.toString() ===
+                enrollment.schedule_id?.role_id?.toString()
             );
 
-            if (detail.role_id?._id?.toString() === enrollment.schedule_id?.role_id?.toString()) {
+            if (
+              detail.role_id?._id?.toString() ===
+              enrollment.schedule_id?.role_id?.toString()
+            ) {
               roles.add(detail.role_id?._id.toString()); // ✅ Store Role ID
               organizations.add(request.request_id.org_id?._id?.toString()); // ✅ Store Organization ID
             }
@@ -85,12 +92,17 @@ const enrollments = await Enrollment.find({
     console.log("Extracted Organizations:", Array.from(organizations));
 
     if (roles.size === 0 || organizations.size === 0) {
-      return res.json({ message: "No matching roles or organizations found", data: [] });
+      return res.json({
+        message: "No matching roles or organizations found",
+        data: [],
+      });
     }
 
     // Step 2: Fetch Role & Organization Names
     const roleList = await Role.find({ _id: { $in: Array.from(roles) } });
-    const organizationList = await Organization.find({ _id: { $in: Array.from(organizations) } });
+    const organizationList = await Organization.find({
+      _id: { $in: Array.from(organizations) },
+    });
 
     // Step 3: Build Report Data
     const reportData = organizationList.map((org) => {
@@ -101,7 +113,9 @@ const enrollments = await Enrollment.find({
           enrollment.requests.some(
             (request) =>
               request.request_id?.org_id?._id.equals(org._id) &&
-              request.request_id.details?.some((detail) => detail.role_id?._id.equals(role._id))
+              request.request_id.details?.some((detail) =>
+                detail.role_id?._id.equals(role._id)
+              )
           )
         );
 
@@ -120,7 +134,7 @@ const enrollments = await Enrollment.find({
           });
         });
 
-//console.log(Role: {role.role_name}, Male: {maleCount}, Female: {femaleCount});
+        //console.log(Role: {role.role_name}, Male: {maleCount}, Female: {femaleCount});
 
         orgData[role.role_name] = {
           Male: maleCount,
@@ -132,8 +146,10 @@ const enrollments = await Enrollment.find({
       return orgData;
     });
 
-    res.json({ data: reportData, roles: roleList.map((role) => role.role_name) });
-
+    res.json({
+      data: reportData,
+      roles: roleList.map((role) => role.role_name),
+    });
   } catch (error) {
     console.error("Error generating report:", error);
     res.status(500).send("Failed to generate report");
@@ -473,3 +489,158 @@ exports.getTrainedListReport = async (req, res) => {
     res.status(500).json({ success: false, message: "Server error" });
   }
 };
+
+// exports.getEnrolledTraineesReport = async (req, res) => {
+//   try {
+//     const { schedule_id } = req.params;
+//     console.log("Fetching enrolled trainees report for schedule:", schedule_id);
+
+//     // Query enrollments by the selected schedule
+//     const enrollments = await Enrollment.find({ schedule_id })
+//       // Populate schedule to get the role info (via schedule.role_id -> role.role_name)
+//       .populate({
+//         path: "schedule_id",
+//         select: "role_id",
+//         populate: {
+//           path: "role_id",
+//           select: "role_name",
+//         },
+//       })
+//       // Populate the Request to get organization details
+//       .populate({
+//         path: "requests.request_id",
+//         populate: {
+//           path: "org_id",
+//           select: "org_name_eng org_name_am focal_person location",
+//         },
+//         select: "reference_number request_date org_id",
+//       })
+//       // Populate Trainee details (for full name)
+//       .populate({
+//         path: "requests.trainees.trainee_id",
+//         select: "first_name middle_name last_name phone email",
+//       });
+
+//     console.log("Enrollments found:", enrollments.length);
+
+//     // Build report data: one entry per enrolled trainee
+//     const reportData = [];
+//     enrollments.forEach((enrollment) => {
+//       // Get Role from the Schedule model (via populated schedule_id.role_id.role_name)
+//       const scheduleRole = enrollment.schedule_id?.role_id?.role_name || "N/A";
+
+//       enrollment.requests.forEach((request) => {
+//         // Filter only trainees with status "Enrolled"
+//         request.trainees
+//           .filter((trainee) => trainee.status === "Enrolled")
+//           .forEach((trainee) => {
+//             // Extract Organization from the Request model
+//             const organizationName =
+//               request.request_id?.org_id?.org_name_eng || "Unknown";
+
+//             // Construct the full name using Trainee details
+//             const fullName = `${trainee.trainee_id?.first_name.en} ${trainee.trainee_id?.middle_name.en || ""} ${trainee.trainee_id?.last_name.en}`.trim();
+
+//             reportData.push({
+//               role: scheduleRole,
+//               organization: organizationName,
+//               full_name: fullName,
+//             });
+//           });
+//       });
+//     });
+
+//     console.log("Report Data:", reportData.length);
+//     res.status(200).json({ success: true, data: reportData });
+//   } catch (error) {
+//     console.error("Error fetching enrolled trainees report:", error);
+//     res.status(500).json({ success: false, message: "Server error" });
+//   }
+// };
+
+exports.getEnrolledTraineesReport = async (req, res) => {
+  try {
+    const { schedule_id } = req.params;
+    console.log("Fetching enrolled trainees report for schedule:", schedule_id);
+
+    // Find enrollments matching the schedule_id and populate nested references
+    const enrollments = await Enrollment.find({ schedule_id })
+      .populate({
+        path: "schedule_id",
+        select: "role_id",
+        populate: {
+          path: "role_id",
+          select: "role_name",
+        },
+      })
+      .populate({
+        path: "requests.request_id",
+        select: "reference_number request_date org_id",
+        populate: {
+          path: "org_id",
+          select: "org_name_eng org_name_am focal_person location",
+        },
+      })
+      .populate({
+        path: "requests.trainees.trainee_id",
+        select: "first_name middle_name last_name phone email",
+      });
+
+    console.log("Enrollments found:", enrollments.length);
+    if (enrollments.length === 0) {
+      console.log("No enrollments found for schedule:", schedule_id);
+    } else {
+      // Log details of each request and trainee status for debugging
+      enrollments.forEach((enrollment, eIndex) => {
+        console.log(`Enrollment ${eIndex}: _id=${enrollment._id}`);
+        enrollment.requests.forEach((request, rIndex) => {
+          console.log(`  Request ${rIndex}: request_id=${JSON.stringify(request.request_id)}`);
+          request.trainees.forEach((tObj, tIndex) => {
+            console.log(`    Trainee ${tIndex}: status=${tObj.status}`);
+          });
+        });
+      });
+    }
+
+    // Build report data: one entry per trainee with status "Enrolled"
+    const reportData = [];
+    enrollments.forEach((enrollment) => {
+      // Get Role from the Schedule (if populated); if not, fallback to "N/A"
+      const scheduleRole =
+        enrollment.schedule_id &&
+        enrollment.schedule_id.role_id &&
+        enrollment.schedule_id.role_id.role_name
+          ? enrollment.schedule_id.role_id.role_name
+          : "N/A";
+
+      enrollment.requests.forEach((request) => {
+        request.trainees.forEach((traineeObj) => {
+          // Check for "Enrolled" status (case sensitive)
+          if (traineeObj.status === "Enrolled") {
+            const organizationName =
+              request.request_id &&
+              request.request_id.org_id &&
+              request.request_id.org_id.org_name_eng
+                ? request.request_id.org_id.org_name_eng
+                : "Unknown";
+            const fullName = `${traineeObj.trainee_id && traineeObj.trainee_id.first_name ? traineeObj.trainee_id.first_name.en : ""} ${traineeObj.trainee_id && traineeObj.trainee_id.middle_name ? traineeObj.trainee_id.middle_name.en : ""} ${traineeObj.trainee_id && traineeObj.trainee_id.last_name ? traineeObj.trainee_id.last_name.en : ""}`.trim();
+
+            reportData.push({
+              role: scheduleRole,
+              organization: organizationName,
+              full_name: fullName,
+            });
+          }
+        });
+      });
+    });
+
+    console.log("Report Data Count:", reportData.length);
+    res.status(200).json({ success: true, data: reportData });
+  } catch (error) {
+    console.error("Error fetching enrolled trainees report:", error);
+    res.status(500).json({ success: false, message: "Server error" });
+  }
+};
+
+

@@ -16,7 +16,7 @@ const AttendanceSheet = ({ scheduleId, scheduleDetails }) => {
 
   useEffect(() => {
     const fetchOrganizations = async () => {
-      try {
+      try { 
         const response = await axios.get("/api/organizations");
         const organizations = response.data;
         const map = organizations.reduce((acc, org) => {
@@ -128,7 +128,6 @@ const AttendanceSheet = ({ scheduleId, scheduleDetails }) => {
             <b>Ifmis Attendance Sheet for Trainees</b>
           </h5>
         </div>
-
         <div>
           <strong>Module:</strong> {role ? role.role_name : "N/A"}
         </div>

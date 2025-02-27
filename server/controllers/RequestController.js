@@ -1,13 +1,20 @@
 const Request = require("../models/Request");
 const Trainee = require("../models/Trainee");
 const Schedule = require("../models/Schedule");
-
+const Enrollment = require("../models/Enrollment");
+const mongoose = require("mongoose");
 // CRUD for Request
 
 // Create a new request
 const createRequest = async (req, res) => {
   try {
-    const { org_id, request_date_ec, request_date_gc, reference_number, details } = req.body;
+    const {
+      org_id,
+      request_date_ec,
+      request_date_gc,
+      reference_number,
+      details,
+    } = req.body;
 
     if (!org_id || !request_date_gc || !reference_number || !details) {
       return res
@@ -83,28 +90,90 @@ const getRequestById = async (req, res) => {
 // Partially update a request by ID
 const updateRequest = async (req, res) => {
   try {
-    const updatedRequest = await Request.findByIdAndUpdate(
-      req.params.id,
-      { $set: req.body },
-      { new: true, runValidators: true }
-    );
-    if (!updatedRequest)
+    const { requestId } = req.params;
+    const {
+      org_id,
+      request_date_ec,
+      request_date_gc,
+      reference_number,
+      details,
+    } = req.body;
+
+    // Find the request by ID
+    const existingRequest = await Request.findById(requestId);
+    if (!existingRequest) {
       return res.status(404).json({ message: "Request not found" });
+    }
+
+    // Update request fields
+    existingRequest.org_id = org_id || existingRequest.org_id;
+    existingRequest.request_date_ec =
+      request_date_ec || existingRequest.request_date_ec;
+    existingRequest.request_date_gc =
+      request_date_gc || existingRequest.request_date_gc;
+    existingRequest.reference_number =
+      reference_number || existingRequest.reference_number;
+
+    // Update request details
+    if (details && Array.isArray(details)) {
+      existingRequest.details = details;
+    }
+
+    // Save updated request
+    const updatedRequest = await existingRequest.save();
     res.status(200).json(updatedRequest);
   } catch (error) {
-    res.status(400).json({ message: "Error updating request", error });
+    console.error("Error updating request:", error);
+    res.status(500).json({ message: "Internal Server Error" });
   }
 };
 
 // Delete a request by ID
+// const deleteRequest = async (req, res) => {
+//   try {
+//     const deletedRequest = await Request.findByIdAndDelete(req.params.id);
+//     if (!deletedRequest)
+//       return res.status(404).json({ message: "Request not found" });
+//     res.status(200).json({ message: "Request deleted successfully" });
+//   } catch (error) {
+//     res.status(500).json({ message: "Error deleting request", error });
+//   }
+// };
+
 const deleteRequest = async (req, res) => {
   try {
-    const deletedRequest = await Request.findByIdAndDelete(req.params.id);
-    if (!deletedRequest)
+    // Validate that the provided id is a valid ObjectId
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+      return res.status(400).json({ message: "Invalid request ID" });
+    }
+
+    // Create a new ObjectId instance using the new keyword
+    const requestId = new mongoose.Types.ObjectId(req.params.id);
+
+    // Check if the request is linked to any enrollment
+    const linkedEnrollment = await Enrollment.findOne({
+      "requests.request_id": requestId,
+    });
+
+    if (linkedEnrollment) {
+      return res.status(400).json({
+        message: "Cannot delete request, it is linked to an enrollment.",
+      });
+    }
+
+    // Proceed with deletion if no linked enrollment is found
+    const deletedRequest = await Request.findByIdAndDelete(requestId);
+    if (!deletedRequest) {
       return res.status(404).json({ message: "Request not found" });
+    }
+
     res.status(200).json({ message: "Request deleted successfully" });
   } catch (error) {
-    res.status(500).json({ message: "Error deleting request", error });
+    console.error("Error deleting request:", error);
+    res.status(500).json({
+      message: "Error deleting request",
+      error: error.message || error,
+    });
   }
 };
 
@@ -256,14 +325,18 @@ const getFilteredRequests = async (req, res) => {
 const countPendedTrainees = async (req, res) => {
   try {
     const count = await Request.countDocuments({
-      "details.enroll_status": "Pending"
+      "details.enroll_status": "Pending",
     });
-    res.status(200).json({count});
-  }catch (error) {
-    console.error('Error counting pended trainees from request controller:', error);
+    res.status(200).json({ count });
+  } catch (error) {
+    console.error(
+      "Error counting pended trainees from request controller:",
+      error
+    );
     res.status(500).json({
       success: false,
-      message: 'An error occured while counting pended trainees from request controller.',
+      message:
+        "An error occured while counting pended trainees from request controller.",
       error: error.message,
     });
   }

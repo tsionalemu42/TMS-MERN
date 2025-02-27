@@ -1,7 +1,8 @@
 // models/Organization.js
-const mongoose = require('mongoose');
+const mongoose = require("mongoose");
 
 const organizationSchema = new mongoose.Schema({
+
   segment: { type: String, required: true, unique: [true, "Segment must be unique"],},
   // segment: { type: String, },
   org_name_eng: { type: String, required: true, unique: [true, "Organization name must be unique"], },
@@ -15,8 +16,5 @@ const organizationSchema = new mongoose.Schema({
   location: { type: String,  }
 });
 
-const Organization = mongoose.model('Organization', organizationSchema);
+const Organization = mongoose.model("Organization", organizationSchema);
 module.exports = Organization;
-
-
-
