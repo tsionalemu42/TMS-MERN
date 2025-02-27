@@ -329,178 +329,205 @@ const UpdateSchedule = ({ currentSchedule, onUpdate, setCurrentSchedule }) => {
     }
   };
 
-  // const [ethiopianDate, setEthiopianDate] = useState("");
-  // const [gregorianDate, setGregorianDate] = useState("");
+      
+    
+    
+      // const [ethiopianDate, setEthiopianDate] = useState("");
+      // const [gregorianDate, setGregorianDate] = useState("");
+    
+      const [startDateEc, setStartDateEc] = useState("");
+      const [endDateEc, setEndDateEc] = useState("");
+      
+      const [startDateGc, setStartDateGc] = useState("");
+      const [endDateGc, setEndDateGc] = useState("");
+    
+      
+      const handleEthiopianStartDateChange = (dateEC) => {
+        
+        const [ eDay, eMonth, eYear ] = dateEC.ethiopian.split("/");
+        const formattedEthiopianDate = `${String(eDay).padStart(2, "0")}/${String(eMonth).padStart(2, "0")}/${eYear}`;
+    
+        // alert(dateEC.ethiopian + " " + formattedEthiopianDate);
+        // setRequestDateEc(formattedEthiopianDate);
+        setStartDateEc(formattedEthiopianDate);
 
-  const [startDateEc, setStartDateEc] = useState("");
-  const [endDateEc, setEndDateEc] = useState("");
+        scheduleData.start_date_ec = formattedEthiopianDate;
+    
+        const [month, day, year] = dateEC.gregorian.split("/");
+        const formattedGregorianDate = `${year}-${month.padStart(2, "0")}-${day.padStart(2, "0")}`;
+    
+        // setRequestDateGc(formattedGregorianDate);
+    
+        // Update the state
+        setStartDateGc(formattedGregorianDate);
 
-  const [startDateGc, setStartDateGc] = useState("");
-  const [endDateGc, setEndDateGc] = useState("");
+        scheduleData.start_date_gc = formattedGregorianDate;
 
-  const handleEthiopianStartDateChange = (dateEC) => {
-    const [eDay, eMonth, eYear] = dateEC.ethiopian.split("/");
-    const formattedEthiopianDate = `${String(eDay).padStart(2, "0")}/${String(
-      eMonth
-    ).padStart(2, "0")}/${eYear}`;
+        // handleChange();
+      
+      };
+    
+      const handleGregorianStartDateChange = (e) => {
+        // alert(e.target.value);
+        const dateGC = e.target.value; // Format: YYYY-MM-DD
+    
+        // setRequestDateGc(dateGC);
+    
+        // Update Gregorian date state
+        setStartDateGc(dateGC);
 
-    // alert(dateEC.ethiopian + " " + formattedEthiopianDate);
-    // setRequestDateEc(formattedEthiopianDate);
-    setStartDateEc(formattedEthiopianDate);
+        scheduleData.start_date_gc = dateGC;
+        if (dateGC) {
+          // Convert Gregorian date to Ethiopian date
+          const [gYear, gMonth, gDay] = dateGC.split("-");
+          // const { year: eYear, month: eMonth, day: eDay } = toEthiopian(
+          //   Number(gYear),
+          //   Number(gMonth),
+          //   Number(gDay)
+          // );
+          const [ eYear, eMonth, eDay ] = toEthiopian(
+            Number(gYear),
+            Number(gMonth),
+            Number(gDay)
+          );
+          // alert("gDay "+Number(gDay)+" gMonth "+Number(gMonth)+" gYear "+Number(gYear))
+          // alert("daye "+daye+" monthe "+monthe+" yeare "+yeare)
+          // alert("eDay "+eDay+" eMonth "+eMonth+" eYear "+eYear)
+      
+          // const [year, month, day] = toEthiopian(today.getFullYear(), today.getMonth() + 1, today.getDate());
+          
+          // Format Ethiopian date as "dd/mm/yyyy"
+          const formattedEthiopianDate = `${String(eDay).padStart(2, "0")}/${String(eMonth).padStart(2, "0")}/${eYear}`;
+      
+          // setRequestDateEc(formattedEthiopianDate);
+      
+          // alert(formattedEthiopianDate)
+          // Update Ethiopian date state
+          setStartDateEc(formattedEthiopianDate);
 
-    scheduleData.start_date_ec = formattedEthiopianDate;
+          scheduleData.start_date_ec = formattedEthiopianDate;
 
-    const [month, day, year] = dateEC.gregorian.split("/");
-    const formattedGregorianDate = `${year}-${month.padStart(
-      2,
-      "0"
-    )}-${day.padStart(2, "0")}`;
+          handleChange(e);
+        }
+      };
+    
+    
+      
+      const handleEthiopianEndDateChange = (dateEC) => {
+        
+        const [ eDay, eMonth, eYear ] = dateEC.ethiopian.split("/");
+        const formattedEthiopianDate = `${String(eDay).padStart(2, "0")}/${String(eMonth).padStart(2, "0")}/${eYear}`;
+    
+        // alert(dateEC.ethiopian + " " + formattedEthiopianDate);
+        // setRequestDateEc(formattedEthiopianDate);
+        setEndDateEc(formattedEthiopianDate);
 
-    // setRequestDateGc(formattedGregorianDate);
+        scheduleData.end_date_ec = formattedEthiopianDate;
+    
+        const [month, day, year] = dateEC.gregorian.split("/");
+        const formattedGregorianDate = `${year}-${month.padStart(2, "0")}-${day.padStart(2, "0")}`;
+    
+        // setRequestDateGc(formattedGregorianDate);
+    
+        // Update the state
+        setEndDateGc(formattedGregorianDate);
 
-    // Update the state
-    setStartDateGc(formattedGregorianDate);
+        scheduleData.end_date_gc = formattedGregorianDate;
 
-    scheduleData.start_date_gc = formattedGregorianDate;
 
-    // handleChange();
-  };
+        // handleChange();
+      
+      };
+    
+      const handleGregorianEndDateChange = (e) => {
+        // alert(e.target.value);
+        const dateGC = e.target.value; // Format: YYYY-MM-DD
+    
+        // setRequestDateGc(dateGC);
+    
+        // Update Gregorian date state
+        setEndDateGc(dateGC);
+          
+        scheduleData.end_date_gc = dateGC;
+      
+        if(dateGC) {
+          // Convert Gregorian date to Ethiopian date
+          const [gYear, gMonth, gDay] = dateGC.split("-");
+          // const { year: eYear, month: eMonth, day: eDay } = toEthiopian(
+          //   Number(gYear),
+          //   Number(gMonth),
+          //   Number(gDay)
+          // );
+          const [ eYear, eMonth, eDay ] = toEthiopian(
+            Number(gYear),
+            Number(gMonth),
+            Number(gDay)
+          );
+          // alert("gDay "+Number(gDay)+" gMonth "+Number(gMonth)+" gYear "+Number(gYear))
+          // alert("daye "+daye+" monthe "+monthe+" yeare "+yeare)
+          // alert("eDay "+eDay+" eMonth "+eMonth+" eYear "+eYear)
+      
+          // const [year, month, day] = toEthiopian(today.getFullYear(), today.getMonth() + 1, today.getDate());
+          
+          // Format Ethiopian date as "dd/mm/yyyy"
+          const formattedEthiopianDate = `${String(eDay).padStart(2, "0")}/${String(eMonth).padStart(2, "0")}/${eYear}`;
+      
+          // setRequestDateEc(formattedEthiopianDate);
+      
+          // alert(formattedEthiopianDate)
+          // Update Ethiopian date state
+          setEndDateEc(formattedEthiopianDate);
 
-  const handleGregorianStartDateChange = (e) => {
-    // alert(e.target.value);
-    const dateGC = e.target.value; // Format: YYYY-MM-DD
+          scheduleData.end_date_ec = formattedEthiopianDate;
 
-    // setRequestDateGc(dateGC);
+          handleChange(e);
+        }
+      };
+    
+    
 
-    // Update Gregorian date state
-    setStartDateGc(dateGC);
 
-    scheduleData.start_date_gc = dateGC;
 
-    // Convert Gregorian date to Ethiopian date
-    const [gYear, gMonth, gDay] = dateGC.split("-");
-    // const { year: eYear, month: eMonth, day: eDay } = toEthiopian(
-    //   Number(gYear),
-    //   Number(gMonth),
-    //   Number(gDay)
-    // );
-    const [eYear, eMonth, eDay] = toEthiopian(
-      Number(gYear),
-      Number(gMonth),
-      Number(gDay)
-    );
-    // alert("gDay "+Number(gDay)+" gMonth "+Number(gMonth)+" gYear "+Number(gYear))
-    // alert("daye "+daye+" monthe "+monthe+" yeare "+yeare)
-    // alert("eDay "+eDay+" eMonth "+eMonth+" eYear "+eYear)
 
-    // const [year, month, day] = toEthiopian(today.getFullYear(), today.getMonth() + 1, today.getDate());
-
-    // Format Ethiopian date as "dd/mm/yyyy"
-    const formattedEthiopianDate = `${String(eDay).padStart(2, "0")}/${String(
-      eMonth
-    ).padStart(2, "0")}/${eYear}`;
-
-    // setRequestDateEc(formattedEthiopianDate);
-
-    // alert(formattedEthiopianDate)
-    // Update Ethiopian date state
-    setStartDateEc(formattedEthiopianDate);
-
-    scheduleData.start_date_ec = formattedEthiopianDate;
-
-    handleChange(e);
-  };
-
-  const handleEthiopianEndDateChange = (dateEC) => {
-    const [eDay, eMonth, eYear] = dateEC.ethiopian.split("/");
-    const formattedEthiopianDate = `${String(eDay).padStart(2, "0")}/${String(
-      eMonth
-    ).padStart(2, "0")}/${eYear}`;
-
-    // alert(dateEC.ethiopian + " " + formattedEthiopianDate);
-    // setRequestDateEc(formattedEthiopianDate);
-    setEndDateEc(formattedEthiopianDate);
-
-    scheduleData.end_date_ec = formattedEthiopianDate;
-
-    const [month, day, year] = dateEC.gregorian.split("/");
-    const formattedGregorianDate = `${year}-${month.padStart(
-      2,
-      "0"
-    )}-${day.padStart(2, "0")}`;
-
-    // setRequestDateGc(formattedGregorianDate);
-
-    // Update the state
-    setEndDateGc(formattedGregorianDate);
-
-    scheduleData.end_date_gc = formattedGregorianDate;
-
-    // handleChange();
-  };
-
-  const handleGregorianEndDateChange = (e) => {
-    // alert(e.target.value);
-    const dateGC = e.target.value; // Format: YYYY-MM-DD
-
-    // setRequestDateGc(dateGC);
-
-    // Update Gregorian date state
-    setEndDateGc(dateGC);
-
-    scheduleData.end_date_gc = dateGC;
-
-    // Convert Gregorian date to Ethiopian date
-    const [gYear, gMonth, gDay] = dateGC.split("-");
-    // const { year: eYear, month: eMonth, day: eDay } = toEthiopian(
-    //   Number(gYear),
-    //   Number(gMonth),
-    //   Number(gDay)
-    // );
-    const [eYear, eMonth, eDay] = toEthiopian(
-      Number(gYear),
-      Number(gMonth),
-      Number(gDay)
-    );
-    // alert("gDay "+Number(gDay)+" gMonth "+Number(gMonth)+" gYear "+Number(gYear))
-    // alert("daye "+daye+" monthe "+monthe+" yeare "+yeare)
-    // alert("eDay "+eDay+" eMonth "+eMonth+" eYear "+eYear)
-
-    // const [year, month, day] = toEthiopian(today.getFullYear(), today.getMonth() + 1, today.getDate());
-
-    // Format Ethiopian date as "dd/mm/yyyy"
-    const formattedEthiopianDate = `${String(eDay).padStart(2, "0")}/${String(
-      eMonth
-    ).padStart(2, "0")}/${eYear}`;
-
-    // setRequestDateEc(formattedEthiopianDate);
-
-    // alert(formattedEthiopianDate)
-    // Update Ethiopian date state
-    setEndDateEc(formattedEthiopianDate);
-
-    scheduleData.end_date_ec = formattedEthiopianDate;
-
-    handleChange(e);
-  };
-
-  return (
-    <form onSubmit={handleSubmit} className="p-3">
-      <h5 className="mb-4">Update Schedule</h5>
-      {errorMessage && <div className="alert alert-danger">{errorMessage}</div>}
-
-      {/* Schedule Name */}
-      <div className="row">
-        <div className="col-md-6 form-group mb-3">
-          <label htmlFor="schedule_name">Schedule Name</label>
-          <input
-            type="text"
-            id="schedule_name"
-            name="schedule_name"
-            className="form-control"
-            value={scheduleData.schedule_name}
-            disabled
-          />
+    
+    return (
+      <form onSubmit={handleSubmit} className="p-3">
+        <h5 className="mb-4">Update Schedule</h5>
+        {errorMessage && <div className="alert alert-danger">{errorMessage}</div>}
+  
+        {/* Schedule Name */}
+        <div className="row">
+          <div className="col-md-6 form-group mb-3">
+            <label htmlFor="schedule_name">Schedule Name</label>
+            <input
+              type="text"
+              id="schedule_name"
+              name="schedule_name"
+              className="form-control"
+              value={scheduleData.schedule_name}
+              disabled
+            />
+          </div>
+  
+          {/* Role Selection */}
+          <div className="col-md-6 form-group mb-3">
+            <label htmlFor="role_id">Role</label>
+            <select
+              id="role_id"
+              name="role_id"
+              className="form-control"
+              value={scheduleData.role_id}
+              onChange={handleChange}
+              required
+            >
+              <option value="">Select Role</option>
+              {roles.map((role) => (
+                <option key={role._id} value={role._id}>
+                  {role.role_name}
+                </option>
+              ))}
+            </select>
+          </div>
         </div>
 
         {/* Role Selection */}

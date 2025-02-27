@@ -388,7 +388,7 @@ exports.updateSchedule = async (req, res) => {
 
       res.status(200).json(updatedSchedule);
     }
-  } catch (error) {
+  }} catch (error) {
     console.error("Error updating schedule:", error.message, error.stack);
     res
       .status(500)

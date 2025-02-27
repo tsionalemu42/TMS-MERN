@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Col, Card } from "react-bootstrap";
+import { Card } from "react-bootstrap";
 import { Pie } from "react-chartjs-2";
 import {
     Chart as ChartJS,
@@ -34,9 +34,16 @@ ChartJS.register(
 const customLabelsPlugin = {
     id: "customLabels",
     afterDraw(chart) {
-        const { ctx, data } = chart;
+        const { ctx, data, chartArea } = chart;
         const dataset = data.datasets[0];
         const meta = chart.getDatasetMeta(0);
+
+        // Calculate the center of the pie chart from the chartArea
+        const centerX = chartArea.left + (chartArea.right - chartArea.left) / 2;
+        const centerY = chartArea.top + (chartArea.bottom - chartArea.top) / 2;
+
+        // Define an offset factor (e.g., 1.2 pushes labels 20% further from the center)
+        const factor = 1.4;
 
         ctx.save();
 
@@ -44,19 +51,26 @@ const customLabelsPlugin = {
             const metaElement = meta.data[index];
             if (!metaElement) return;
 
-            const { x, y } = metaElement.tooltipPosition();
+            // Get default tooltip position
+            const pos = metaElement.tooltipPosition();
+            // Compute vector from center to tooltip position
+            const dx = pos.x - centerX;
+            const dy = pos.y - centerY;
+            // Offset the position radially
+            const newX = centerX + dx * factor;
+            const newY = centerY + dy * factor;
 
-            // Draw the custom labels
-            ctx.font = "bold italic 14px Arial";
+            ctx.font = "italic 13px Arial"; // Adjust font size as needed
             ctx.fillStyle = "gray";
             ctx.textAlign = "center";
             ctx.textBaseline = "middle";
-            ctx.fillText(`${value}`, x + 0, y + 0); // Adjust position
+            ctx.fillText(`${value}`, newX, newY);
         });
 
         ctx.restore();
     },
 };
+
 
 const TraineePerRoleChart = () => {
     const [title, setTitle] = useState(null);
@@ -101,7 +115,7 @@ const TraineePerRoleChart = () => {
                 // Filter out items with totalTrainees equal to 0
                 const filteredData = data.filter((item) => item.totalTrainees > 0);
     
-                const labels = filteredData.map((item) => item.role_name || "Undefined Org");
+                const labels = filteredData.map((item) => item.short_name || "Unknown Role");
                 const counts = filteredData.map((item) => item.totalTrainees);
     
                 setChartData({
@@ -144,34 +158,18 @@ const TraineePerRoleChart = () => {
             {error && <p style={{ color: "red" }}>{error}</p>}
                 <Card className="shadow-sm h-100">
                     <Card.Body>
-                        {/* <Card.Title>
-                            <center>{title}</center>
-                        </Card.Title> */}
                         <Pie
                             data={chartData}
                             options={{
                                 responsive: true,
                                 plugins: {
-                                    // title: {
-                                    //     display: true, // Enable the title
-                                    //     text: `${title}`, // The text of the title
-                                    //     position: "bottom", // Position the title below the chart
-                                    //     font: {
-                                    //         size: 16, // Adjust the font size if needed
-                                    //         weight: "bold", // Make the title bold
-                                    //     },
-                                    //     padding: {
-                                    //         top: 20, // Optional padding above the title
-                                    //         bottom: 0, // Optional padding below the title
-                                    //     },
-                                    // },
                                     legend: {
                                         display: false, // Disable external legend
                                     },
                                     datalabels: {
-                                        color: "black", // Color for values inside slices
+                                        color: "rgb(82, 81, 81)", // Color for values inside slices
                                         font: {
-                                            size: 14,
+                                            size: 13,
                                         },
                                         formatter: (value, context) => {
                                             const label =
@@ -182,7 +180,7 @@ const TraineePerRoleChart = () => {
                                         },
                                         anchor: "end",
                                         align: "start",
-                                        offset: -20,
+                                        offset: -15,
                                     },
                                 },
 

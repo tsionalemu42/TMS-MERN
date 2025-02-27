@@ -74,6 +74,15 @@ const EthiopianDatePicker = ({ value, onSelect, inputStyle, calendarStyle }) => 
     setSelectedDay(null);
     setShowPicker(false);
     setInputValue("dd/mm/yyyy");
+
+    // Check if onSelect is a function before calling it
+    // if (typeof onSelect === "function") {
+    //   onSelect({
+    //     ethiopian: "dd/mm/yyyy",
+    //     gregorian: "mm/dd/yyyy",
+    //   });
+    // }
+
   };
 
   const handleToday = () => {
@@ -83,9 +92,28 @@ const EthiopianDatePicker = ({ value, onSelect, inputStyle, calendarStyle }) => 
     setEthiopianMonth(month);
     setSelectedDay(day);
     setShowPicker(false);
+    // alert("day " + day + " month " + month + " year " + year);
+    // alert("day " + day + " month " + ethiopianMonth + " year " + ethiopianYear)
+
+    // ethiopianMonth = month;
+    // ethiopianYear = year; 
+    // handleDateClick(day);
+
+    // setSelectedDay(day);
+    const [gYear, gMonth, gDay] = toGregorian(year, month, day);
+    const formattedGregorianDate = format(new Date(gYear, gMonth - 1, gDay), "MM/dd/yyyy");
+
     setInputValue(`${String(day).padStart(2, '0')}/${String(month).padStart(2, '0')}/${year}`);
-    
-    handleDateClick(day);
+
+    // Check if onSelect is a function before calling it
+    if (typeof onSelect === "function") {
+      onSelect({
+        ethiopian: `${day}/${month}/${year}`,
+        gregorian: formattedGregorianDate,
+      });
+    }
+
+
   };
 
   const handlePrevMonth = () => {
@@ -187,8 +215,7 @@ const EthiopianDatePicker = ({ value, onSelect, inputStyle, calendarStyle }) => 
           value={inputValue}
           onChange={(e) => setInputValue(e.target.value)}
           onClick={() => setShowPicker(true)}
-          style={{ ...inputBoxStyle, ...inputStyle }}  // Uncomment to pass the style for the caller
-        //   style={{ ...inputBoxStyle }}
+          style={{ ...inputBoxStyle, ...inputStyle }} 
         />
         <FaCalendarAlt style={calendarIconStyle} onClick={() => setShowPicker(!showPicker)} />
       </div>
