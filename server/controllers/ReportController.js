@@ -1,11 +1,9 @@
 const mongoose = require("mongoose");
 const Schedule = require("../models/Schedule");
 const Enrollment = require("../models/Enrollment");
-const Trainee = require("../models/Trainee");
 const Request = require("../models/Request");
-const Role = require("../models/Role");
 const Organization = require("../models/Organization");
-
+const Role = require("../models/Role");
 exports.generateReport2 = async (req, res) => {
   try {
     const { year } = req.query;
@@ -141,109 +139,6 @@ const enrollments = await Enrollment.find({
     res.status(500).send("Failed to generate report");
   }
 };
-
-
-
-
-
-
-
-
-
-
-// Generate Report
-// exports.generateReport = async (req, res) => {
-//   const { startDate, endDate, trainingType, roleId } = req.query;
-
-//   if (!startDate || !endDate) {
-//     return res
-//       .status(400)
-//       .json({ message: "Both startDate and endDate are required" });
-//   }
-
-//   try {
-//     const matchCriteria = {
-//       start_date: { $gte: new Date(startDate) },
-//       end_date: { $lte: new Date(endDate) },
-//     };
-
-//     if (trainingType) {
-//       matchCriteria.training_type = trainingType;
-//     }
-//     if (roleId) {
-//       matchCriteria.role_id = roleId;
-//     }
-
-//     const report = await Schedule.aggregate([
-//       { $match: matchCriteria },
-//       {
-//         $lookup: {
-//           from: "enrollments",
-//           localField: "_id",
-//           foreignField: "schedule_id",
-//           as: "enrollments",
-//         },
-//       },
-//       { $unwind: { path: "$enrollments", preserveNullAndEmptyArrays: true } },
-//       {
-//         $unwind: {
-//           path: "$enrollments.requests",
-//           preserveNullAndEmptyArrays: true,
-//         },
-//       },
-//       {
-//         $unwind: {
-//           path: "$enrollments.requests.trainees",
-//           preserveNullAndEmptyArrays: true,
-//         },
-//       },
-//       {
-//         $lookup: {
-//           from: "trainees",
-//           localField: "enrollments.requests.trainees.trainee_id",
-//           foreignField: "_id",
-//           as: "trainee_details",
-//         },
-//       },
-//       {
-//         $unwind: { path: "$trainee_details", preserveNullAndEmptyArrays: true },
-//       },
-//       {
-//         $group: {
-//           _id: "$_id",
-//           schedule_name: { $first: "$schedule_name" },
-//           start_date: { $first: "$start_date" },
-//           end_date: { $first: "$end_date" },
-//           schedule_status: { $first: "$schedule_status" },
-//           training_type: { $first: "$training_type" },
-//           role_id: { $first: "$role_id" },
-//           trainees: {
-//             $push: {
-//               trainee_id: "$trainee_details._id",
-//               name: {
-//                 $concat: [
-//                   "$trainee_details.first_name.en",
-//                   " ",
-//                   "$trainee_details.last_name.en",
-//                 ],
-//               },
-//               phone: "$trainee_details.phone",
-//               status: "$enrollments.requests.trainees.status",
-//               certificate_status:
-//                 "$enrollments.requests.trainees.certificate_status",
-//             },
-//           },
-//         },
-//       },
-//       { $sort: { start_date: 1 } },
-//     ]);
-
-//     res.status(200).json(report);
-//   } catch (error) {
-//     console.error("Error generating report:", error);
-//     res.status(500).json({ message: "Error generating report", error });
-//   }
-// };
 
 exports.generateReport = async (req, res) => {
   const { startDate, endDate, trainingType, roleId } = req.query;
@@ -578,5 +473,3 @@ exports.getTrainedListReport = async (req, res) => {
     res.status(500).json({ success: false, message: "Server error" });
   }
 };
-
-//module.exports = generateConsolidatedReport;

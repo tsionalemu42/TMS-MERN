@@ -267,9 +267,13 @@ import EnrollmentPage from "./pages/EnrollmentPage";
 import FormatPage from "./pages/FormatPage";
 import ConsolidateYearPage from "./pages/Report/ConsolidateYearPage";
 import ScheduleReportPage from "./pages/Report/ScheduleReportPage";
+
+import ConsolidateYearByPBPage from "./pages/Report/ConsolidateYearByPBPage";
+
 import TrainedListPage from "./pages/Report/TrainedListPage";
 
 import HomePage from "./pages/HomePage";
+
 
 const App = () => {
   const [isAuthenticated, setIsAuthenticated] = useState(() => {
@@ -313,11 +317,16 @@ const App = () => {
               <Route path="/register" element={<Register />} />
 
               {/* Default Route - Redirect after login */}
-              {/* <Route path="/" element={isAuthenticated ? <HomePage />} /> : <Navigate to="/login" />} /> */}
-              <Route path="/" element={isAuthenticated ? <Navigate to="/Dashboard" /> : <Navigate to="/login" />} />
+
+              {/* <Route path="/" element={isAuthenticated ? <HomePage />} /> : <Navigate to="/login" />} /> 
+              <Route path="/" element={isAuthenticated ? <Navigate to="/Dashboard" /> : <Navigate to="/login" />} />*/}
+
+              <Route path="/" element={isAuthenticated ? <HomePage /> : <Navigate to="/login" />} />
+              {/* <Route path="/" element={isAuthenticated ? <Navigate to="/HomePage" /> : <Navigate to="/login" />} /> */}
+
 
               {/* Protected Routes */}
-              <Route path="/menu" element={isAuthenticated ? <Dashboard /> : <Navigate to="/login" />} />
+              {/* <Route path="/menu" element={isAuthenticated ? <Dashboard /> : <Navigate to="/login" />} /> */}
               <Route path="/dashboard" element={isAuthenticated ? <Dashboard /> : <Navigate to="/login" />} />
               <Route path="/modules" element={isAuthenticated ? <ModulePage /> : <Navigate to="/login" />} />
               <Route path="/organizations" element={isAuthenticated ? <OrganizationPage /> : <Navigate to="/login" />} />
@@ -332,9 +341,11 @@ const App = () => {
               <Route path="/reportconsolidate" element={isAuthenticated ? <ConsolidateYearPage /> : <Navigate to="/login" />} />
               <Route path="/reportschedule" element={isAuthenticated ? <ScheduleReportPage /> : <Navigate to="/login" />} /> 
               <Route path="/reporttrained" element={isAuthenticated ? <TrainedListPage /> : <Navigate to="/login" />} />
+              <Route path="/ReportConsolidatePB" element={isAuthenticated ? <ConsolidateYearByPBPage /> : <Navigate to="/login" />} />
               <Route path="/logout" element={<Logout setIsAuthenticated={setIsAuthenticated} />} />
               {/* Catch-all Route */}
-              <Route path="*" element={<Navigate to={isAuthenticated ? "/dashboard" : "/login"} />} />
+              <Route path="*" element={<Navigate to={isAuthenticated ? "/" : "/login"} />} />
+
 
             </Routes>
           </div>

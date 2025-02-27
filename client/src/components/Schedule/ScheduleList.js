@@ -236,11 +236,35 @@ const ScheduleList = () => {
     fetchTrainingCenters();
   }, []);
 
+   // Function to determine schedule status
+   const determineScheduleStatus = (schedule) => {
+    const currentDate = new Date();
+    const startDate = new Date(schedule.start_date);
+    const endDate = new Date(schedule.end_date);
+
+    if (currentDate < startDate) return "Upcoming";
+    if (currentDate >= startDate && currentDate <= endDate) return "In Progress";
+    return "Completed";
+  };
+
   // Fetch schedules from API
+  // const fetchSchedules = async () => {
+  //   try {
+  //     const response = await axios.get("/api/schedules");
+  //     setSchedules(response.data);
+  //   } catch (error) {
+  //     setErrorMessage("Error fetching schedules");
+  //   }
+  // };
+  // Fetch schedules from API and update status dynamically
   const fetchSchedules = async () => {
     try {
       const response = await axios.get("/api/schedules");
-      setSchedules(response.data);
+      const updatedSchedules = response.data.map((schedule) => ({
+        ...schedule,
+        schedule_status: determineScheduleStatus(schedule), // Dynamically update status
+      }));
+      setSchedules(updatedSchedules);
     } catch (error) {
       setErrorMessage("Error fetching schedules");
     }
@@ -255,6 +279,22 @@ const ScheduleList = () => {
       setErrorMessage("Error fetching training centers");
     }
   };
+  // Function to update schedule status in database
+  const updateScheduleStatusInDB = async (schedule) => {
+    try {
+      const newStatus = determineScheduleStatus(schedule);
+      await axios.put(`/api/schedules/${schedule._id}/update-status`, {
+        schedule_status: newStatus,
+      });
+    } catch (error) {
+      console.error("Error updating schedule status in database:", error);
+    }
+  };
+   // Ensure schedule status is updated in the backend on page load
+   useEffect(() => {
+    schedules.forEach(updateScheduleStatusInDB);
+  }, [schedules]);
+
 
   // Format trainer names
   const formatTrainerNames = (trainers) => {
@@ -343,8 +383,10 @@ const ScheduleList = () => {
           <tr>
             <th style={{ width: "5%" }}>#</th>
             <th>Schedule Name</th>
-            <th>Start Date</th>
-            <th>End Date</th>
+            <th>Start Date (EC)</th>
+            <th>End Date (EC)</th>
+            <th>Start Date (GC)</th>
+            <th>End Date (GC)</th>
             <th>Role</th>
             <th>Trainers</th>
             <th>Room</th>
@@ -371,8 +413,18 @@ const ScheduleList = () => {
                 <tr key={schedule._id}>
                   <td>{index + 1}</td>
                   <td>{schedule.schedule_name}</td>
-                  <td>{new Date(schedule.start_date).toLocaleDateString()}</td>
-                  <td>{new Date(schedule.end_date).toLocaleDateString()}</td>
+                  <td>{schedule.start_date_ec}</td>
+                  <td>{schedule.end_date_ec}</td>
+                  <td>{new Date(schedule.start_date_gc).toLocaleDateString('en-US', {
+                    month: "2-digit",
+                    day: "2-digit",
+                    year: "numeric",
+                  })}</td>
+                  <td>{new Date(schedule.end_date_gc).toLocaleDateString('en-US', {
+                    month: "2-digit",
+                    day: "2-digit",
+                    year: "numeric",
+                  })}</td>
                   <td>{schedule.role_id?.role_name || "N/A"}</td>
                   <td>{formatTrainerNames(schedule.trainer_id)}</td>
                   <td>{getRoomDetails(schedule.room_id)}</td>
@@ -398,13 +450,24 @@ const ScheduleList = () => {
         </tbody>
       </table>
 
-      {currentSchedule && (
+      {/* {currentSchedule && (
         <UpdateSchedule
           currentSchedule={currentSchedule}
           onUpdate={fetchSchedules}
           setCurrentSchedule={setCurrentSchedule}
         />
-      )}
+      )} */}
+
+{currentSchedule && (
+  <UpdateSchedule
+    currentSchedule={currentSchedule}
+    onUpdate={() => {
+      fetchSchedules(); // Refresh the schedule list after an update
+      setCurrentSchedule(null); // Close the update form
+    }}
+    setCurrentSchedule={setCurrentSchedule}
+  />
+)}
     </div>
   );
 };

@@ -134,7 +134,7 @@ const Login = ({ setIsAuthenticated }) => {
       sessionStorage.setItem("user", JSON.stringify(response.data.user));
       setIsAuthenticated(true);
 
-      alert("Login successful!");
+      // alert("Login successful!");
       navigate("/menu"); // Navigate to Menu
     } catch (error) {
       setError("Login failed: " + (error.response?.data?.message || "Please try again."));

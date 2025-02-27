@@ -1213,16 +1213,16 @@ const checkScheduleOccupied = async (req, res) => {
   try {
     const isOccupied = await Enrollment.exists({ schedule_id: scheduleId });
     if (isOccupied) {
-      return res
-        .status(400)
-        .json({ message: "This schedule is occupied by enrollment." });
+
+      return res.status(400).json({ message: "This schedule is occupied by enrollment." });
+
     }
     res.status(200).json({ message: "Schedule can be deleted." });
   } catch (error) {
     res.status(500).json({ message: "Error checking schedule status", error });
   }
 };
- 
+
 
 const getAllTraineesByRole = async (req, res) => {
   try {
@@ -1398,6 +1398,7 @@ const getCurrentYearTraineesByRole = async (req, res) => {
   };
 };
 
+
 module.exports = {
   getEnrollmentsBySchedule,
   getEnrollmentById,
@@ -1419,4 +1420,5 @@ module.exports = {
   approveEnrollment,
   getAttendanceSheet,
   checkScheduleOccupied,
+
 };

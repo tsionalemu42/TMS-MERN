@@ -26,7 +26,8 @@ const requestSchema = new mongoose.Schema({
     ref: "Organization",
     required: true,
   },
-  request_date: { type: Date, required: true },
+  request_date_ec: { type: String, required: true },
+  request_date_gc: { type: Date, required: true },
   reference_number: { type: String },
   //request_details: { type: String, required: true },
   details: [requestDetailSchema], // Embedding request details
