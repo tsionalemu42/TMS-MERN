@@ -316,7 +316,8 @@ const RequestDetailForm = ({ detail, onChange, onRemove, selectedOrgId }) => {
   // Modal states
   const [showUpdateOrgModal, setShowUpdateOrgModal] = useState(false);
   const [showCreateTraineeModal, setShowCreateTraineeModal] = useState(false);
-  const [showTrainingHistoryModal, setShowTrainingHistoryModal] = useState(false);
+  const [showTrainingHistoryModal, setShowTrainingHistoryModal] =
+    useState(false);
 
   // Other state values
   const [updateOrgData, setUpdateOrgData] = useState({
@@ -346,7 +347,9 @@ const RequestDetailForm = ({ detail, onChange, onRemove, selectedOrgId }) => {
   // Pre-populate fullName when editing if trainee_id is populated
   useEffect(() => {
     if (detail.trainee_id && typeof detail.trainee_id === "object") {
-      const name = `${detail.trainee_id.first_name?.en || ""} ${detail.trainee_id.middle_name?.en || ""} ${detail.trainee_id.last_name?.en || ""}`.trim();
+      const name = `${detail.trainee_id.first_name?.en || ""} ${
+        detail.trainee_id.middle_name?.en || ""
+      } ${detail.trainee_id.last_name?.en || ""}`.trim();
       setFullName(name);
     }
   }, [detail.trainee_id]);
@@ -418,7 +421,9 @@ const RequestDetailForm = ({ detail, onChange, onRemove, selectedOrgId }) => {
       alert("Please update the organization first.");
       return;
     }
-    const selectedFullName = `${trainee.first_name?.en || ""} ${trainee.middle_name?.en || ""} ${trainee.last_name?.en || ""}`.trim();
+    const selectedFullName = `${trainee.first_name?.en || ""} ${
+      trainee.middle_name?.en || ""
+    } ${trainee.last_name?.en || ""}`.trim();
     onChange({
       ...detail,
       trainee_id: trainee._id,
@@ -487,8 +492,12 @@ const RequestDetailForm = ({ detail, onChange, onRemove, selectedOrgId }) => {
 
   // Filter trainees based on filter fields.
   const filteredRows = filteredTrainees.filter((trainee) => {
-    const fullNameCombined = `${trainee.first_name?.en || ""} ${trainee.middle_name?.en || ""} ${trainee.last_name?.en || ""}`.toLowerCase();
-    const phone = (trainee.phone || "").toLowerCase();
+    const fullNameCombined = `${trainee.first_name?.en || ""} ${
+      trainee.middle_name?.en || ""
+    } ${trainee.last_name?.en || ""}`.toLowerCase();
+    //const phone = (trainee.phone || "");//(trainee.phone || "").toLowerCase();
+    const phone = String(trainee.phone || "");
+
     const orgName = displayOrgName(trainee).toLowerCase();
     const gender =
       typeof trainee.gender === "object"
@@ -531,7 +540,10 @@ const RequestDetailForm = ({ detail, onChange, onRemove, selectedOrgId }) => {
         }}
       >
         {/* Full Name Input */}
-        <div style={{ flex: "1", position: "relative" }} ref={fullNameContainerRef}>
+        <div
+          style={{ flex: "1", position: "relative" }}
+          ref={fullNameContainerRef}
+        >
           <label>Full Name:</label>
           <input
             type="text"
@@ -568,7 +580,13 @@ const RequestDetailForm = ({ detail, onChange, onRemove, selectedOrgId }) => {
                   ...props.style,
                 }}
               >
-                <Table bordered hover responsive size="sm" style={{ tableLayout: "auto" }}>
+                <Table
+                  bordered
+                  hover
+                  responsive
+                  size="sm"
+                  style={{ tableLayout: "auto" }}
+                >
                   <thead>
                     <tr>
                       <th>
@@ -597,7 +615,10 @@ const RequestDetailForm = ({ detail, onChange, onRemove, selectedOrgId }) => {
                           placeholder="Organization"
                           value={filter.organization}
                           onChange={(e) =>
-                            setFilter({ ...filter, organization: e.target.value })
+                            setFilter({
+                              ...filter,
+                              organization: e.target.value,
+                            })
                           }
                         />
                       </th>
@@ -638,7 +659,9 @@ const RequestDetailForm = ({ detail, onChange, onRemove, selectedOrgId }) => {
                         return (
                           <tr key={trainee._id}>
                             <td style={{ whiteSpace: "nowrap" }}>
-                              {`${trainee.first_name?.en || ""} ${trainee.middle_name?.en || ""} ${trainee.last_name?.en || ""}`}
+                              {`${trainee.first_name?.en || ""} ${
+                                trainee.middle_name?.en || ""
+                              } ${trainee.last_name?.en || ""}`}
                             </td>
                             <td>{trainee.phone}</td>
                             <td style={{ whiteSpace: "nowrap" }}>
@@ -651,17 +674,39 @@ const RequestDetailForm = ({ detail, onChange, onRemove, selectedOrgId }) => {
                             </td>
                             <td>{trainee.emp_id || "N/A"}</td>
                             <td>
-                              <div style={{ display: "flex", flexDirection: "row", gap: "5px" }}>
+                              <div
+                                style={{
+                                  display: "flex",
+                                  flexDirection: "row",
+                                  gap: "5px",
+                                }}
+                              >
                                 {showSelectButton ? (
-                                  <Button variant="success" size="sm" onClick={() => handleTraineeSelect(trainee)}>
+                                  <Button
+                                    variant="success"
+                                    size="sm"
+                                    onClick={() => handleTraineeSelect(trainee)}
+                                  >
                                     Select
                                   </Button>
                                 ) : (
-                                  <Button variant="warning" size="sm" onClick={() => openUpdateOrgModal(trainee)}>
+                                  <Button
+                                    variant="warning"
+                                    size="sm"
+                                    style={{ whiteSpace: "nowrap" }}
+                                    onClick={() => openUpdateOrgModal(trainee)}
+                                  >
                                     Update Job Detail
                                   </Button>
                                 )}
-                                <Button variant="info" size="sm" onClick={() => handleShowTrainingHistory(trainee)}>
+                                <Button
+                                  variant="info"
+                                  size="sm"
+                                  style={{ whiteSpace: "nowrap" }}
+                                  onClick={() =>
+                                    handleShowTrainingHistory(trainee)
+                                  }
+                                >
                                   View History
                                 </Button>
                               </div>
@@ -673,7 +718,11 @@ const RequestDetailForm = ({ detail, onChange, onRemove, selectedOrgId }) => {
                       <tr>
                         <td colSpan="6" className="text-center">
                           No trainees found.{" "}
-                          <Button variant="primary" size="sm" onClick={() => setShowCreateTraineeModal(true)}>
+                          <Button
+                            variant="primary"
+                            size="sm"
+                            onClick={() => setShowCreateTraineeModal(true)}
+                          >
                             Create New Trainee
                           </Button>
                         </td>
@@ -681,7 +730,11 @@ const RequestDetailForm = ({ detail, onChange, onRemove, selectedOrgId }) => {
                     )}
                   </tbody>
                 </Table>
-                <Button variant="secondary" onClick={() => setIsOverlayOpen(false)} style={{ marginTop: "10px" }}>
+                <Button
+                  variant="secondary"
+                  onClick={() => setIsOverlayOpen(false)}
+                  style={{ marginTop: "10px" }}
+                >
                   Close
                 </Button>
               </div>
@@ -725,7 +778,9 @@ const RequestDetailForm = ({ detail, onChange, onRemove, selectedOrgId }) => {
           <label>Training Type:</label>
           <select
             value={detail.training_type}
-            onChange={(e) => onChange({ ...detail, training_type: e.target.value })}
+            onChange={(e) =>
+              onChange({ ...detail, training_type: e.target.value })
+            }
             required
             style={{
               width: "100%",
@@ -826,7 +881,11 @@ const RequestDetailForm = ({ detail, onChange, onRemove, selectedOrgId }) => {
                   }
                 />
               </Form.Group>
-              <Button variant="primary" type="submit" style={{ marginTop: "10px" }}>
+              <Button
+                variant="primary"
+                type="submit"
+                style={{ marginTop: "10px" }}
+              >
                 Update Job Detail
               </Button>
             </Form>
@@ -878,11 +937,16 @@ const RequestDetailForm = ({ detail, onChange, onRemove, selectedOrgId }) => {
           </Modal.Header>
           <Modal.Body>
             <TraineeScheduleHistory
-              traineeId={trainingHistoryTrainee ? trainingHistoryTrainee._id : ""}
+              traineeId={
+                trainingHistoryTrainee ? trainingHistoryTrainee._id : ""
+              }
             />
           </Modal.Body>
           <Modal.Footer>
-            <Button variant="secondary" onClick={() => setShowTrainingHistoryModal(false)}>
+            <Button
+              variant="secondary"
+              onClick={() => setShowTrainingHistoryModal(false)}
+            >
               Close
             </Button>
           </Modal.Footer>
@@ -893,4 +957,3 @@ const RequestDetailForm = ({ detail, onChange, onRemove, selectedOrgId }) => {
 };
 
 export default RequestDetailForm;
-
