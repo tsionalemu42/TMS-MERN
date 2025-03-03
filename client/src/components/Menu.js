@@ -271,6 +271,16 @@ const Menu = () => {
       group: "Report",
       items: [
         {
+          path: "/reports/checkSelector",
+          label: "Check Selector Here",
+          icon: <PersonBadge className="me-2" />,
+        },
+        {
+          path: "/reports/trainingsReport",
+          label: "Trainings Report",
+          icon: <PersonBadge className="me-2" />,
+        },
+        {
           path: "/reportconsolidate",
           label: "Consolidate Year",
           icon: <PersonBadge className="me-2" />,
