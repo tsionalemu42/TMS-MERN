@@ -253,7 +253,9 @@ const ScheduleList = () => {
           )}
         </tbody>
       </table>
-
+    </div>
+  );
+};
 
 //       {/* {currentSchedule && (
 //         <UpdateSchedule
@@ -273,8 +275,6 @@ const ScheduleList = () => {
 //           setCurrentSchedule={setCurrentSchedule}
 //         />
 //       )}
-    </div>
-  );
-};
+
 
 export default ScheduleList;
