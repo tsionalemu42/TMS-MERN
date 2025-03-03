@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Col, Card } from "react-bootstrap";
+import { Card } from "react-bootstrap";
 import { Bar } from "react-chartjs-2";
 import { Chart as ChartJS, CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend, PointElement, LineElement } from "chart.js";
 import axios from "axios";
@@ -26,17 +26,18 @@ const YearlyStatusChart = () => {
         const fetchData = async () => {
             try {
                 const enrollmentResponse = await axios.get(`api/enrollments/dashboard/yearly-status`);
-                const scheduleResponse = await axios.get(`api/schedules/dashboard/yearly-status`);
+                // const scheduleResponse = await axios.get(`api/schedules/dashboard/yearly-status`);
                 
                 const enrollmentData = enrollmentResponse.data;
-                const scheduleData = scheduleResponse.data;
+                // const scheduleData = scheduleResponse.data;
 
-                const labels = enrollmentData.data.map(item => item.year || "Undefined Year");
-                const enrollmentCounts = enrollmentData.data.map(item => item.count);
-                const scheduleCounts = scheduleData.data.map(item => item.count);
+                const labels = enrollmentData.data.map(item => item.fiscalYear || "Undefined Year");
+                const enrollmentCounts = enrollmentData.data.map(item => item.traineeCount);
+                // const scheduleCounts = scheduleData.data.map(item => item.sessionCount);
+                const scheduleCounts = enrollmentData.data.map(item => item.sessionCount);
 
-                const enrollmentLegend = enrollmentData.legend;
-                const scheduleLegend = scheduleData.legend;
+                // const enrollmentLegend = enrollmentData.legend;
+                // const scheduleLegend = scheduleData.legend;
 
                 const title = enrollmentData.title;                
 
@@ -44,7 +45,8 @@ const YearlyStatusChart = () => {
                     labels: labels,
                     datasets: [
                         {
-                            label: enrollmentLegend,
+                            // label: enrollmentLegend,
+                            label: "Total Trainees",
                             data: enrollmentCounts,
                             backgroundColor: "rgba(75, 192, 192, 0.2)",
                             borderColor: "rgba(75, 192, 192, 1)",
@@ -52,7 +54,8 @@ const YearlyStatusChart = () => {
 
                         },
                         {
-                            label: scheduleLegend,
+                            // label: scheduleLegend,
+                            label: "Total Sessions",
                             data: scheduleCounts,
                             backgroundColor: "rgba(255, 99, 132, 0.2)",
                             borderColor: "rgba(255, 99, 132, 1)",

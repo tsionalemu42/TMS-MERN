@@ -17,8 +17,8 @@ const ScheduleList = () => {
     fetchTrainingCenters();
   }, []);
 
-   // Function to determine schedule status
-   const determineScheduleStatus = (schedule) => {
+  // Function to determine schedule status
+  const determineScheduleStatus = (schedule) => {
     const currentDate = new Date();
     const startDate = new Date(schedule.start_date_gc);
     const endDate = new Date(schedule.end_date_gc);
@@ -27,6 +27,7 @@ const ScheduleList = () => {
     if (currentDate >= startDate && currentDate <= endDate) return "In Progress";
     else if (startDate && currentDate > endDate) return "Completed";
     
+
   };
 
     // Fetch schedules from API and update status dynamically
@@ -65,11 +66,10 @@ const ScheduleList = () => {
       console.error("Error updating schedule status in database:", error);
     }
   };
-   // Ensure schedule status is updated in the backend on page load
-   useEffect(() => {
+  // Ensure schedule status is updated in the backend on page load
+  useEffect(() => {
     schedules.forEach(updateScheduleStatusInDB);
   }, [schedules]);
-
 
   // Format trainer names
   const formatTrainerNames = (trainers) => {
@@ -96,7 +96,13 @@ const ScheduleList = () => {
           for (const floor of building.floors) {
             for (const room of floor.rooms) {
               if (room._id === roomId) {
-                return `${center.locationName} - ${building.buildingName} - Floor ${floor.floorNumber} - Room ${room.roomNumber} (Capacity: ${room.capacity}, Available: ${room.available ? "Yes" : "No"})`;
+                return `${center.locationName} - ${
+                  building.buildingName
+                } - Floor ${floor.floorNumber} - Room ${
+                  room.roomNumber
+                } (Capacity: ${room.capacity}, Available: ${
+                  room.available ? "Yes" : "No"
+                })`;
               }
             }
           }
@@ -118,8 +124,10 @@ const ScheduleList = () => {
     try {
       if (window.confirm("Are you sure you want to delete this schedule?")) {
         // Check if the schedule is occupied
-        const checkResponse = await axios.get(`/api/enrollments/check-schedule/${scheduleId}`);
-        
+        const checkResponse = await axios.get(
+          `/api/enrollments/check-schedule/${scheduleId}`
+        );
+
         if (checkResponse.status === 200) {
           // Proceed to delete
           await axios.delete(`/api/schedules/${scheduleId}`);
@@ -137,8 +145,7 @@ const ScheduleList = () => {
     }
   };
 
-  
- 
+
   return (
     <div className="card-body">
     {errorMessage && <div className="alert alert-danger">{errorMessage}</div>}
@@ -202,16 +209,26 @@ const ScheduleList = () => {
                   <td>{schedule.schedule_name}</td>
                   <td>{schedule.start_date_ec}</td>
                   <td>{schedule.end_date_ec}</td>
-                  <td>{new Date(schedule.start_date_gc).toLocaleDateString('en-US', {
-                    month: "2-digit",
-                    day: "2-digit",
-                    year: "numeric",
-                  })}</td>
-                  <td>{new Date(schedule.end_date_gc).toLocaleDateString('en-US', {
-                    month: "2-digit",
-                    day: "2-digit",
-                    year: "numeric",
-                  })}</td>
+                  <td>
+                    {new Date(schedule.start_date_gc).toLocaleDateString(
+                      "en-US",
+                      {
+                        month: "2-digit",
+                        day: "2-digit",
+                        year: "numeric",
+                      }
+                    )}
+                  </td>
+                  <td>
+                    {new Date(schedule.end_date_gc).toLocaleDateString(
+                      "en-US",
+                      {
+                        month: "2-digit",
+                        day: "2-digit",
+                        year: "numeric",
+                      }
+                    )}
+                  </td>
                   <td>{schedule.role_id?.role_name || "N/A"}</td>
                   <td>{formatTrainerNames(schedule.trainer_id)}</td>
                   <td>{getRoomDetails(schedule.room_id)}</td>
@@ -237,11 +254,27 @@ const ScheduleList = () => {
         </tbody>
       </table>
 
-  
+
+//       {/* {currentSchedule && (
+//         <UpdateSchedule
+//           currentSchedule={currentSchedule}
+//           onUpdate={fetchSchedules}
+//           setCurrentSchedule={setCurrentSchedule}
+//         />
+//       )} */}
+
+//       {currentSchedule && (
+//         <UpdateSchedule
+//           currentSchedule={currentSchedule}
+//           onUpdate={() => {
+//             fetchSchedules(); // Refresh the schedule list after an update
+//             setCurrentSchedule(null); // Close the update form
+//           }}
+//           setCurrentSchedule={setCurrentSchedule}
+//         />
+//       )}
     </div>
   );
 };
 
 export default ScheduleList;
-
-

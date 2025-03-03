@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Col, Card } from "react-bootstrap";
+import { Card } from "react-bootstrap";
 import { Line } from "react-chartjs-2";
 import { Chart as ChartJS, CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend, PointElement, LineElement } from "chart.js";
 import axios from "axios";
@@ -32,29 +32,32 @@ const AnnualProgressChart = () => {
     
             // Define the month index mapping
             const monthIndexMapping = {
-                "January": 1,
-                "February": 2,
-                "March": 3,
-                "April": 4,
-                "May": 5,
-                "June": 6,
-                "July": 7,
-                "August": 8,
-                "September": 9,
-                "October": 10,
-                "November": 11,
-                "December": 12,
+                "Hamle": 1,
+                "Nehase": 2,
+                "Pagume": 3,
+                "Meskerem": 4,
+                "Tikimt": 5,
+                "Hidar": 6,
+                "Tahisas": 7,
+                "Tir": 8,
+                "Yekatit": 9,
+                "Megabit": 10,
+                "Miazia": 11,
+                "Ginbot": 12,
+                "Sene": 13,
             };
     
             // Initialize all months with `null` instead of `0`
             const allMonths = [
-                "January", "February", "March", "April", "May", "June",
-                "July", "August", "September", "October", "November", "December"
+                "Hamle", "Nehase", "Pagume", "Meskerem", "Tikimt", "Hidar", "Tahisas",
+                "Tir", "Yekatit", "Megabit", "Miazia", "Ginbot", "Sene"
             ];
     
             // Create the counts array with `null` for months after the provided data
-            let monthlyCounts = new Array(12).fill(null);
-    
+            let monthlyCounts = new Array(13).fill(0);
+            const currentMonthIndex = response.data.currentMonthIndex; // Get from API
+            console.log("Current Month Index:", currentMonthIndex);
+
             // Populate monthlyCounts based on the response data
             data.forEach(item => {
                 const monthIndex = monthIndexMapping[item.month] - 1; // Get 0-based index
@@ -62,12 +65,40 @@ const AnnualProgressChart = () => {
             });
     
             // Remove trailing null values to prevent drawing lines for months without data
-            const trimmedCounts = monthlyCounts.map((count, index) => {
-                if (data.find(d => d.month === allMonths[index])) {
-                    return count;
-                }
-                return null;
-            });
+            // Trim trailing null and zero values **AFTER** current month index
+            const trimmedCounts = monthlyCounts.slice(0, currentMonthIndex + 1); // Limit to current month
+
+            // Start trimming from the last month towards the first non-zero value
+            let lastValidIndex = trimmedCounts.length - 1;
+            while (lastValidIndex >= 0 && (trimmedCounts[lastValidIndex] === 0 || trimmedCounts[lastValidIndex] === null)) {
+                lastValidIndex--;
+            }
+
+            // Keep only the necessary data
+            // const finalCounts = trimmedCounts.slice(0, lastValidIndex + 1).map((count, index) => {
+            //     return data.find(d => d.month === allMonths[index]) ? count : null;
+            // });
+
+            // console.log("currentMonthIndex", currentMonthIndex);
+            // // Remove trailing zero values from the last month until a non-zero value is found
+            // let trimmedCounts = monthlyCounts.slice(0, currentMonthIndex + 1); // Copy the original array
+            // for (let i = trimmedCounts.length - 1; i >= 0; i--) {
+            //     if (trimmedCounts[i] !== 0) {
+            //         break; // Stop trimming when a non-zero value is found
+            //     }
+            //     trimmedCounts[i] = null; // Set trailing zeros to null
+            // }
+            // Ensure we only include data up to the current Ethiopian month
+
+            // console.log("Original Monthly Counts:", monthlyCounts);
+            // console.log("Current Month Index:", currentMonthIndex);
+            // let trimmedCounts = monthlyCounts.slice(0, currentMonthIndex + 1);
+
+            // // Remove trailing zero values (only if they are at the end)
+            // while (trimmedCounts.length > 0 && trimmedCounts[trimmedCounts.length - 1] === 0) {
+            //     trimmedCounts.pop();
+            // }
+
     
             console.log("Trimmed Counts:", trimmedCounts);
     
