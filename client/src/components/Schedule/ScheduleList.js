@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { FaEdit, FaTrash } from "react-icons/fa";
 import UpdateSchedule from "./UpdateSchedule"; // Ensure the path is correct
+import AddSchedule from "./AddSchedule"; // Assuming you have an AddSchedule component
 
 const ScheduleList = () => {
   const [schedules, setSchedules] = useState([]);
@@ -9,6 +10,7 @@ const ScheduleList = () => {
   const [currentSchedule, setCurrentSchedule] = useState(null);
   const [errorMessage, setErrorMessage] = useState("");
   const [filter, setFilter] = useState("");
+  //const [showAddSchedule, setShowAddSchedule] = useState(false);
 
   useEffect(() => {
     fetchSchedules();
@@ -18,25 +20,17 @@ const ScheduleList = () => {
   // Function to determine schedule status
   const determineScheduleStatus = (schedule) => {
     const currentDate = new Date();
-    const startDate = new Date(schedule.start_date);
-    const endDate = new Date(schedule.end_date);
+    const startDate = new Date(schedule.start_date_gc);
+    const endDate = new Date(schedule.end_date_gc);
 
     if (currentDate < startDate) return "Upcoming";
-    if (currentDate >= startDate && currentDate <= endDate)
-      return "In Progress";
-    return "Completed";
+    if (currentDate >= startDate && currentDate <= endDate) return "In Progress";
+    else if (startDate && currentDate > endDate) return "Completed";
+    
+
   };
 
-  // Fetch schedules from API
-  // const fetchSchedules = async () => {
-  //   try {
-  //     const response = await axios.get("/api/schedules");
-  //     setSchedules(response.data);
-  //   } catch (error) {
-  //     setErrorMessage("Error fetching schedules");
-  //   }
-  // };
-  // Fetch schedules from API and update status dynamically
+    // Fetch schedules from API and update status dynamically
   const fetchSchedules = async () => {
     try {
       const response = await axios.get("/api/schedules");
@@ -63,9 +57,11 @@ const ScheduleList = () => {
   const updateScheduleStatusInDB = async (schedule) => {
     try {
       const newStatus = determineScheduleStatus(schedule);
-      await axios.put(`/api/schedules/${schedule._id}/update-status`, {
+      await axios.patch(`/api/schedules/${schedule._id}/update-status`, {
         schedule_status: newStatus,
       });
+      //console.log(`Schedule ${schedule._id} status updated to ${newStatus}`);
+
     } catch (error) {
       console.error("Error updating schedule status in database:", error);
     }
@@ -149,11 +145,14 @@ const ScheduleList = () => {
     }
   };
 
+
   return (
     <div className="card-body">
-      <h5 className="mb-3">List of Schedules</h5>
-      {errorMessage && <div className="alert alert-danger">{errorMessage}</div>}
-      <div className="mb-3">
+    {errorMessage && <div className="alert alert-danger">{errorMessage}</div>}
+
+        {/* Display AddSchedule component ALWAYS */}
+      <AddSchedule onAdd={fetchSchedules} />
+          <div className="mb-3">
         <input
           type="text"
           className="form-control form-control-sm"
@@ -162,6 +161,17 @@ const ScheduleList = () => {
           onChange={(e) => setFilter(e.target.value)}
         />
       </div>
+      {currentSchedule && (
+  <UpdateSchedule
+    currentSchedule={currentSchedule}
+    onUpdate={() => {
+      fetchSchedules(); // Refresh the schedule list after an update
+      setCurrentSchedule(null); // Close the update form
+    }}
+    setCurrentSchedule={setCurrentSchedule}
+  />
+)}
+      <h5 className="mb-3">List of Schedules</h5>
       <table className="table table-bordered table-striped">
         <thead className="bg-primary text-white">
           <tr>
@@ -244,24 +254,25 @@ const ScheduleList = () => {
         </tbody>
       </table>
 
-      {/* {currentSchedule && (
-        <UpdateSchedule
-          currentSchedule={currentSchedule}
-          onUpdate={fetchSchedules}
-          setCurrentSchedule={setCurrentSchedule}
-        />
-      )} */}
 
-      {currentSchedule && (
-        <UpdateSchedule
-          currentSchedule={currentSchedule}
-          onUpdate={() => {
-            fetchSchedules(); // Refresh the schedule list after an update
-            setCurrentSchedule(null); // Close the update form
-          }}
-          setCurrentSchedule={setCurrentSchedule}
-        />
-      )}
+//       {/* {currentSchedule && (
+//         <UpdateSchedule
+//           currentSchedule={currentSchedule}
+//           onUpdate={fetchSchedules}
+//           setCurrentSchedule={setCurrentSchedule}
+//         />
+//       )} */}
+
+//       {currentSchedule && (
+//         <UpdateSchedule
+//           currentSchedule={currentSchedule}
+//           onUpdate={() => {
+//             fetchSchedules(); // Refresh the schedule list after an update
+//             setCurrentSchedule(null); // Close the update form
+//           }}
+//           setCurrentSchedule={setCurrentSchedule}
+//         />
+//       )}
     </div>
   );
 };
