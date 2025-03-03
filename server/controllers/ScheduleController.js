@@ -225,6 +225,7 @@ exports.updateSchedule = async (req, res) => {
     }
 
     const currentDateGc = new Date();
+    currentDateGc.setHours(0, 0, 0, 0);
     const startDateGc = start_date_gc ? new Date(start_date_gc) : null;
     const endDateGc = end_date_gc ? new Date(end_date_gc) : null;
 
