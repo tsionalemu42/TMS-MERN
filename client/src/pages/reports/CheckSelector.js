@@ -4,6 +4,8 @@ import RoleSelector from "../../components/Report/selectors/RoleSelector";
 import YearSelector from "../../components/Report/selectors/YearSelector";
 import EnrollmentStatusSelector from "../../components/Report/selectors/EnrollmentStatusSelector";
 import RequestStatusSelector from "../../components/Report/selectors/RequestStatusSelector";
+import UpcomingScheduleSelector from "../../components/Report/selectors/UpcomingScheduleSelector";
+import ReportBasisSelector from "../../components/Report/selectors/ReportBasisSelector";
 
 const TrainingsReport = () => {
   const [selectedOrgs, setSelectedOrgs] = useState([]);
@@ -13,6 +15,8 @@ const TrainingsReport = () => {
   const [selectedYear, setSelectedYear] = useState("");
   const [selectedEnrollmentStatus, setSelectedEnrollmentStatus] = useState("All");
   const [selectedRequestStatus, setSelectedRequestStatus] = useState("All");
+  const [selectedSchedule, setSelectedSchedule] = useState(0);
+  const [selectedReportBasis, setSelectedReportBasis] = useState([]);
 
 
     return (
@@ -54,7 +58,9 @@ const TrainingsReport = () => {
 
         <div>
           {/* Year Selector */}
-          <YearSelector selectedYear={selectedYear} setSelectedYear={setSelectedYear} />
+          <YearSelector 
+            selectedYear={selectedYear} 
+            setSelectedYear={setSelectedYear} />
 
           <p>
               <strong>Selected Year:</strong> {selectedYear}
@@ -64,7 +70,9 @@ const TrainingsReport = () => {
 
         <div>
           {/* Enrollment Selector */}
-          <EnrollmentStatusSelector selectedEnrollmentStatus={selectedEnrollmentStatus} setSelectedEnrollmentStatus={setSelectedEnrollmentStatus} />
+          <EnrollmentStatusSelector 
+            selectedEnrollmentStatus={selectedEnrollmentStatus} 
+            setSelectedEnrollmentStatus={setSelectedEnrollmentStatus} />
 
           <p>
               <strong>Selected Enrollement Status:</strong> {selectedEnrollmentStatus}
@@ -74,13 +82,38 @@ const TrainingsReport = () => {
 
         <div>
           {/* Request Selector */}
-          <RequestStatusSelector selectedRequestStatus={selectedRequestStatus} setSelectedRequestStatus={setSelectedRequestStatus} />
+          <RequestStatusSelector 
+            selectedRequestStatus={selectedRequestStatus} 
+            setSelectedRequestStatus={setSelectedRequestStatus} />
 
           <p>
               <strong>Selected Request Status:</strong> {selectedRequestStatus}
           </p>
 
         </div>
+
+
+        <div>
+          {/* Schedule Selector */}
+            <UpcomingScheduleSelector 
+              selectedSchedule={selectedSchedule} 
+              setSelectedSchedule={setSelectedSchedule} />
+            <p>
+                <strong>Selected Schedule:</strong> {selectedSchedule}
+            </p>
+        </div>
+
+        <div>
+          {/* Report Basis Selector */}
+            <ReportBasisSelector
+                selectedReportBasis={selectedReportBasis}
+                setSelectedReportBasis={setSelectedReportBasis}
+            />
+
+            <p>Selected Report Basis: {selectedReportBasis.join(", ") || "None"}</p>
+        
+        </div>
+
 
       </div>
     );

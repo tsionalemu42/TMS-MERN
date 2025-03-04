@@ -51,9 +51,28 @@ const getUniqueYears = async (req, res) => {
     }
 };
 
+const getUpcomingSchedules = async (req, res) => {
+    try {
+        const currentDate = new Date(); 
+
+        const schedules = await Schedule.find(
+            { end_date_ec: {$gte: currentDate.toISOString() } }, 
+            { _id: 1, schedule_name: 1 }
+        );
+
+        return res.status(200).json(schedules);
+    } catch (error) {
+        console.log("Error fetching upcoming schedules:", error);
+        return res.status(500).json(
+            { error: "Internal Server Error" }
+        );
+    }
+}
+
 module.exports = { 
     getAllOrganizations, 
     getAllRoles,
     getUniqueYears,
+    getUpcomingSchedules,
 
 };

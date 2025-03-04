@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 
 const EnrollmentStatusSelector = ({ selectedEnrollmentStatus, setSelectedEnrollmentStatus }) => {
-    const [status] = useState(["All", "Enrolled", "Completed", "Incomplete", "Canceled"]);
+    const [status] = useState(["All", "Upcoming", "Enrolled", "Completed", "Incomplete", "Canceled"]);
 
     return (
         <div style={{ marginBottom: "15px" }}>
