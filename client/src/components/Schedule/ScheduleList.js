@@ -236,7 +236,6 @@ const ScheduleList = () => {
           )}
         </tbody>
       </table>
-
   
     </div>
   );

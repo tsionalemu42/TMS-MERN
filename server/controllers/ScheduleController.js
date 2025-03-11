@@ -292,6 +292,7 @@ if (!forceSave && Array.isArray(trainer_id) && trainer_id.length > 0) {
         });
       }
     }
+
 const updatedScheduleName = await reconstructScheduleName({
       existingSchedule,
       role_id,
@@ -577,4 +578,3 @@ exports.get5YearSessionCount = async (req, res) => {
     });
   }
 };
-
