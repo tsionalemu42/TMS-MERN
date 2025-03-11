@@ -240,7 +240,7 @@ const AddSchedule = ({ onAdd }) => {
         const response = await axios.get("/api/schedules/nextNumber");
         const batchNumber = response.data.nextNumber;
     
-        const generatedName = `${etYear}${etMonth}-B${batchNumber}-${selectedRole.role_name}`;
+        const generatedName = `${etYear}-${String(etMonth).padStart(2, "0")}-B${batchNumber}-${selectedRole.role_name}`;
         const updatedScheduleData = {
           ...scheduleData,
           schedule_name: generatedName,
@@ -479,12 +479,31 @@ const AddSchedule = ({ onAdd }) => {
     //     }
     //   }
     // };
-  const handleMultiSelectChange = (e) => {
-    const { options } = e.target;
-    const selectedValues = Array.from(options)
-      .filter((option) => option.selected)
-      .map((option) => option.value);
-    setScheduleData((prev) => ({ ...prev, trainer_id: selectedValues }));
+  // const handleMultiSelectChange = (e) => {
+  //   const { options } = e.target;
+  //   const selectedValues = Array.from(options)
+  //     .filter((option) => option.selected)
+  //     .map((option) => option.value);
+  //   setScheduleData((prev) => ({ ...prev, trainer_id: selectedValues }));
+  // };
+
+  const handleMultiSelectChange = (value, field, isCheckbox = false) => {
+    setScheduleData((prev) => {
+      if (isCheckbox) {
+        // Handle checkboxes (room_id)
+        const updatedValues = prev[field].includes(value)
+          ? prev[field].filter((id) => id !== value) // Uncheck: remove value
+          : [...prev[field], value]; // Check: add value
+        return { ...prev, [field]: updatedValues };
+      } else {
+        // Handle multi-select dropdown (trainer_id)
+        const { options } = value.target;
+        const selectedValues = Array.from(options)
+          .filter((option) => option.selected)
+          .map((option) => option.value);
+        return { ...prev, [field]: selectedValues };
+      }
+    });
   };
 
  
@@ -670,12 +689,12 @@ const AddSchedule = ({ onAdd }) => {
   
   return (
     <form className="p-3">
-      <h5 className="mb-4">Add Schedule</h5>
+      <h5 className="mb-4" style={{fontWeight:"bold"}}>Add Schedule</h5>
       {errorMessage && <div className="alert alert-danger">{errorMessage}</div>}
 
       <div className="row">
         <div className="col-md-6 form-group mb-3">
-          <label htmlFor="schedule_name">Schedule Name</label>
+          <label htmlFor="schedule_name" style={{fontWeight:"bold"}} >Schedule Name</label>
           <input
             type="text"
             id="schedule_name"
@@ -687,7 +706,7 @@ const AddSchedule = ({ onAdd }) => {
         </div>
 
         <div className="col-md-6 form-group mb-3">
-          <label htmlFor="role_id">Role</label>
+          <label htmlFor="role_id" style={{fontWeight:"bold"}} >Role</label>
           <select
             id="role_id"
             name="role_id"
@@ -713,7 +732,7 @@ const AddSchedule = ({ onAdd }) => {
         <div className="col-md-6">
           <div className="row">
         <div className="col-md-auto">
-          <label htmlFor="start_date_ec">Start Date (EC)</label>
+          <label htmlFor="start_date_ec" style={{fontWeight:"bold"}} >Start Date (EC)</label>
           <div style={{ flex: "1", maxWidth: "170px", marginTop: "-5px" }}>             
             <EthiopianDatePicker 
               value={startDateEc}
@@ -733,7 +752,7 @@ const AddSchedule = ({ onAdd }) => {
           </div> 
         </div>
         <div className="col-md-auto">
-          <label htmlFor="end_date_ec">End Date (EC)</label>
+          <label htmlFor="end_date_ec" style={{fontWeight:"bold"}} >End Date (EC)</label>
           <div style={{ flex: "1", maxWidth: "170px", marginTop: "-5px" }}>             
             <EthiopianDatePicker 
               value={endDateEc}
@@ -759,7 +778,7 @@ const AddSchedule = ({ onAdd }) => {
         <div className="col-md-6">
           <div className="row">
         <div className="col-md-auto">
-          <label htmlFor="start_date_gc">Start Date (GC)</label>
+          <label htmlFor="start_date_gc" style={{fontWeight:"bold"}} >Start Date (GC)</label>
           <input
             type="date"
             id="start_date_gc"
@@ -773,7 +792,7 @@ const AddSchedule = ({ onAdd }) => {
         </div>
 
         <div className="col-md-auto">
-          <label htmlFor="end_date_gc">End Date (GC)</label>
+          <label htmlFor="end_date_gc" style={{fontWeight:"bold"}} >End Date (GC)</label>
           <input
             type="date"
             id="end_date_gc"
@@ -792,7 +811,7 @@ const AddSchedule = ({ onAdd }) => {
 
       
       <div className="row">
-        <div className="col-md-6 form-group mb-3">
+        {/* <div className="col-md-6 form-group mb-3">
           <label htmlFor="trainer_id">Trainers</label>
           <select
             id="trainer_id"
@@ -809,32 +828,33 @@ const AddSchedule = ({ onAdd }) => {
               </option>
             ))}
           </select>
-        </div>
-{/* 
-         <div className="col-md-6 form-group mb-3">
-          <label>Rooms</label>
-          <div
-            className="form-control"
-            style={{ maxHeight: "200px", overflowY: "auto" }}
-          >
-            {rooms.map((room) => (
-              <div key={room._id} className="form-check">
-                <input
-                  type="checkbox"
-                  id={`room-${room._id}`}
-                  className="form-check-input"
-                  checked={scheduleData.room_id.includes(room._id)}
-                  onChange={() => handleRoomToggle(room._id)}
-                />
-                <label htmlFor={`room-${room._id}`} className="form-check-label">
-                  {`${room.locationName} - ${room.buildingName} - Floor ${room.floorNumber} - Room ${room.roomNumber} (Capacity: ${room.capacity}, Available: ${room.available ? "Yes" : "No"})`}
-                </label>
-              </div>
-            ))}
-          </div>
         </div> */}
+        {/* Trainer Selection */}
 <div className="col-md-6 form-group mb-3">
-  <label>Rooms:</label>
+  <label htmlFor="trainer_id" style={{fontWeight:"bold"}} >Trainers</label>
+  <div id="trainer_id">
+    {trainers.map((trainer) => (
+      <div key={trainer._id} className="form-check">
+        <input
+          type="checkbox"
+          id={`trainer_${trainer._id}`}
+          name="trainer_id"
+          value={trainer._id}
+          checked={scheduleData.trainer_id.includes(trainer._id)}
+          onChange={() => handleMultiSelectChange(trainer._id, "trainer_id", true)} // ✅ Ensure correct argument
+          className="form-check-input"
+        />
+        <label htmlFor={`trainer_${trainer._id}`} className="form-check-label">
+          {trainer.first_name.en}
+        </label>
+      </div>
+    ))}
+  </div>
+</div>
+
+
+<div className="col-md-6 form-group mb-3">
+  <label style={{fontWeight:"bold"}}>Available Rooms:</label>
   {scheduleData.start_date_gc && scheduleData.end_date_gc ? (
     filteredRooms.length > 0 ? (
       filteredRooms.map((room) => (
@@ -849,7 +869,9 @@ const AddSchedule = ({ onAdd }) => {
             onChange={() => handleRoomToggle(room._id)}
           />
           <label htmlFor={`room-${room._id}`}>
-            {`${room.locationName} - ${room.buildingName} - Floor ${room.floorNumber} - Room ${room.roomNumber}`}
+            {/* {`${room.locationName} - ${room.buildingName} - Floor ${room.floorNumber} - Room ${room.roomNumber}`} */}
+            {`${room.locationName} - ${room.buildingName}- Room ${room.roomNumber} - Capacity: ${room.capacity}`}
+
           </label>
         </div>
       ))
@@ -857,7 +879,7 @@ const AddSchedule = ({ onAdd }) => {
       <p className="text-danger">No rooms available for this date range.</p>
     )
   ) : (
-    <p>Select start and end dates to view available rooms.</p>
+    <p style={{ fontStyle: 'italic' }}>Select start and end dates to view available rooms.</p>
   )}
 </div>
 
@@ -867,7 +889,7 @@ const AddSchedule = ({ onAdd }) => {
 
      <div className="row">
         <div className="col-md-6 form-group mb-3">
-          <label htmlFor="training_type">Training Type</label>
+          <label htmlFor="training_type" style={{fontWeight:"bold"}} >Training Type</label>
           <select
             id="training_type"
             name="training_type"
