@@ -9,27 +9,11 @@ const cron = require("node-cron");
 
 exports.createSchedule = async (req, res) => {
   try {
-    const {
-      start_date_ec,
-      end_date_ec,
-      start_date_gc,
-      end_date_gc,
-      trainer_id,
-      room_id,
-      forceSave,
-      ...scheduleData
-    } = req.body;
+    const { start_date_ec, end_date_ec, start_date_gc, end_date_gc, trainer_id, room_id, forceSave, ...scheduleData } = req.body;
 
     // Validate input
-    if (
-      !start_date_gc ||
-      !end_date_gc ||
-      isNaN(new Date(start_date_gc)) ||
-      isNaN(new Date(end_date_gc))
-    ) {
-      return res
-        .status(400)
-        .json({ message: "Invalid or missing start_date or end_date" });
+    if (!start_date_gc || !end_date_gc || isNaN(new Date(start_date_gc)) || isNaN(new Date(end_date_gc))) {
+      return res.status(400).json({ message: "Invalid or missing start_date or end_date" });
     }
 
     if (!room_id) {
@@ -39,11 +23,7 @@ exports.createSchedule = async (req, res) => {
     // Automatically set schedule_status
     const currentDate = new Date();
     let scheduleStatus = "Upcoming";
-
-    if (
-      currentDate > new Date(start_date_gc) &&
-      currentDate < new Date(end_date_gc)
-    ) {
+    if (currentDate > new Date(start_date_ec) && currentDate < new Date(end_date_ec)) {
       scheduleStatus = "In Progress";
     } else if (currentDate > new Date(end_date_ec)) {
       scheduleStatus = "Completed";
@@ -89,16 +69,13 @@ exports.createSchedule = async (req, res) => {
     });
 
     await newSchedule.save();
-    res
-      .status(201)
-      .json({ message: "Schedule created successfully", conflicting: false });
+    res.status(201).json({ message: "Schedule created successfully", conflicting: false });
   } catch (error) {
     console.error("Error creating schedule:", error);
-    res
-      .status(500)
-      .json({ message: "Error creating schedule", error: error.message });
+    res.status(500).json({ message: "Error creating schedule", error: error.message });
   }
 };
+
 
 exports.getScheduleCount = async (req, res) => {
   try {
@@ -113,6 +90,7 @@ exports.getScheduleCount = async (req, res) => {
     });
   }
 };
+
 
 exports.getNextScheduleNumber = async (req, res) => {
   try {
@@ -132,6 +110,10 @@ exports.getNextScheduleNumber = async (req, res) => {
     });
   }
 };
+
+
+
+
 
 exports.getAllSchedules = async (req, res) => {
   try {
@@ -157,11 +139,13 @@ exports.getAllSchedules = async (req, res) => {
 
     res.status(200).json(schedules);
   } catch (error) {
+
     res
       .status(500)
       .json({ message: "Error fetching schedules", error: error.message });
   }
 };
+
 
 exports.getScheduleById = async (req, res) => {
   try {
@@ -182,9 +166,7 @@ exports.getScheduleById = async (req, res) => {
     res.status(200).json(schedule);
   } catch (error) {
     console.error("Error fetching schedule:", error);
-    res
-      .status(500)
-      .json({ message: "Error fetching schedule", error: error.message });
+    res.status(500).json({ message: "Error fetching schedule", error: error.message });
   }
 };
 
@@ -195,6 +177,7 @@ const toEthiopianCalendar = (gcYear, gcMonth, gcDay = 1) => {
     gcMonth < 9 || (gcMonth === 9 && gcDay < 11) ? gcYear - 8 : gcYear - 7;
 
   const ethiopianMonth = ((gcMonth + 4) % 12) + 1;
+
   return { ethiopianYear, ethiopianMonth };
 };
 
@@ -218,57 +201,10 @@ const reconstructScheduleName = async ({ existingSchedule, role_id, startDateGc 
   // Convert Gregorian to Ethiopian
   const { ethiopianYear, ethiopianMonth } = toEthiopianCalendar(gcYear, gcMonth, gcDay);
 
-  const updatedYearMonth = `${ethiopianYear}${String(ethiopianMonth).padStart(2, "0")}`;
+  const updatedYearMonth = `${ethiopianYear}-${String(ethiopianMonth).padStart(2, "0")}`;
 
   return `${updatedYearMonth}-${preservedNumber}-${roleName}`;
 };
-
-//     // Fetch all room IDs already booked in the given date range
-//     const conflictingSchedules = await Schedule.find({
-//       _id: { $ne: schedule_id }, // Exclude the current schedule if editing
-//       $or: [
-//         {
-//           start_date_gc: { $lte: endDateGc },
-//           end_date_gc: { $gte: startDateGc },
-//         }, // Overlapping date range
-//       ],
-//     });
-
-//     const bookedRoomIds = conflictingSchedules.map((schedule) =>
-//       schedule.room_id?.toString()
-//     );
-
-//     // Fetch all training centers and filter available rooms
-//     const trainingCenters = await TrainingCenter.find();
-
-//     const availableRooms = trainingCenters.flatMap((center) =>
-//       (center.buildings || []).flatMap((building) =>
-//         (building.floors || []).flatMap((floor) =>
-//           (floor.rooms || [])
-//             .filter(
-//               (room) =>
-//                 room.available && !bookedRoomIds.includes(room._id?.toString())
-//             )
-//             .map((room) => ({
-//               ...room.toObject(),
-//               locationName: center.locationName || "Unknown Location",
-//               buildingName: building.buildingName || "Unknown Building",
-//               floorNumber: floor.floorNumber || "Unknown Floor",
-//             }))
-//         )
-//       )
-//     );
-
-//     // Return the filtered list of available rooms
-//     res.json(availableRooms);
-//   } catch (error) {
-//     console.error("Error fetching available rooms:", error.message, {
-//       stack: error.stack,
-//     });
-//     res.status(500).json({ error: "Failed to fetch available rooms." });
-//   }
-// };
-
 exports.updateSchedule = async (req, res) => {
   try {
     const { id } = req.params;
@@ -281,7 +217,6 @@ exports.updateSchedule = async (req, res) => {
       room_id,
       trainer_id,
       forceSave,
-      roomDetails,
       ...scheduleData
     } = req.body;
 
@@ -290,43 +225,57 @@ exports.updateSchedule = async (req, res) => {
     }
 
     const currentDateGc = new Date();
-    currentDateGc.setHours(0, 0, 0, 0);
+    currentDateGc.setHours(0, 0, 0, 0)
     const startDateGc = start_date_gc ? new Date(start_date_gc) : null;
     const endDateGc = end_date_gc ? new Date(end_date_gc) : null;
 
-    if (startDateGc && endDateGc) {
-      if (startDateGc < currentDateGc) {
-        return res
-          .status(400)
-          .json({ message: "Start date cannot be in the past." });
-      }
-      if (endDateGc < startDateGc) {
-        return res
-          .status(400)
-          .json({ message: "End date cannot be earlier than Start date." });
+    // if (startDateGc && endDateGc) {
+    //   if (startDateGc < currentDateGc) {
+    //     return res.status(400).json({ message: "Start date cannot be in the past." });
+    //   }
+    //   if (endDateGc < startDateGc) {
+    //     return res.status(400).json({ message: "End date cannot be earlier than Start date." });
+    //   }
+    // }
+     // 🟢 Find the existing schedule before checking the status
+     const existingSchedule = await Schedule.findById(id).populate("role_id", "role_name");
+     if (!existingSchedule) {
+       return res.status(404).json({ message: "Schedule not found." });
+     }
+    if (existingSchedule.schedule_status !== "In Progress") {
+      if (startDateGc && endDateGc) {
+        if (startDateGc < currentDateGc) {
+          return res.status(400).json({ message: "Start date cannot be in the past." });
+        }
+        if (endDateGc < startDateGc) {
+          return res.status(400).json({ message: "End date cannot be earlier than Start date." });
+        }
       }
     }
 
-    // Determine schedule status based on date ranges
-    let scheduleStatus = "Upcoming";
 
-    if (
-      startDateGc &&
-      currentDateGc > startDateGc &&
-      currentDateGc < endDateGc
-    ) {
-
+    // // Determine schedule status based on date ranges
+    // let scheduleStatus = "Upcoming";
+    // if (startDateGc && currentDateGc > startDateGc && currentDateGc < endDateGc) {
+    //   scheduleStatus = "In Progress";
+    // } else if (startDateGc && currentDateGc > endDateGc) {
+    //   scheduleStatus = "Completed";
+    // }
+    // 🟢 Determine the schedule status
+    let scheduleStatus = existingSchedule.schedule_status; // Keep the current status
+    if (startDateGc && currentDateGc > startDateGc && currentDateGc < endDateGc) {
       scheduleStatus = "In Progress";
     } else if (startDateGc && currentDateGc > endDateGc) {
       scheduleStatus = "Completed";
+    } else if (startDateGc && currentDateGc <= startDateGc) {
+      scheduleStatus = "Upcoming";
     }
 
-
-    // Find the existing schedule
-    const existingSchedule = await Schedule.findById(id).populate("role_id", "role_name");
-    if (!existingSchedule) {
-      return res.status(404).json({ message: "Schedule not found." });
-    }
+    // // Find the existing schedule
+    // const existingSchedule = await Schedule.findById(id).populate("role_id", "role_name");
+    // if (!existingSchedule) {
+    //   return res.status(404).json({ message: "Schedule not found." });
+    // }
 
   // 🟡 Trainer Conflict Check (Fixed)
 let conflictingTrainerNames = [];
@@ -365,19 +314,10 @@ if (!forceSave && Array.isArray(trainer_id) && trainer_id.length > 0) {
 
         return res.status(400).json({
           message: `The following rooms are already reserved during the specified date range: ${conflictingRoomDetails.join(", ")}.`,
-
         });
-
-//         if (conflictingSchedules.length > 0) {
-//           return res.status(400).json({
-//             message:
-//               "The selected room is already reserved during the specified date range.",
-//             conflictingSchedules,
-//           });
-        }
       }
+    }
 
-  }
 const updatedScheduleName = await reconstructScheduleName({
       existingSchedule,
       role_id,
@@ -396,6 +336,7 @@ const updatedScheduleName = await reconstructScheduleName({
       schedule_name: updatedScheduleName,
     };
 
+    
     // Update the schedule
     const updatedSchedule = await Schedule.findByIdAndUpdate(id, updatedData, {
       new: true,
@@ -467,6 +408,9 @@ exports.updateScheduleStatus = async (req, res) => {
 
 
 
+
+
+
 exports.deleteSchedule = async (req, res) => {
   try {
     const { id } = req.params;
@@ -498,6 +442,7 @@ exports.getScheduleInfo = async (req, res) => {
     res.status(500).json({ message: "Server error." });
   }
 };
+
 
 exports.getFilteredSchedules = async (req, res) => {
   try {
@@ -543,6 +488,7 @@ exports.getFilteredSchedules = async (req, res) => {
   }
 };
 
+
 exports.countActiveSessions = async (req, res) => {
   try {
     const currentDateStart = new Date();
@@ -553,18 +499,14 @@ exports.countActiveSessions = async (req, res) => {
 
     count = await Schedule.countDocuments({
       start_date_gc: { $lte: currentDateEnd },
-      end_date_gc: { $gte: currentDateStart },
+      end_date_gc: {$gte: currentDateStart},
     });
     res.status(200).json({ count });
-  } catch (error) {
-    console.error(
-      "Error counting active sessions from schedule controller:",
-      error
-    );
+  }catch (error) {
+    console.error('Error counting active sessions from schedule controller:', error);
     res.status(500).json({
       success: false,
-      message:
-        "An error occured while counting active sessions from schedule controller.",
+      message: 'An error occured while counting active sessions from schedule controller.',
       error: error.message,
     });
   }
@@ -581,36 +523,33 @@ exports.countActiveRooms = async (req, res) => {
     const result = await Schedule.aggregate([
       {
         $match: {
-          start_date_gc: { $lte: currentDateEnd },
-          end_date_gc: { $gte: currentDateStart },
-        },
+          start_date_gc: { $lte: currentDateEnd},
+          end_date_gc: {$gte: currentDateStart}
+        }
       },
       {
         $group: {
-          _id: "$room_id", // Group by unique room_id
-        },
+          _id: "$room_id"  // Group by unique room_id
+        }
       },
       {
-        $count: "totalDistinctRooms", // Count the number of unique groups
-      },
+        $count: "totalDistinctRooms"  // Count the number of unique groups
+      }
     ]);
 
     // Extracting count result
     const count = result.length > 0 ? result[0].totalDistinctRooms : 0;
     res.status(200).json({ count });
-  } catch (error) {
-    console.error(
-      "Error counting active rooms from schedule controller:",
-      error
-    );
+  }catch (error) {
+    console.error('Error counting active rooms from schedule controller:', error);
     res.status(500).json({
       success: false,
-      message:
-        "An error occured while counting active sessions from schedule controller.",
+      message: 'An error occured while counting active sessions from schedule controller.',
       error: error.message,
     });
   }
 };
+
 
 
 exports.get5YearSessionCount = async (req, res) => {
@@ -650,25 +589,18 @@ exports.get5YearSessionCount = async (req, res) => {
       return res.json({ success: true, data: [] });
     }
 
-
-    res.status(200).json({
-      success: true,
+    res.status(200).json({ 
+      success: true, 
       title: "Past 5 Years Status",
       legend: "Total Sessions",
       data: result,
     });
   } catch (error) {
-
-    console.error(
-      "Error fetching session counts from schedule controller:",
-      error
-    );
-    res.status(500).json({
-      success: false,
-      message:
-        "An error occured while fetching past 5 years status from schedule controller",
-      error: error.message,
+    console.error("Error fetching session counts from schedule controller:", error);
+    res.status(500).json({ 
+      success: false, 
+      message: "An error occurred while fetching past 5 years status from schedule controller",
+      error: error.message, 
     });
   }
 };
-

@@ -1,6 +1,7 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState ,useRef} from "react";
 import axios from "axios";
 import { FaEdit, FaTrash } from "react-icons/fa";
+import { Modal, Button} from "react-bootstrap"
 import UpdateSchedule from "./UpdateSchedule"; // Ensure the path is correct
 import AddSchedule from "./AddSchedule"; // Assuming you have an AddSchedule component
 
@@ -10,15 +11,21 @@ const ScheduleList = () => {
   const [currentSchedule, setCurrentSchedule] = useState(null);
   const [errorMessage, setErrorMessage] = useState("");
   const [filter, setFilter] = useState("");
-  //const [showAddSchedule, setShowAddSchedule] = useState(false);
+  const updateFormRef = useRef(null); // Create a ref to track the update form
+
+// Modal states for delete confirmation
+const [showConfirm, setShowConfirm] = useState(false);
+const [showSuccess, setShowSuccess] = useState(false);
+const [deleteScheduleId, setDeleteScheduleId] = useState(null);
+const [isDeleting, setIsDeleting] = useState(false);
 
   useEffect(() => {
     fetchSchedules();
     fetchTrainingCenters();
   }, []);
 
-  // Function to determine schedule status
-  const determineScheduleStatus = (schedule) => {
+   // Function to determine schedule status
+   const determineScheduleStatus = (schedule) => {
     const currentDate = new Date();
     const startDate = new Date(schedule.start_date_gc);
     const endDate = new Date(schedule.end_date_gc);
@@ -27,7 +34,6 @@ const ScheduleList = () => {
     if (currentDate >= startDate && currentDate <= endDate) return "In Progress";
     else if (startDate && currentDate > endDate) return "Completed";
     
-
   };
 
     // Fetch schedules from API and update status dynamically
@@ -66,10 +72,11 @@ const ScheduleList = () => {
       console.error("Error updating schedule status in database:", error);
     }
   };
-  // Ensure schedule status is updated in the backend on page load
-  useEffect(() => {
+   // Ensure schedule status is updated in the backend on page load
+   useEffect(() => {
     schedules.forEach(updateScheduleStatusInDB);
   }, [schedules]);
+
 
   // Format trainer names
   const formatTrainerNames = (trainers) => {
@@ -96,13 +103,9 @@ const ScheduleList = () => {
           for (const floor of building.floors) {
             for (const room of floor.rooms) {
               if (room._id === roomId) {
-                return `${center.locationName} - ${
-                  building.buildingName
-                } - Floor ${floor.floorNumber} - Room ${
-                  room.roomNumber
-                } (Capacity: ${room.capacity}, Available: ${
-                  room.available ? "Yes" : "No"
-                })`;
+                // return `${center.locationName} - ${building.buildingName} - Floor ${floor.floorNumber} - Room ${room.roomNumber} (Capacity: ${room.capacity}, Available: ${room.available ? "Yes" : "No"})`;
+                return `${center.locationName} - ${building.buildingName} - Room ${room.roomNumber} - Capacity: ${room.capacity}`;
+
               }
             }
           }
@@ -117,35 +120,60 @@ const ScheduleList = () => {
   // Edit schedule
   const handleEdit = (schedule) => {
     setCurrentSchedule(schedule);
+    // Scroll to the update form when clicking Edit
+    setTimeout(() => {
+      updateFormRef.current?.scrollIntoView({ behavior: "smooth" });
+    }, 100);
   };
 
-  // Delete schedule
-  const handleDelete = async (scheduleId) => {
-    try {
-      if (window.confirm("Are you sure you want to delete this schedule?")) {
-        // Check if the schedule is occupied
-        const checkResponse = await axios.get(
-          `/api/enrollments/check-schedule/${scheduleId}`
-        );
-
+    // Open delete confirmation modal
+    const handleDeleteClick = (scheduleId) => {
+      setDeleteScheduleId(scheduleId);
+      setShowConfirm(true);
+    };
+  
+    // Confirm and perform the delete operation
+    const confirmDelete = async () => {
+      if (!deleteScheduleId) return;
+      setIsDeleting(true);
+  
+      try {
+        const checkResponse = await axios.get(`/api/enrollments/check-schedule/${deleteScheduleId}`);
+  
         if (checkResponse.status === 200) {
-          // Proceed to delete
-          await axios.delete(`/api/schedules/${scheduleId}`);
-          alert("Schedule deleted successfully.");
+          await axios.delete(`/api/schedules/${deleteScheduleId}`);
+          // alert("Schedule deleted successfully.");
+          setShowSuccess(true);
           fetchSchedules();
+
         }
+      } catch (error) {
+        if (error.response && error.response.data.message) {
+          alert(error.response.data.message);
+        } else {
+          console.error("Error deleting schedule:", error);
+          alert("An error occurred while deleting the schedule.");
+        }
+      } finally {
+        setIsDeleting(false);
+        setShowConfirm(false);
+        setDeleteScheduleId(null);
       }
-    } catch (error) {
-      if (error.response && error.response.data.message) {
-        alert(error.response.data.message); // Display the backend message
-      } else {
-        console.error("Error deleting schedule:", error);
-        alert("An error occurred while deleting the schedule.");
-      }
-    }
-  };
-
-
+    };
+    const filteredSchedules = schedules.filter((schedule) => {
+      const values = [
+        schedule.schedule_name,
+        schedule.role_id?.role_name,
+        formatTrainerNames(schedule.trainer_id),
+        getRoomDetails(schedule.room_id),
+        schedule.training_type,
+        schedule.schedule_status,
+      ].join(" ").toLowerCase();
+  
+      return values.includes(filter.toLowerCase());
+    });
+  
+ 
   return (
     <div className="card-body">
     {errorMessage && <div className="alert alert-danger">{errorMessage}</div>}
@@ -156,37 +184,37 @@ const ScheduleList = () => {
         <input
           type="text"
           className="form-control form-control-sm"
-          placeholder="Filter schedules by name"
+          placeholder="Filter schedules"
           value={filter}
           onChange={(e) => setFilter(e.target.value)}
         />
       </div>
-      {currentSchedule && (
-  <UpdateSchedule
-    currentSchedule={currentSchedule}
-    onUpdate={() => {
-      fetchSchedules(); // Refresh the schedule list after an update
-      setCurrentSchedule(null); // Close the update form
-    }}
-    setCurrentSchedule={setCurrentSchedule}
-  />
-)}
+    {/* Update Form - Scroll Target */}
+   {currentSchedule && (
+        <div ref={updateFormRef}>
+          <UpdateSchedule
+            currentSchedule={currentSchedule}
+            onUpdate={() => {
+              fetchSchedules();
+              setCurrentSchedule(null);
+            }}
+            setCurrentSchedule={setCurrentSchedule}
+          />
+        </div>
+      )}
       <h5 className="mb-3">List of Schedules</h5>
       <table className="table table-bordered table-striped">
         <thead className="bg-primary text-white">
           <tr>
-            <th style={{ width: "5%" }}>#</th>
+            <th style={{ width: "3%" }}>#</th>
             <th>Schedule Name</th>
-            <th>Start Date (EC)</th>
-            <th>End Date (EC)</th>
-            <th>Start Date (GC)</th>
-            <th>End Date (GC)</th>
-            <th>Role</th>
+             <th style={{ width: "19%" }}>Training Date</th>
+             <th>Role</th>
             <th>Trainers</th>
-            <th>Room</th>
+            <th> Available Rooms </th>
             <th>Training Type</th>
             <th>Status</th>
-            <th style={{ width: "15%" }}>Actions</th>
+            <th style={{ width: "5%" }}>Actions</th>
           </tr>
         </thead>
         <tbody>
@@ -197,55 +225,29 @@ const ScheduleList = () => {
               </td>
             </tr>
           ) : (
-            schedules
-              .filter((schedule) =>
-                schedule.schedule_name
-                  .toLowerCase()
-                  .includes(filter.toLowerCase())
-              )
-              .map((schedule, index) => (
-                <tr key={schedule._id}>
+                 filteredSchedules.map((schedule, index) => (
+                 <tr key={schedule._id}>
                   <td>{index + 1}</td>
                   <td>{schedule.schedule_name}</td>
-                  <td>{schedule.start_date_ec}</td>
-                  <td>{schedule.end_date_ec}</td>
-                  <td>
-                    {new Date(schedule.start_date_gc).toLocaleDateString(
-                      "en-US",
-                      {
-                        month: "2-digit",
-                        day: "2-digit",
-                        year: "numeric",
-                      }
-                    )}
-                  </td>
-                  <td>
-                    {new Date(schedule.end_date_gc).toLocaleDateString(
-                      "en-US",
-                      {
-                        month: "2-digit",
-                        day: "2-digit",
-                        year: "numeric",
-                      }
-                    )}
-                  </td>
+                  <td>{schedule.start_date_ec}-{schedule.end_date_ec}</td>
                   <td>{schedule.role_id?.role_name || "N/A"}</td>
                   <td>{formatTrainerNames(schedule.trainer_id)}</td>
                   <td>{getRoomDetails(schedule.room_id)}</td>
                   <td>{schedule.training_type}</td>
                   <td>{schedule.schedule_status}</td>
                   <td>
-                    <FaEdit
-                      className="text-primary me-3"
-                      style={{ cursor: "pointer" }}
-                      title="Edit Schedule"
-                      onClick={() => handleEdit(schedule)}
-                    />
+                  <FaEdit
+                    className={`me-3 ${schedule.schedule_status === "Completed" ? "text-muted" : "text-primary"}`}
+                    style={{ cursor: schedule.schedule_status === "Completed" ? "not-allowed" : "pointer" }}
+                    title="Edit Schedule"
+                    onClick={() => schedule.schedule_status !== "Completed" && handleEdit(schedule)}
+                  />
                     <FaTrash
                       className="text-danger"
                       style={{ cursor: "pointer" }}
                       title="Delete Schedule"
-                      onClick={() => handleDelete(schedule._id)}
+                      // onClick={() => handleDelete(schedule._id)}
+                      onClick={() => handleDeleteClick(schedule._id)}
                     />
                   </td>
                 </tr>
@@ -254,27 +256,24 @@ const ScheduleList = () => {
         </tbody>
       </table>
 
+{/* Delete Confirmation Modal */}
+<Modal show={showConfirm} onHide={() => setShowConfirm(false)} centered>
+        <Modal.Header closeButton><Modal.Title>Confirm Deletion</Modal.Title></Modal.Header>
+        <Modal.Body>Are you sure you want to delete this schedule?</Modal.Body>
+        <Modal.Footer>
+          <Button variant="secondary" onClick={() => setShowConfirm(false)}>Cancel</Button>
+          <Button variant="danger" onClick={confirmDelete} disabled={isDeleting}>{isDeleting ? "Deleting..." : "Confirm"}</Button>
+        </Modal.Footer>
+      </Modal>
 
-//       {/* {currentSchedule && (
-//         <UpdateSchedule
-//           currentSchedule={currentSchedule}
-//           onUpdate={fetchSchedules}
-//           setCurrentSchedule={setCurrentSchedule}
-//         />
-//       )} */}
+      <Modal show={showSuccess} onHide={() => setShowSuccess(false)} centered>
+        <Modal.Header closeButton><Modal.Title>Success</Modal.Title></Modal.Header>
+        <Modal.Body>Schedule deleted successfully!</Modal.Body>
+      </Modal>
 
-//       {currentSchedule && (
-//         <UpdateSchedule
-//           currentSchedule={currentSchedule}
-//           onUpdate={() => {
-//             fetchSchedules(); // Refresh the schedule list after an update
-//             setCurrentSchedule(null); // Close the update form
-//           }}
-//           setCurrentSchedule={setCurrentSchedule}
-//         />
-//       )}
     </div>
   );
 };
 
 export default ScheduleList;
+

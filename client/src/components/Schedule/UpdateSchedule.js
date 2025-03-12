@@ -108,49 +108,6 @@ const UpdateSchedule = ({ currentSchedule, onUpdate, setCurrentSchedule }) => {
   const handleChange = (e) => {
     const { name, value } = e.target;
     setScheduleData((prev) => ({ ...prev, [name]: value }));
-
-//   const filterRooms = async (start_date_gc, end_date_gc) => {
-//     // Ensure valid dates are passed
-//     if (!start_date_gc || !end_date_gc) {
-//       setErrorMessage("Start date and end date are required to filter rooms.");
-
-//       return;
-//     }
-
-//     try {
-
-//       // Call the backend API with query parameters
-//       const response = await axios.get("/api/schedules/available-rooms", {
-//         params: {
-//           start_date_gc,
-//           end_date_gc,
-//           schedule_id: currentSchedule?._id, // Include schedule_id for edit scenarios
-//         },
-//       });
-//       const response_sch = await axios.get("/api/schedules", {
-//         params: { start_date_gc, end_date_gc },
-
-//       });
-//       const occupiedRoomIds = response_sch.data.flatMap((schedule) => schedule.room_id);
-
-//       const availableRooms = rooms.filter(
-//         (room) => !occupiedRoomIds.includes(room._id)
-//       );
-
-//       setFilteredRooms(availableRooms);
-//     } catch (error) {
-//       setErrorMessage("Error filtering rooms");
-//     }
-//   };
-  
-//   const handleChange = (e) => {
-//     const { name, value } = e.target;
-//     const updatedData = { ...scheduleData, [name]: value };
-//     setScheduleData(updatedData);
-  
-//     if (name === "start_date_gc" || name === "end_date_gc") {
-//       filterRooms(updatedData.start_date_gc, updatedData.end_date_gc);
-//     }
   };
 
   const handleMultiSelectChange = (value, field, isCheckbox = false) => {
@@ -293,38 +250,37 @@ const handleSubmit = async (e) => {
         setStartDateGc(dateGC);
 
         scheduleData.start_date_gc = dateGC;
-        if (dateGC) {
-          // Convert Gregorian date to Ethiopian date
-          const [gYear, gMonth, gDay] = dateGC.split("-");
-          // const { year: eYear, month: eMonth, day: eDay } = toEthiopian(
-          //   Number(gYear),
-          //   Number(gMonth),
-          //   Number(gDay)
-          // );
-          const [ eYear, eMonth, eDay ] = toEthiopian(
-            Number(gYear),
-            Number(gMonth),
-            Number(gDay)
-          );
-          // alert("gDay "+Number(gDay)+" gMonth "+Number(gMonth)+" gYear "+Number(gYear))
-          // alert("daye "+daye+" monthe "+monthe+" yeare "+yeare)
-          // alert("eDay "+eDay+" eMonth "+eMonth+" eYear "+eYear)
-      
-          // const [year, month, day] = toEthiopian(today.getFullYear(), today.getMonth() + 1, today.getDate());
-          
-          // Format Ethiopian date as "dd/mm/yyyy"
-          const formattedEthiopianDate = `${String(eDay).padStart(2, "0")}/${String(eMonth).padStart(2, "0")}/${eYear}`;
-      
-          // setRequestDateEc(formattedEthiopianDate);
-      
-          // alert(formattedEthiopianDate)
-          // Update Ethiopian date state
-          setStartDateEc(formattedEthiopianDate);
+    
+        // Convert Gregorian date to Ethiopian date
+        const [gYear, gMonth, gDay] = dateGC.split("-");
+        // const { year: eYear, month: eMonth, day: eDay } = toEthiopian(
+        //   Number(gYear),
+        //   Number(gMonth),
+        //   Number(gDay)
+        // );
+        const [ eYear, eMonth, eDay ] = toEthiopian(
+          Number(gYear),
+          Number(gMonth),
+          Number(gDay)
+        );
+        // alert("gDay "+Number(gDay)+" gMonth "+Number(gMonth)+" gYear "+Number(gYear))
+        // alert("daye "+daye+" monthe "+monthe+" yeare "+yeare)
+        // alert("eDay "+eDay+" eMonth "+eMonth+" eYear "+eYear)
+    
+        // const [year, month, day] = toEthiopian(today.getFullYear(), today.getMonth() + 1, today.getDate());
+        
+        // Format Ethiopian date as "dd/mm/yyyy"
+        const formattedEthiopianDate = `${String(eDay).padStart(2, "0")}/${String(eMonth).padStart(2, "0")}/${eYear}`;
+    
+        // setRequestDateEc(formattedEthiopianDate);
+    
+        // alert(formattedEthiopianDate)
+        // Update Ethiopian date state
+        setStartDateEc(formattedEthiopianDate);
 
-          scheduleData.start_date_ec = formattedEthiopianDate;
+        scheduleData.start_date_ec = formattedEthiopianDate;
 
-          handleChange(e);
-        }
+        handleChange(e);
       };
     
     
@@ -357,40 +313,34 @@ const handleSubmit = async (e) => {
         // setRequestDateGc(dateGC);
         // Update Gregorian date state
         setEndDateGc(dateGC);
-        
-//         scheduleData.end_date_gc = dateGC;
-//         const [gYear, gMonth, gDay] = dateGC.split("-");
-//         const [ eYear, eMonth, eDay ] = toEthiopian(
-//           Number(gYear),
-//           Number(gMonth),
-//           Number(gDay)
-//         );
-//         // Format Ethiopian date as "dd/mm/yyyy"
-//         const formattedEthiopianDate = `${String(eDay).padStart(2, "0")}/${String(eMonth).padStart(2, "0")}/${eYear}`;
-    
-//         // Update Ethiopian date state
-//         setEndDateEc(formattedEthiopianDate);
-//         scheduleData.end_date_ec = formattedEthiopianDate;
-//         handleChange(e);
-          
         scheduleData.end_date_gc = dateGC;
-      
-        if(dateGC) {
-          // Convert Gregorian date to Ethiopian date
-          const [gYear, gMonth, gDay] = dateGC.split("-");
-
-          const [ eYear, eMonth, eDay ] = toEthiopian(
-            Number(gYear),
-            Number(gMonth),
-            Number(gDay)
-          );
-          // Format Ethiopian date as "dd/mm/yyyy"
-          const formattedEthiopianDate = `${String(eDay).padStart(2, "0")}/${String(eMonth).padStart(2, "0")}/${eYear}`;
-          // Update Ethiopian date state
-          setEndDateEc(formattedEthiopianDate);
-          scheduleData.end_date_ec = formattedEthiopianDate;
-          handleChange(e);
-        }
+        // Convert Gregorian date to Ethiopian date
+        const [gYear, gMonth, gDay] = dateGC.split("-");
+        // const { year: eYear, month: eMonth, day: eDay } = toEthiopian(
+        //   Number(gYear),
+        //   Number(gMonth),
+        //   Number(gDay)
+        // );
+        const [ eYear, eMonth, eDay ] = toEthiopian(
+          Number(gYear),
+          Number(gMonth),
+          Number(gDay)
+        );
+        // alert("gDay "+Number(gDay)+" gMonth "+Number(gMonth)+" gYear "+Number(gYear))
+        // alert("daye "+daye+" monthe "+monthe+" yeare "+yeare)
+        // alert("eDay "+eDay+" eMonth "+eMonth+" eYear "+eYear)
+    
+        // const [year, month, day] = toEthiopian(today.getFullYear(), today.getMonth() + 1, today.getDate());
+        
+        // Format Ethiopian date as "dd/mm/yyyy"
+        const formattedEthiopianDate = `${String(eDay).padStart(2, "0")}/${String(eMonth).padStart(2, "0")}/${eYear}`;
+        // setRequestDateEc(formattedEthiopianDate);
+    
+        // alert(formattedEthiopianDate)
+        // Update Ethiopian date state
+        setEndDateEc(formattedEthiopianDate);
+        scheduleData.end_date_ec = formattedEthiopianDate;
+        handleChange(e);
       };
             return (
       <form onSubmit={handleSubmit} className="p-3">
@@ -516,26 +466,29 @@ const handleSubmit = async (e) => {
  
         {/* Trainer Selection */}
         <div className="row">
-          <div className="col-md-6 form-group mb-3">
-            <label htmlFor="trainer_id">Trainers</label>
-            <select
-              id="trainer_id"
-              name="trainer_id"
-              className="form-control"
-              multiple
-              value={scheduleData.trainer_id}
-              onChange={(e) => handleMultiSelectChange(e, "trainer_id")}
-            >
-              {trainers.map((trainer) => (
-                <option key={trainer._id} value={trainer._id}>
-                  {trainer.first_name.en}
-                </option>
-              ))}
-            </select>
-          </div>
-  
-          {/* Room Selection */}
-          <div className="col-md-6 form-group mb-3">
+  <div className="col-md-6 form-group mb-3">
+  <label htmlFor="trainer_id">Trainers</label>
+  <div id="trainer_id">
+    {trainers.map((trainer) => (
+      <div key={trainer._id} className="form-check">
+        <input
+          type="checkbox"
+          id={`trainer_${trainer._id}`}
+          name="trainer_id"
+          value={trainer._id}
+          checked={scheduleData.trainer_id.includes(trainer._id)}
+          onChange={() => handleMultiSelectChange(trainer._id, "trainer_id", true)} // ✅ Ensure correct argument
+          className="form-check-input"
+        />
+        <label htmlFor={`trainer_${trainer._id}`} className="form-check-label">
+          {trainer.first_name.en}
+        </label>
+      </div>
+    ))}
+  </div>
+</div>
+ {/* Room Selection */}
+ <div className="col-md-6 form-group mb-3">
   <label htmlFor="room_id">Rooms</label>
   {filteredRooms.map((room) => (
     <div key={room._id} className="form-check">
@@ -551,7 +504,9 @@ const handleSubmit = async (e) => {
 
       />
       <label htmlFor={room._id} className="form-check-label">
-        {`${room.locationName} - ${room.buildingName} - Floor ${room.floorNumber} - Room ${room.roomNumber} (Capacity: ${room.capacity}, Available: ${room.available ? "Yes" : "No"})`}
+        {/* {`${room.locationName} - ${room.buildingName} - Floor ${room.floorNumber} - Room ${room.roomNumber} (Capacity: ${room.capacity}, Available: ${room.available ? "Yes" : "No"})`} */}
+        {`${room.locationName} - ${room.buildingName} - Room ${room.roomNumber}-Capacity: ${room.capacity}`}
+
       </label>
     </div>
   ))}
@@ -561,6 +516,7 @@ const handleSubmit = async (e) => {
   
         {/* Training Type */}
         <div className="row">
+  
           <div className="col-md-6 form-group mb-3">
             <label htmlFor="training_type">Training Type</label>
             <select
