@@ -180,15 +180,7 @@ const [isDeleting, setIsDeleting] = useState(false);
 
         {/* Display AddSchedule component ALWAYS */}
       <AddSchedule onAdd={fetchSchedules} />
-          <div className="mb-3">
-        <input
-          type="text"
-          className="form-control form-control-sm"
-          placeholder="Filter schedules"
-          value={filter}
-          onChange={(e) => setFilter(e.target.value)}
-        />
-      </div>
+          
     {/* Update Form - Scroll Target */}
    {currentSchedule && (
         <div ref={updateFormRef}>
@@ -202,7 +194,17 @@ const [isDeleting, setIsDeleting] = useState(false);
           />
         </div>
       )}
+
       <h5 className="mb-3">List of Schedules</h5>
+      <div className="mb-3">
+        <input
+          type="text"
+          className="form-control form-control-sm"
+          placeholder="Filter schedules"
+          value={filter}
+          onChange={(e) => setFilter(e.target.value)}
+        />
+      </div>
       <table className="table table-bordered table-striped">
         <thead className="bg-primary text-white">
           <tr>
