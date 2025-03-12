@@ -29,3 +29,6 @@ const trainingCenterSchema = new mongoose.Schema({
 const TrainingCenter = mongoose.model("TrainingCenter", trainingCenterSchema);
 
 module.exports = TrainingCenter;
+
+
+

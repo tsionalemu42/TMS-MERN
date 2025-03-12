@@ -1,78 +1,20 @@
-// import React from "react";
-// import { BrowserRouter as Router, Route, Routes } from "react-router-dom";
-// import Menu from "./components/Menu";
-// import Header from "./components/Header";
-// import Footer from "./components/Footer";
 
-// import ModulePage from "./pages/ModulePage";
-// import OrganizationPage from "./pages/OrganizationPage";
-// import TraineePage from "./pages/TraineePage";
-// import RolePage from "./pages/RolePage";
-// import TrainerPage from "./pages/TrainerPage";
-// import TrainingCenterPage from "./pages/TrainingManagementPage";
-// import RequestPage from "./pages/RequestPage";
-// import SchedulePage from "./pages/SchedulePage";
-// import EnrollmentPage from "./pages/EnrollmentPage";
 
-// const App = () => {
-//   return (
-//     <Router>
-//       <div class = "wrapper">
-//         <Header />
-//         <div style={styles.body}>
-//           <Menu />
-//           <div style={styles.content}>
-//             <Routes>
-//               <Route path="/modules" element={<ModulePage />} />
-//               <Route path="/organizations" element={<OrganizationPage />} />
-//               <Route path="/trainees" element={<TraineePage />} />
-//               <Route path="/roles" element={<RolePage />} />
-//               <Route path="/trainers" element={<TrainerPage />} />
-//               <Route path="/trainingCenters" element={<TrainingCenterPage />} />
-//               <Route path="/requests" element={<RequestPage />} />
-//               <Route path="/schedules" element={<SchedulePage />} />
-//               <Route
-//                 path="/enrollments/:scheduleId"
-//                 element={<EnrollmentPage />}
-//               />
-//             </Routes>
-//           </div>
-//         </div>
-//         <Footer />
-//       </div>
-//     </Router>
-//   );
-// };
-
-<<<<<<< Updated upstream
-// const styles = {
-//   container: {
-//     display: "flex",
-//     flexDirection: "column",
-//     minHeight: "100vh",
-//   },
-//   body: {
-//     display: "flex",
-//     flex: 1,
-//   },
-//   content: {
-//     flex: 1,
-//     padding: "20px",
-//     marginLeft: "200px", // Matches the width of the sidebar
-//   },
-// };
-
-// export default App;
-
-import React from "react";
-import { BrowserRouter as Router, Route, Routes } from "react-router-dom";
+import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router-dom";
+import { useState, useEffect } from "react";
 import "bootstrap/dist/css/bootstrap.min.css";
 
-import Menu from "./components/Menu";
+
+// Importing Components
 import Header from "./components/Header";
 import Footer from "./components/Footer";
+import Menu from "./components/Menu";
 import Dashboard from "./components/Dashboard";
 
+// Importing Pages
+import Logout from "./pages/LoginPage/Logout";
+import Login from "./pages/LoginPage/Login";
+import Register from "./pages/LoginPage/Register";
 import ModulePage from "./pages/ModulePage";
 import OrganizationPage from "./pages/OrganizationPage";
 import TraineeAllPage from "./pages/TraineeAllPage";
@@ -82,76 +24,95 @@ import TrainingCenterPage from "./pages/TrainingManagementPage";
 import RequestPage from "./pages/RequestPage";
 import SchedulePage from "./pages/SchedulePage";
 import EnrollmentPage from "./pages/EnrollmentPage";
+import FormatPage from "./pages/FormatPage";
+import ConsolidateYearPage from "./pages/Report/ConsolidateYearPage";
+import ScheduleReportPage from "./pages/Report/ScheduleReportPage";
+
+import ConsolidateYearByPBPage from "./pages/Report/ConsolidateYearByPBPage";
+
+import TrainedListPage from "./pages/Report/TrainedListPage";
+
+import HomePage from "./pages/HomePage";
+
 
 const App = () => {
+  const [isAuthenticated, setIsAuthenticated] = useState(() => {
+    return !!sessionStorage.getItem("user"); // Check if user is logged in
+  });
+
+  useEffect(() => {
+    const handleStorageChange = () => {
+      setIsAuthenticated(!!sessionStorage.getItem("user"));
+    };
+    window.addEventListener("storage", handleStorageChange);
+    return () => window.removeEventListener("storage", handleStorageChange);
+  }, []);
+
   return (
     <Router>
+      {isAuthenticated && <Header setIsAuthenticated={setIsAuthenticated} />}
       <div className="d-flex flex-column min-vh-100">
-        {/* Header */}
-        <Header />
-
+        
         {/* Body */}
         <div className="d-flex flex-grow-1">
-          {/* Sidebar */}
-          <Menu />
+          
+          {/* Sidebar (Visible Only After Login) */}
+          {isAuthenticated && <Menu />}
 
           {/* Main Content */}
           <div
             className="flex-grow-1 p-4"
             style={{
-              marginLeft: "240px", // Matches the width of the sidebar
-              backgroundColor: "#f0f4f8", // Light blue-gray for a fresh and modern look
-              minHeight: "100%", // Ensures it stretches to full height
-              borderTop: "1px solid #dee2e6", // Subtle separation line
+              marginLeft: isAuthenticated ? "240px" : "0px",
+              backgroundColor: "#f0f4f8",
+              minHeight: "100%",
+              borderTop: "1px solid #dee2e6",
               borderBottom: "1px solid #dee2e6",
             }}
           >
             <Routes>
-              <Route path="/" element={<Dashboard />} />
-              <Route path="/modules" element={<ModulePage />} />
-              <Route path="/organizations" element={<OrganizationPage />} />
-              <Route path="/trainees" element={<TraineeAllPage />} />
-              <Route path="/roles" element={<RolePage />} />
-              <Route path="/trainers" element={<TrainerPage />} />
-              <Route path="/trainingCenters" element={<TrainingCenterPage />} />
-              <Route path="/requests" element={<RequestPage />} />
-              <Route path="/schedules" element={<SchedulePage />} />
-              <Route
-                path="/enrollments/:scheduleId"
-                element={<EnrollmentPage />}
-              />
+
+              {/* Authentication Routes */}
+              <Route path="/login" element={<Login setIsAuthenticated={setIsAuthenticated} />} />
+              <Route path="/register" element={<Register />} />
+
+              {/* Default Route - Redirect after login */}
+              <Route path="/" element={isAuthenticated ? <HomePage /> : <Navigate to="/login" />} />
+              {/* <Route path="/" element={isAuthenticated ? <Navigate to="/HomePage" /> : <Navigate to="/login" />} /> */}
+
+              {/* Protected Routes */}
+              {/* <Route path="/menu" element={isAuthenticated ? <Dashboard /> : <Navigate to="/login" />} /> */}
+              <Route path="/dashboard" element={isAuthenticated ? <Dashboard /> : <Navigate to="/login" />} />
+              <Route path="/modules" element={isAuthenticated ? <ModulePage /> : <Navigate to="/login" />} />
+              <Route path="/organizations" element={isAuthenticated ? <OrganizationPage /> : <Navigate to="/login" />} />
+              <Route path="/trainees" element={isAuthenticated ? <TraineeAllPage /> : <Navigate to="/login" />} />
+              <Route path="/roles" element={isAuthenticated ? <RolePage /> : <Navigate to="/login" />} />
+              <Route path="/trainers" element={isAuthenticated ? <TrainerPage /> : <Navigate to="/login" />} />
+              <Route path="/trainingCenters" element={isAuthenticated ? <TrainingCenterPage /> : <Navigate to="/login" />} />
+              <Route path="/requests" element={isAuthenticated ? <RequestPage /> : <Navigate to="/login" />} />
+              <Route path="/schedules" element={isAuthenticated ? <SchedulePage /> : <Navigate to="/login" />} />
+              <Route path="/enrollments/:scheduleId" element={isAuthenticated ? <EnrollmentPage /> : <Navigate to="/login" />} />
+              <Route path="/formats/:scheduleId" element={isAuthenticated ? <FormatPage /> : <Navigate to="/login" />} />
+              <Route path="/reportconsolidate" element={isAuthenticated ? <ConsolidateYearPage /> : <Navigate to="/login" />} />
+              <Route path="/reportschedule" element={isAuthenticated ? <ScheduleReportPage /> : <Navigate to="/login" />} /> 
+              <Route path="/reporttrained" element={isAuthenticated ? <TrainedListPage /> : <Navigate to="/login" />} />
+              <Route path="/ReportConsolidatePB" element={isAuthenticated ? <ConsolidateYearByPBPage /> : <Navigate to="/login" />} />
+              <Route path="/logout" element={<Logout setIsAuthenticated={setIsAuthenticated} />} />
+              {/* Catch-all Route */}
+              <Route path="*" element={<Navigate to={isAuthenticated ? "/" : "/login"} />} />
+
+
             </Routes>
           </div>
         </div>
 
         {/* Footer */}
-        <Footer />
+        {isAuthenticated && <Footer />}
       </div>
     </Router>
   );
-=======
-import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
-import ModulePage from './pages/ModulePage';
-import OrganizationPage from './pages/OrganizationPage';
-import TraineePage from './pages/TraineePage';
-import RolePage from './pages/RolePage';
-import LocationPage from './pages/LocationPage';
 
-const App = () => {
-    return (
-        <Router>
-            <div className="App">
-                <Routes>
-                    <Route path="/modules" element={<ModulePage />} />
-                    <Route path="/organizations" element={<OrganizationPage />} />
-                    <Route path="/trainees" element={<TraineePage />} />
-                    <Route path="/roles" element={<RolePage />} />
-                    <Route path="/locations" element={<LocationPage />} />
-                </Routes>
-            </div>
-        </Router>
-    );
->>>>>>> Stashed changes
 };
 
 export default App;
+

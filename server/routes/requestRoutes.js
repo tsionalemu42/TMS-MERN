@@ -18,4 +18,6 @@ router.delete("/:id/details/:detailId", requestController.deleteRequestDetail);
 //router.get("/filtered-trainees", requestController.getFilteredRequests);
 router.get("/filtered", requestController.getFilteredRequests);
 
+router.get("/dashboard/pended-trainees", requestController.countPendedTrainees);
+
 module.exports = router;

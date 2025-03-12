@@ -1,103 +1,10 @@
 // import React, { useEffect, useState } from "react";
 // import axios from "axios";
 // import styled from "styled-components";
+// import Modal from "react-modal";
 
-// // const TraineeScheduleHistory = ({ phone }) => {
-// //   const [traineeHistory, setTraineeHistory] = useState([]);
-// //   const [error, setError] = useState(null);
-// //   const [loading, setLoading] = useState(false);
-
-// //   useEffect(() => {
-// //     const fetchTraineeHistory = async () => {
-// //       setError(null);
-// //       setTraineeHistory([]);
-// //       setLoading(true);
-
-// //       try {
-// //         const response = await axios.get(`/api/trainees/phone/${phone}/schedules`);
-
-// //         setTraineeHistory(response.data.traineeHistory);
-// //       } catch (err) {
-// //         console.error("Error fetching trainee history:", err);
-// //         setError(
-// //           err.response?.data?.message ||
-// //             "Failed to fetch trainee schedule history. Please try again."
-// //         );
-// //       } finally {
-// //         setLoading(false);
-// //       }
-// //     };
-
-// //     if (phone) fetchTraineeHistory();
-// //   }, [phone]);
-
-// //   return (
-// //     <Container>
-// //       <h2>Trainee Schedule History</h2>
-// //       {loading && <p>Loading...</p>}
-// //       {error && <Error>{error}</Error>}
-
-// //       {traineeHistory.length > 0 && (
-// //         <Table>
-// //           <thead>
-// //             <tr>
-// //               <TableHeader>Full Name</TableHeader>
-// //               <TableHeader>Organization</TableHeader>
-// //               <TableHeader>Responsibility</TableHeader>
-// //               <TableHeader>Schedule Name</TableHeader>
-// //               <TableHeader>Role Name</TableHeader>
-// //               <TableHeader>Training Type</TableHeader>
-// //               <TableHeader>Start Date</TableHeader>
-// //               <TableHeader>End Date</TableHeader>
-// //               <TableHeader>Schedule Status</TableHeader>
-// //               <TableHeader>Status</TableHeader>
-// //               <TableHeader>Certificate Status</TableHeader>
-// //             </tr>
-// //           </thead>
-// //           <tbody>
-// //             {traineeHistory.map((history) => (
-// //               <TableRow key={history.enrollmentId}>
-// //                 <TableCell>
-// //                   {`${history.trainee.firstName} ${history.trainee.middleName} ${history.trainee.lastName}`}
-// //                 </TableCell>
-// //                 <TableCell>
-// //                   {history.jobDetails.length > 0
-// //                     ? history.jobDetails.map((job, index) => (
-// //                         <div key={index}>
-// //                           {job.organization ? job.organization.name : "N/A"}
-// //                         </div>
-// //                       ))
-// //                     : "No Organization"}
-// //                 </TableCell>
-// //                 <TableCell>
-// //                   {history.jobDetails.length > 0
-// //                     ? history.jobDetails.map((job, index) => (
-// //                         <div key={index}>{job.responsibility || "N/A"}</div>
-// //                       ))
-// //                     : "No Responsibility"}
-// //                 </TableCell>
-// //                 <TableCell>{history.scheduleName}</TableCell>
-// //                 <TableCell>{history.roleName}</TableCell>
-// //                 <TableCell>{history.trainingType}</TableCell>
-// //                 <TableCell>
-// //                   {new Date(history.startDate).toLocaleDateString()}
-// //                 </TableCell>
-// //                 <TableCell>
-// //                   {new Date(history.endDate).toLocaleDateString()}
-// //                 </TableCell>
-// //                 <TableCell>{history.scheduleStatus}</TableCell>
-// //                 <TableCell>{history.status}</TableCell>
-// //                 <TableCell>{history.certificateStatus}</TableCell>
-// //               </TableRow>
-// //             ))}
-// //           </tbody>
-// //         </Table>
-// //       )}
-// //     </Container>
-// //   );
-// // };
-
-// // Styled components for CSS-in-JS styling
+// // Ensure the app element is set for accessibility
+// Modal.setAppElement("#root"); // Make sure #root is your root element or adjust as needed
 
 // const TraineeScheduleHistory = ({ phone }) => {
 //   const [traineeHistory, setTraineeHistory] = useState([]);
@@ -114,7 +21,7 @@
 //         const response = await axios.get(
 //           `/api/trainees/phone/${phone}/schedules`
 //         );
-//         setTraineeHistory(response.data.traineeHistory);
+//         setTraineeHistory(response.data?.traineeHistory || []);
 //       } catch (err) {
 //         console.error("Error fetching trainee history:", err);
 //         setError(
@@ -133,9 +40,13 @@
 //     <Container>
 //       <h2>Trainee Schedule History</h2>
 //       {loading && <p>Loading...</p>}
-//       {error && <Error>{error}</Error>}
+//       {error && (
+//         <Error>
+//           {error} <button onClick={() => setError(null)}>Close</button>
+//         </Error>
+//       )}
 
-//       {traineeHistory.length > 0 && (
+//       {traineeHistory?.length > 0 ? (
 //         <Table>
 //           <thead>
 //             <tr>
@@ -153,43 +64,49 @@
 //             </tr>
 //           </thead>
 //           <tbody>
-//             {traineeHistory.map((history) => (
-//               <TableRow key={history.enrollmentId}>
-//                 <TableCell>
-//                   {`${history.trainee.firstName} ${history.trainee.middleName} ${history.trainee.lastName}`}
-//                 </TableCell>
-//                 <TableCell>
-//                   {history.jobDetails.length > 0
-//                     ? history.jobDetails.map((job, index) => (
-//                         <div key={index}>
-//                           {job.organization ? job.organization.name : "N/A"}
-//                         </div>
-//                       ))
-//                     : "No Organization"}
-//                 </TableCell>
-//                 <TableCell>
-//                   {history.jobDetails.length > 0
-//                     ? history.jobDetails.map((job, index) => (
-//                         <div key={index}>{job.responsibility || "N/A"}</div>
-//                       ))
-//                     : "No Responsibility"}
-//                 </TableCell>
-//                 <TableCell>{history.scheduleName}</TableCell>
-//                 <TableCell>{history.roleName}</TableCell>
-//                 <TableCell>{history.trainingType}</TableCell>
-//                 <TableCell>
-//                   {new Date(history.startDate).toLocaleDateString()}
-//                 </TableCell>
-//                 <TableCell>
-//                   {new Date(history.endDate).toLocaleDateString()}
-//                 </TableCell>
-//                 <TableCell>{history.scheduleStatus}</TableCell>
-//                 <TableCell>{history.status}</TableCell>
-//                 <TableCell>{history.certificateStatus}</TableCell>
-//               </TableRow>
-//             ))}
+//             {traineeHistory.map((history) => {
+//               const fullName = `${history.trainee?.firstName || "N/A"} ${
+//                 history.trainee?.middleName || ""
+//               } ${history.trainee?.lastName || ""}`;
+
+//               // Handle job details safely
+//               const jobDetails = history.jobDetails?.length
+//                 ? history.jobDetails.map((job, index) => (
+//                     <div key={index}>
+//                       <div>{job.organization?.name || "No Organization"}</div>
+//                       <div>{job.responsibility || "No Responsibility"}</div>
+//                     </div>
+//                   ))
+//                 : "No Job Details Available";
+
+//               return (
+//                 <TableRow key={history.enrollmentId}>
+//                   <TableCell>{fullName}</TableCell>
+//                   <TableCell>{jobDetails}</TableCell>
+//                   <TableCell>{jobDetails}</TableCell>
+//                   <TableCell>{history.scheduleName || "N/A"}</TableCell>
+//                   <TableCell>{history.roleName || "N/A"}</TableCell>
+//                   <TableCell>{history.trainingType || "N/A"}</TableCell>
+//                   <TableCell>
+//                     {history.startDate
+//                       ? new Date(history.startDate).toLocaleDateString()
+//                       : "N/A"}
+//                   </TableCell>
+//                   <TableCell>
+//                     {history.endDate
+//                       ? new Date(history.endDate).toLocaleDateString()
+//                       : "N/A"}
+//                   </TableCell>
+//                   <TableCell>{history.scheduleStatus || "N/A"}</TableCell>
+//                   <TableCell>{history.status || "N/A"}</TableCell>
+//                   <TableCell>{history.certificateStatus || "N/A"}</TableCell>
+//                 </TableRow>
+//               );
+//             })}
 //           </tbody>
 //         </Table>
+//       ) : (
+//         !loading && <p>No history available for this trainee.</p>
 //       )}
 //     </Container>
 //   );
@@ -199,10 +116,13 @@
 //   margin: 20px;
 // `;
 
-// const Error = styled.p`
+// const Error = styled.div`
 //   color: red;
 //   font-size: 14px;
 //   margin-top: 10px;
+//   display: flex;
+//   justify-content: space-between;
+//   align-items: center;
 // `;
 
 // const Table = styled.table`
@@ -236,9 +156,9 @@ import styled from "styled-components";
 import Modal from "react-modal";
 
 // Ensure the app element is set for accessibility
-Modal.setAppElement("#root"); // Make sure #root is your root element or adjust as needed
+Modal.setAppElement("#root");
 
-const TraineeScheduleHistory = ({ phone }) => {
+const TraineeScheduleHistory = ({ traineeId }) => {
   const [traineeHistory, setTraineeHistory] = useState([]);
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -248,10 +168,9 @@ const TraineeScheduleHistory = ({ phone }) => {
       setError(null);
       setTraineeHistory([]);
       setLoading(true);
-
       try {
         const response = await axios.get(
-          `/api/trainees/phone/${phone}/schedules`
+          `/api/trainees/schedule-history/${traineeId}`
         );
         setTraineeHistory(response.data?.traineeHistory || []);
       } catch (err) {
@@ -265,59 +184,47 @@ const TraineeScheduleHistory = ({ phone }) => {
       }
     };
 
-    if (phone) fetchTraineeHistory();
-  }, [phone]);
+    if (traineeId) fetchTraineeHistory();
+  }, [traineeId]);
 
   return (
-    <Container>
-      <h2>Trainee Schedule History</h2>
+    <HistoryContainer>
       {loading && <p>Loading...</p>}
-      {error && (
-        <Error>
-          {error} <button onClick={() => setError(null)}>Close</button>
-        </Error>
-      )}
-
-      {traineeHistory?.length > 0 ? (
-        <Table>
+      {error && <Error>{error}</Error>}
+      {traineeHistory.length > 0 ? (
+        <StyledTable>
           <thead>
             <tr>
-              <TableHeader>Full Name</TableHeader>
-              <TableHeader>Organization</TableHeader>
-              <TableHeader>Responsibility</TableHeader>
-              <TableHeader>Schedule Name</TableHeader>
-              <TableHeader>Role Name</TableHeader>
-              <TableHeader>Training Type</TableHeader>
-              <TableHeader>Start Date</TableHeader>
-              <TableHeader>End Date</TableHeader>
-              <TableHeader>Schedule Status</TableHeader>
-              <TableHeader>Status</TableHeader>
-              <TableHeader>Certificate Status</TableHeader>
+              <TableHeader style={{ width: "15%" }}>Full Name</TableHeader>
+              <TableHeader style={{ width: "15%" }}>Organization</TableHeader>
+              <TableHeader style={{ width: "15%" }}>Responsibility</TableHeader>
+              <TableHeader style={{ width: "15%" }}>Schedule Name</TableHeader>
+              <TableHeader style={{ width: "10%" }}>Training Type</TableHeader>
+              <TableHeader style={{ width: "10%" }}>Start Date</TableHeader>
+              <TableHeader style={{ width: "10%" }}>End Date</TableHeader>
+              <TableHeader style={{ width: "10%" }}>Status</TableHeader>
             </tr>
           </thead>
           <tbody>
             {traineeHistory.map((history) => {
               const fullName = `${history.trainee?.firstName || "N/A"} ${
                 history.trainee?.middleName || ""
-              } ${history.trainee?.lastName || ""}`;
-
-              // Handle job details safely
-              const jobDetails = history.jobDetails?.length
-                ? history.jobDetails.map((job, index) => (
-                    <div key={index}>
-                      <div>{job.organization?.name || "No Organization"}</div>
-                      <div>{job.responsibility || "No Responsibility"}</div>
-                    </div>
-                  ))
-                : "No Job Details Available";
+              } ${history.trainee?.lastName || ""}`.trim();
+              const organization =
+                history.jobDetails && history.jobDetails.length > 0
+                  ? history.jobDetails[0].organization?.name || "N/A"
+                  : "N/A";
+              const responsibility =
+                history.jobDetails && history.jobDetails.length > 0
+                  ? history.jobDetails[0].responsibility || "N/A"
+                  : "N/A";
 
               return (
                 <TableRow key={history.enrollmentId}>
                   <TableCell>{fullName}</TableCell>
-                  <TableCell>{jobDetails}</TableCell>
-                  <TableCell>{jobDetails}</TableCell>
+                  <TableCell>{organization}</TableCell>
+                  <TableCell>{responsibility}</TableCell>
                   <TableCell>{history.scheduleName || "N/A"}</TableCell>
-                  <TableCell>{history.roleName || "N/A"}</TableCell>
                   <TableCell>{history.trainingType || "N/A"}</TableCell>
                   <TableCell>
                     {history.startDate
@@ -329,45 +236,34 @@ const TraineeScheduleHistory = ({ phone }) => {
                       ? new Date(history.endDate).toLocaleDateString()
                       : "N/A"}
                   </TableCell>
-                  <TableCell>{history.scheduleStatus || "N/A"}</TableCell>
                   <TableCell>{history.status || "N/A"}</TableCell>
-                  <TableCell>{history.certificateStatus || "N/A"}</TableCell>
                 </TableRow>
               );
             })}
           </tbody>
-        </Table>
+        </StyledTable>
       ) : (
-        !loading && <p>No history available for this trainee.</p>
+        !loading && <p>No history available.</p>
       )}
-    </Container>
+    </HistoryContainer>
   );
 };
 
-const Container = styled.div`
-  margin: 20px;
+const HistoryContainer = styled.div`
+  padding: 20px;
 `;
 
-const Error = styled.div`
-  color: red;
-  font-size: 14px;
-  margin-top: 10px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-`;
-
-const Table = styled.table`
+const StyledTable = styled.table`
   width: 100%;
   border-collapse: collapse;
-  margin-top: 20px;
+  table-layout: fixed; /* Force fixed layout for consistent column widths */
 `;
 
 const TableHeader = styled.th`
-  padding: 12px;
-  text-align: left;
+  padding: 10px;
   border: 1px solid #ddd;
   background-color: #f4f4f4;
+  text-align: left;
 `;
 
 const TableRow = styled.tr`
@@ -375,9 +271,14 @@ const TableRow = styled.tr`
 `;
 
 const TableCell = styled.td`
-  padding: 12px;
-  text-align: left;
+  padding: 10px;
   border: 1px solid #ddd;
+  text-align: left;
+`;
+
+const Error = styled.div`
+  color: red;
+  margin-top: 10px;
 `;
 
 export default TraineeScheduleHistory;
