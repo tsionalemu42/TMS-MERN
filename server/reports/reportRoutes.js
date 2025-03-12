@@ -26,7 +26,7 @@ router.post("/trainings-report/pdf", async (req, res) => {
       return res.status(400).send("Criteria (selectedOrgs and selectedRoles) are required in the request body.");
     }
     const templatePath = path.join(__dirname, "templates", "report-template.ejs");
-    const headerImagePath = path.join(__dirname, 'header-img.png'); // Absolute path
+    const headerImagePath = path.join(__dirname, 'logo-mof.png'); // Absolute path
 
     // Convert to file:// URL
     const fileUrl = `file://${headerImagePath}`;
@@ -43,7 +43,7 @@ router.post("/trainings-report/pdf", async (req, res) => {
         reportUrl: req.headers.referer || "",
         headerImageUrl: fileUrl // adjust path as needed
       });
-      console.log(fileUrl); // Log the path to ensure it's correct
+    //   console.log(fileUrl); // Log the path to ensure it's correct
 
       // Launch Playwright to generate the PDF
       const browser = await chromium.launch();
@@ -52,7 +52,14 @@ router.post("/trainings-report/pdf", async (req, res) => {
       const pdfBuffer = await page.pdf({
         format: "A4",
         printBackground: true,
-        margin: { top: "20mm", right: "10mm", bottom: "20mm", left: "10mm" }
+        displayHeaderFooter: true,
+        // headerTemplate: `<div></div>`, // Empty header template (or customize as needed)
+        footerTemplate: `
+            <div style="font-size:10px; width:100%; display:flex; justify-content:space-between; padding: 10px 20px; ">
+                <span style="text-align:left;">Printed on: ${new Date().toLocaleString()} • Source: ${req.headers.referer || ""}</span>
+                <span style="text-align:right; margin-right:20px;">Page <span class="pageNumber">{{pageNumber}}</span> of <span class="totalPages">{{totalPages}}</span></span>
+            </div>`,
+        margin: { top: "5mm", right: "10mm", bottom: "25mm", left: "10mm" }
       });
       await browser.close();
   

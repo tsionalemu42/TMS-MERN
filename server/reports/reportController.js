@@ -93,6 +93,7 @@ const extractYearFromECDate = (ecDate) => {
     }
   
     const headerInfo = {
+      reportName: "Trainings Report",
       selectedOrganizations:
         selectedOrgs.length > 5 ? `${selectedOrgs.length} organizations selected` : "All",
       selectedRoles:
@@ -252,7 +253,7 @@ const extractYearFromECDate = (ecDate) => {
     }
   
     const reportResult = await Enrollment.aggregate(aggregationPipeline);
-  
+
     let responseData;
     if (selectedTrainingGroup && groupFieldMapping[selectedTrainingGroup]) {
       responseData = reportResult.map((group) => ({
@@ -261,6 +262,10 @@ const extractYearFromECDate = (ecDate) => {
       }));
     } else {
       responseData = reportResult;
+
+      responseData = [...responseData, ...responseData];
+      responseData = [...responseData, ...responseData];
+
     }
   
     return { header: headerInfo, data: responseData };

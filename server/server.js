@@ -76,15 +76,10 @@ app.use(cors({
 // );
 
 
-app.use(session({
-  secret: 'your_secret_key', 
-  resave: false,
-  saveUninitialized: false,
-  cookie: { secure: false, httpOnly: true }
-}));
-
 // Serve static files from the React app
 app.use(express.static(path.join(__dirname, 'client/build')));
+
+app.use(express.static(path.join(__dirname, 'client', 'public')));
 
 // Mount API routes
 app.use('/api', routes);
@@ -92,6 +87,23 @@ app.use('/api', routes);
 
 // Optionally serve static report templates (if you need to reference them directly)
 app.use('/reports', express.static(path.join(__dirname, "reports", "templates")));
+
+// Serve static files from the directory where your images are located
+// app.use(express.static(path.join(__dirname, 'public')));
+
+
+app.use(session({
+  secret: 'your_secret_key', 
+  resave: false,
+  saveUninitialized: false,
+  cookie: { secure: false, httpOnly: true }
+}));
+
+app.set('view engine', 'ejs');
+
+app.get('/report', (req, res) => {
+    res.render('report-template');
+});
 
 // Fallback route: Serve the React app's index.html for any unknown routes
 app.get("*", (req, res) => {
