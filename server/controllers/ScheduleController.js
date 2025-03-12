@@ -201,7 +201,7 @@ const reconstructScheduleName = async ({ existingSchedule, role_id, startDateGc 
   // Convert Gregorian to Ethiopian
   const { ethiopianYear, ethiopianMonth } = toEthiopianCalendar(gcYear, gcMonth, gcDay);
 
-  const updatedYearMonth = `${ethiopianYear}${String(ethiopianMonth).padStart(2, "0")}`;
+  const updatedYearMonth = `${ethiopianYear}-${String(ethiopianMonth).padStart(2, "0")}`;
 
   return `${updatedYearMonth}-${preservedNumber}-${roleName}`;
 };
@@ -229,28 +229,53 @@ exports.updateSchedule = async (req, res) => {
     const startDateGc = start_date_gc ? new Date(start_date_gc) : null;
     const endDateGc = end_date_gc ? new Date(end_date_gc) : null;
 
-    if (startDateGc && endDateGc) {
-      if (startDateGc < currentDateGc) {
-        return res.status(400).json({ message: "Start date cannot be in the past." });
-      }
-      if (endDateGc < startDateGc) {
-        return res.status(400).json({ message: "End date cannot be earlier than Start date." });
+    // if (startDateGc && endDateGc) {
+    //   if (startDateGc < currentDateGc) {
+    //     return res.status(400).json({ message: "Start date cannot be in the past." });
+    //   }
+    //   if (endDateGc < startDateGc) {
+    //     return res.status(400).json({ message: "End date cannot be earlier than Start date." });
+    //   }
+    // }
+     // 🟢 Find the existing schedule before checking the status
+     const existingSchedule = await Schedule.findById(id).populate("role_id", "role_name");
+     if (!existingSchedule) {
+       return res.status(404).json({ message: "Schedule not found." });
+     }
+    if (existingSchedule.schedule_status !== "In Progress") {
+      if (startDateGc && endDateGc) {
+        if (startDateGc < currentDateGc) {
+          return res.status(400).json({ message: "Start date cannot be in the past." });
+        }
+        if (endDateGc < startDateGc) {
+          return res.status(400).json({ message: "End date cannot be earlier than Start date." });
+        }
       }
     }
 
-    // Determine schedule status based on date ranges
-    let scheduleStatus = "Upcoming";
+
+    // // Determine schedule status based on date ranges
+    // let scheduleStatus = "Upcoming";
+    // if (startDateGc && currentDateGc > startDateGc && currentDateGc < endDateGc) {
+    //   scheduleStatus = "In Progress";
+    // } else if (startDateGc && currentDateGc > endDateGc) {
+    //   scheduleStatus = "Completed";
+    // }
+    // 🟢 Determine the schedule status
+    let scheduleStatus = existingSchedule.schedule_status; // Keep the current status
     if (startDateGc && currentDateGc > startDateGc && currentDateGc < endDateGc) {
       scheduleStatus = "In Progress";
     } else if (startDateGc && currentDateGc > endDateGc) {
       scheduleStatus = "Completed";
+    } else if (startDateGc && currentDateGc <= startDateGc) {
+      scheduleStatus = "Upcoming";
     }
 
-    // Find the existing schedule
-    const existingSchedule = await Schedule.findById(id).populate("role_id", "role_name");
-    if (!existingSchedule) {
-      return res.status(404).json({ message: "Schedule not found." });
-    }
+    // // Find the existing schedule
+    // const existingSchedule = await Schedule.findById(id).populate("role_id", "role_name");
+    // if (!existingSchedule) {
+    //   return res.status(404).json({ message: "Schedule not found." });
+    // }
 
   // 🟡 Trainer Conflict Check (Fixed)
 let conflictingTrainerNames = [];
@@ -311,6 +336,7 @@ const updatedScheduleName = await reconstructScheduleName({
       schedule_name: updatedScheduleName,
     };
 
+    
     // Update the schedule
     const updatedSchedule = await Schedule.findByIdAndUpdate(id, updatedData, {
       new: true,
