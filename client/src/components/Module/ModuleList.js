@@ -38,7 +38,7 @@ const ModuleList = ({ modules, onEditClick, onRefresh }) => {
       // Confirm deletion for unassigned modules
       if (window.confirm("Are you sure you want to delete this unassigned module?")) {
         await axios.delete(`/api/modules/${moduleId}`);
-        alert("Module deleted successfully.");
+        // alert("Module deleted successfully.");
         onRefresh(); // Refresh the list after deletion
       }
     } catch (error) {
