@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Training Report</title>
+  <style>
+    /* General styles */
+    body {
+      font-family: Arial, sans-serif;
+      margin: 20px;
+      color: #333;
+    }
+    /* Report heading styles */
+    .report-heading {
+        background-color: #003064; /* Blue background */
+        color: white;
+        display: flex;
+        align-items: center;
+        padding: 5px;
+        border-radius: 5px;
+    }
+
+    /* Logo stays at left */
+    .logo {
+        height: 50px; /* Adjust as needed */
+        margin-right: 15px;
+    }
+
+    /* Text container to stack text elements */
+    .heading-text {
+        display: flex;
+        flex-direction: column;
+    }
+
+    /* Each line takes full width */
+    .main-name, .org-name, .report-title {
+        display: block;
+        text-align: center;
+        font-weight: bold;
+        padding: 5px;
+    }
+
+    .main-name {
+        font-size: 22px;
+    }
+
+    .org-name {
+        font-size: 18px;
+    }
+
+    .report-title {
+        font-size: 16px;
+    }
+
+
+
+    /* Report header */
+    .report-header {
+      font-size: 14px;
+      margin: 20px 0;
+    }
+
+    /* Group styling: each group will have its own header */
+    .group {
+      margin-top: 30px;
+      page-break-inside: avoid;
+    }
+    
+    .group-header {
+      background-color: #f2f2f2;
+      padding: 10px;
+      border: 1px solid #ccc;
+      font-weight: bold;
+      font-size: 16px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+    }
+
+    th, td {
+      padding: 8px;
+      border: 1px solid #ccc;
+      text-align: left;
+      font-size: 12px;
+    }
+
+    th {
+      background-color: #eaeaea;
+    }
+
+    /* Print-specific styles */
+    @media print {
+      body {
+        margin: 0;
+        padding: 0;
+      }
+      .no-print {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Report Heading -->
+  <div class="report-heading">
+    <img src="http://localhost:3000/company-logo.png" alt="Company Logo" class="logo" />
+    
+    <!-- Wrapped text inside a container -->
+    <div class="heading-text">
+        <div class="main-name">The Federal Democratic Republic of Ethiopia</div>
+        <div class="org-name">Ministry of Finance, IBEX/IFMIS PMO</div>
+        <div class="report-title">Training Report</div>
+    </div>
+  </div>
+
+  <header>
+    <div class="report-header">
+      <p>Report Date: <%= printTimestamp %></p>
+      <p>
+        Criteria:
+        <% if (header) { %>
+          Year: <%= header.selectedYear %>,
+          Organizations: <%= header.selectedOrganizations %>,
+          Roles: <%= header.selectedRoles %>,
+          Enrollment Status: <%= header.selectedEnrollmentStatus %>,
+          Grouped By: <%= header.selectedTrainingGroup || 'None' %>
+        <% } else { %>
+          Not provided.
+        <% } %>
+      </p>
+    </div>
+  </header>
+
+  <div id="reportContent">
+    <% if (groups && groups.length) { %>
+      <% groups.forEach(function(group) { %>
+        <div class="group">
+          <div class="group-header">
+            <% if (header.selectedTrainingGroup) { %>
+              <%= header.selectedTrainingGroup.charAt(0).toUpperCase() + header.selectedTrainingGroup.slice(1) %>: <%= group.groupName %>
+            <% } else { %>
+              Group: <%= group.groupName %>
+            <% } %>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>Trainee Full Name</th>
+                <th>Organization</th>
+                <th>Role</th>
+                <th>Schedule Name</th>
+                <th>Training Date</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% group.data.forEach(function(entry) { %>
+                <tr>
+                  <td><%= entry.traineeFullName %></td>
+                  <td><%= entry.Organization %></td>
+                  <td><%= entry.role %></td>
+                  <td><%= entry.scheduleName %></td>
+                  <td><%= entry.trainingDate %></td>
+                  <td><%= entry.status %></td>
+                </tr>
+              <% }); %>
+            </tbody>
+          </table>
+        </div>
+      <% }); %>
+    <% } else if (data && data.length) { %>
+      <table>
+        <thead>
+          <tr>
+            <th>Trainee Full Name</th>
+            <th>Organization</th>
+            <th>Role</th>
+            <th>Schedule Name</th>
+            <th>Training Date</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% data.forEach(function(entry) { %>
+            <tr>
+              <td><%= entry.traineeFullName %></td>
+              <td><%= entry.organization %></td>
+              <td><%= entry.role %></td>
+              <td><%= entry.scheduleName %></td>
+              <td><%= entry.trainingDate %></td>
+              <td><%= entry.status %></td>
+            </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    <% } else { %>
+      <p>No data available</p>
+    <% } %>
+  </div>
+
+  <footer class="no-print">
+    <button onclick="window.print()">Print Report</button>
+  </footer>
+
+</body>
+</html>

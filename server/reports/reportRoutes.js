@@ -1,5 +1,9 @@
 const express = require("express");
-const { getAllOrganizations, getAllRoles, getUniqueYears, getUpcomingSchedules } = require("./reportController");
+const path = require("path");
+const ejs = require("ejs");
+const { chromium } = require("playwright");
+
+const { getAllOrganizations, getAllRoles, getUniqueYears, getUpcomingSchedules, getTrainingsReportData } = require("./reportController");
 
 const router = express.Router();
 
@@ -7,5 +11,62 @@ router.get("/organizations", getAllOrganizations);
 router.get("/roles", getAllRoles);
 router.get("/years", getUniqueYears);
 router.get("/upcoming-schedules", getUpcomingSchedules);
+// router.post("/trainings-report", generateTrainingsReport);
+
+// Optionally, you can remove or update the static template endpoint if it's not needed.
+// router.get("/report-template", (req, res) => {
+//   res.sendFile(path.join(__dirname, "templates", "report-template.ejs"));
+// });
+
+// PDF Generation Endpoint using EJS
+router.post("/trainings-report/pdf", async (req, res) => {
+    // Expect criteria in the request body (e.g., selectedOrgs, selectedRoles, etc.)
+    const criteria = req.body;
+    if (!criteria || !criteria.selectedOrgs || !criteria.selectedRoles) {
+      return res.status(400).send("Criteria (selectedOrgs and selectedRoles) are required in the request body.");
+    }
+    const templatePath = path.join(__dirname, "templates", "report-template.ejs");
+    const headerImagePath = path.join(__dirname, 'header-img.png'); // Absolute path
+
+    // Convert to file:// URL
+    const fileUrl = `file://${headerImagePath}`;
+
+    try {
+      // Fetch report data from MongoDB based on criteria
+      const reportData = await getTrainingsReportData(criteria);
+      // Render the EJS template with dynamic report data
+      const htmlContent = await ejs.renderFile(templatePath, {
+        header: reportData.header,
+        data: reportData.data,
+        groups: reportData.groups,
+        printTimestamp: new Date().toLocaleString(),
+        reportUrl: req.headers.referer || "",
+        headerImageUrl: fileUrl // adjust path as needed
+      });
+      console.log(fileUrl); // Log the path to ensure it's correct
+
+      // Launch Playwright to generate the PDF
+      const browser = await chromium.launch();
+      const page = await browser.newPage();
+      await page.setContent(htmlContent, { waitUntil: "networkidle" });
+      const pdfBuffer = await page.pdf({
+        format: "A4",
+        printBackground: true,
+        margin: { top: "20mm", right: "10mm", bottom: "20mm", left: "10mm" }
+      });
+      await browser.close();
+  
+      res.set({
+        "Content-Type": "application/pdf",
+        "Content-Disposition": 'attachment; filename="report.pdf"',
+        "Content-Length": pdfBuffer.length,
+      });
+      res.send(pdfBuffer);
+    } catch (error) {
+      console.error("Error generating PDF:", error);
+      res.status(500).send("Error generating PDF");
+    }
+  });
+  
 
 module.exports = router;

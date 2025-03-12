@@ -8,17 +8,53 @@ const mongoose = require('mongoose');
 const Counter = require('./models/Counter');
 const session = require("express-session"); // ✅ Add session
 //const MongoStore = require("connect-mongo"); // ✅ Store sessions in MongoDB
+// const { chromium } = require('playwright');
+const path = require('path');
+// const fs = require('fs');
 
 //const authRoutes = require("./routes/authRoutes"); //tsion added
 dotenv.config();
 const app = express();
 const PORT = process.env.PORT || 5000;
 
+// app.get('/generate-pdf', async (req, res) => {
+//   const browser = await chromium.launch();
+//   const page = await browser.newPage();
+// })
+
+// // Load the React app's HTML file
+// const filePath = path.join(__dirname, 'client/build', 'index.html');
+// const htmlContent = fs.readFileSync(filePath, 'utf8');
+
+// // Set the content of the page to the React app's HTML
+// await page.setContent(htmlContent, { waitUntil: 'networkidle' });
+
+// // Generate the PDF
+// const pdfBuffer = await page.pdf({
+//   format: 'A4',
+//   printBackground: true,
+//   margin: { top: '20mm', right: '10mm', bottom: '20mm', left: '10mm' }
+
+// });
+
+// await browser.close();
+
+// // Set the response headers and send the PDF
+// res.set({
+//   'Content-Type': 'application/pdf',
+//   'Content-Disposition': 'attachment; filename=report.pdf',
+//   'Content-Length': pdfBuffer.length
+// });
+
+// res.send(pdfBuffer);
+
 // Connect to MongoDB
 connectDB();
 
 // Middleware
 app.use(express.json()); // Parse JSON requests
+app.use(express.urlencoded({ extended: true }));
+
 app.use(cors({
   origin: "http://localhost:3000", // Adjust this to your frontend URL
   credentials: true, // ✅ Allow credentials (cookies, sessions)
@@ -39,6 +75,7 @@ app.use(cors({
 //   })
 // );
 
+
 app.use(session({
   secret: 'your_secret_key', 
   resave: false,
@@ -46,10 +83,20 @@ app.use(session({
   cookie: { secure: false, httpOnly: true }
 }));
 
-// Routes
+// Serve static files from the React app
+app.use(express.static(path.join(__dirname, 'client/build')));
+
+// Mount API routes
 app.use('/api', routes);
 //app.use('/api/auth',authRoutes)     //tsion added
 
+// Optionally serve static report templates (if you need to reference them directly)
+app.use('/reports', express.static(path.join(__dirname, "reports", "templates")));
+
+// Fallback route: Serve the React app's index.html for any unknown routes
+app.get("*", (req, res) => {
+  res.sendFile(path.join(__dirname, "client/build", "index.html"));
+});
 
 // Start the server
 app.listen(PORT, () => {
@@ -69,5 +116,6 @@ app.listen(PORT, () => {
 //     console.error("Error initializing counter:", error);
 //   }
 // };
+
 
 

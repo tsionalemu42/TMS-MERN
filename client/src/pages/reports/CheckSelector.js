@@ -6,6 +6,8 @@ import EnrollmentStatusSelector from "../../components/Report/selectors/Enrollme
 import RequestStatusSelector from "../../components/Report/selectors/RequestStatusSelector";
 import UpcomingScheduleSelector from "../../components/Report/selectors/UpcomingScheduleSelector";
 import ReportBasisSelector from "../../components/Report/selectors/ReportBasisSelector";
+import TrainingGroupSelector from "../../components/Report/selectors/TrainingGroupSelector";
+import ConsolidationGroupSelector from "../../components/Report/selectors/ConsolidationGroupSelector";
 
 const TrainingsReport = () => {
   const [selectedOrgs, setSelectedOrgs] = useState([]);
@@ -17,6 +19,8 @@ const TrainingsReport = () => {
   const [selectedRequestStatus, setSelectedRequestStatus] = useState("All");
   const [selectedSchedule, setSelectedSchedule] = useState(0);
   const [selectedReportBasis, setSelectedReportBasis] = useState([]);
+  const [selectedTrainingGroup, setSelectedTrainingGroup] = useState("");
+  const [selectedConsolidationGroup, setSelectedConsolidationGroup] = useState("");
 
 
     return (
@@ -29,7 +33,10 @@ const TrainingsReport = () => {
           <h4>Selectors For:</h4>
 
           {/* Pass total org count from OrganizationSelector */}
-          <OrganizationSelector selectedOrgs={selectedOrgs} setSelectedOrgs={setSelectedOrgs} setTotalOrgs={setTotalOrgs} />
+          <OrganizationSelector 
+            selectedOrgs={selectedOrgs} 
+            setSelectedOrgs={setSelectedOrgs} 
+            setTotalOrgs={setTotalOrgs} />
 
           <p>
               Selected Organizations:{" "}
@@ -44,7 +51,10 @@ const TrainingsReport = () => {
         <div>
 
           {/* Pass total org count from RoleSelector */}
-          <RoleSelector selectedRoles={selectedRoles} setSelectedRoles={setSelectedRoles} setTotalRoles={setTotalRoles} />
+          <RoleSelector 
+            selectedRoles={selectedRoles} 
+            setSelectedRoles={setSelectedRoles} 
+            setTotalRoles={setTotalRoles} />
 
           <p>
               Selected Roles:{" "}
@@ -109,9 +119,25 @@ const TrainingsReport = () => {
                 selectedReportBasis={selectedReportBasis}
                 setSelectedReportBasis={setSelectedReportBasis}
             />
-
             <p>Selected Report Basis: {selectedReportBasis.join(", ") || "None"}</p>
-        
+        </div>
+
+        <div>
+          {/* Report Basis Selector */}
+            <TrainingGroupSelector
+                selectedTrainingGroup={selectedTrainingGroup}
+                setSelectedTrainingGroup={setSelectedTrainingGroup}
+            />
+            <p>Selected Training Group: {selectedTrainingGroup || "None"}</p>
+        </div>
+
+        <div>
+          {/* Report Basis Selector */}
+            <ConsolidationGroupSelector
+                selectedConsolidationGroup={selectedConsolidationGroup}
+                setSelectedConsolidationGroup={setSelectedConsolidationGroup}
+            />
+            <p>Selected Training Group: {selectedConsolidationGroup || "None"}</p>
         </div>
 
 
