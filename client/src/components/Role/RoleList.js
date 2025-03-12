@@ -43,10 +43,10 @@ const RoleList = ({ roles, onEditClick, onDelete }) => {
     };
 
     const handleEditClick = (role) => {
-        if (!role.module_ids || role.module_ids.length === 0) {
-            alert('Please select at least one module before updating the role.');
-            return;
-        }
+        // if (!role.module_ids || role.module_ids.length === 0) {
+        //     alert('Please select at least one module before updating the role.');
+        //     return;
+        // }
         onEditClick(role); // Proceed to edit if validation passes
     };
 

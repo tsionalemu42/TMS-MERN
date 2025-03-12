@@ -263,43 +263,24 @@ const handleSubmit = async (e) => {
           Number(gMonth),
           Number(gDay)
         );
-        // alert("gDay "+Number(gDay)+" gMonth "+Number(gMonth)+" gYear "+Number(gYear))
-        // alert("daye "+daye+" monthe "+monthe+" yeare "+yeare)
-        // alert("eDay "+eDay+" eMonth "+eMonth+" eYear "+eYear)
-    
-        // const [year, month, day] = toEthiopian(today.getFullYear(), today.getMonth() + 1, today.getDate());
         
         // Format Ethiopian date as "dd/mm/yyyy"
         const formattedEthiopianDate = `${String(eDay).padStart(2, "0")}/${String(eMonth).padStart(2, "0")}/${eYear}`;
-    
-        // setRequestDateEc(formattedEthiopianDate);
-    
-        // alert(formattedEthiopianDate)
+
         // Update Ethiopian date state
         setStartDateEc(formattedEthiopianDate);
-
         scheduleData.start_date_ec = formattedEthiopianDate;
-
         handleChange(e);
-      };
-    
-    
+      };   
       
-      const handleEthiopianEndDateChange = (dateEC) => {
-        
+      const handleEthiopianEndDateChange = (dateEC) => {        
         const [ eDay, eMonth, eYear ] = dateEC.ethiopian.split("/");
         const formattedEthiopianDate = `${String(eDay).padStart(2, "0")}/${String(eMonth).padStart(2, "0")}/${eYear}`;
     
-        // alert(dateEC.ethiopian + " " + formattedEthiopianDate);
-        // setRequestDateEc(formattedEthiopianDate);
         setEndDateEc(formattedEthiopianDate);
-
-        scheduleData.end_date_ec = formattedEthiopianDate;
-    
+        scheduleData.end_date_ec = formattedEthiopianDate;    
         const [month, day, year] = dateEC.gregorian.split("/");
         const formattedGregorianDate = `${year}-${month.padStart(2, "0")}-${day.padStart(2, "0")}`;
-    
-        // setRequestDateGc(formattedGregorianDate);
     
         // Update the state
         setEndDateGc(formattedGregorianDate);
@@ -350,7 +331,7 @@ const handleSubmit = async (e) => {
         {/* Schedule Name */}
         <div className="row">
           <div className="col-md-6 form-group mb-3">
-            <label htmlFor="schedule_name">Schedule Name</label>
+            <label htmlFor="schedule_name" style={{fontWeight:"bold"}}>Schedule Name</label>
             <input
               type="text"
               id="schedule_name"
@@ -363,7 +344,7 @@ const handleSubmit = async (e) => {
   
           {/* Role Selection */}
           <div className="col-md-6 form-group mb-3">
-            <label htmlFor="role_id">Role</label>
+            <label htmlFor="role_id" style={{fontWeight:"bold"}}>Role</label>
             <select
               id="role_id"
               name="role_id"
@@ -386,7 +367,8 @@ const handleSubmit = async (e) => {
         <div className="col-md-6">
           <div className="row">
         <div className="col-md-auto">
-          <label htmlFor="start_date_ec">Start Date (EC)</label>
+
+          <label htmlFor="start_date_ec" style={{fontWeight:"bold"}}>Start Date (EC)</label>
           <div style={{ flex: "1", maxWidth: "170px", marginTop: "-5px" }}>             
             <EthiopianDatePicker 
               // value={startDateEc}
@@ -406,8 +388,9 @@ const handleSubmit = async (e) => {
             />
           </div> 
         </div>
-        <div className="col-md-auto">
-          <label htmlFor="end_date_ec">End Date (EC)</label>
+
+        <div className="col-md-auto" >
+          <label htmlFor="end_date_ec" style={{fontWeight:"bold"}}>End Date (EC)</label>
           <div style={{ flex: "1", maxWidth: "170px", marginTop: "-5px" }}>             
             <EthiopianDatePicker 
               // value={endDateEc}
@@ -433,7 +416,8 @@ const handleSubmit = async (e) => {
         <div className="col-md-6">
           <div className="row">
         <div className="col-md-auto">
-          <label htmlFor="start_date_gc">Start Date (GC)</label>
+
+          <label htmlFor="start_date_gc" style={{fontWeight:"bold"}}>Start Date (GC)</label>
           <input
             type="date"
             id="start_date_gc"
@@ -447,7 +431,8 @@ const handleSubmit = async (e) => {
         </div>
 
         <div className="col-md-auto">
-          <label htmlFor="end_date_gc">End Date (GC)</label>
+
+          <label htmlFor="end_date_gc" style={{fontWeight:"bold"}}>End Date (GC)</label>
           <input
             type="date"
             id="end_date_gc"
@@ -467,7 +452,8 @@ const handleSubmit = async (e) => {
         {/* Trainer Selection */}
         <div className="row">
   <div className="col-md-6 form-group mb-3">
-  <label htmlFor="trainer_id">Trainers</label>
+
+  <label htmlFor="trainer_id" style={{fontWeight:"bold"}}>Trainers</label>
   <div id="trainer_id">
     {trainers.map((trainer) => (
       <div key={trainer._id} className="form-check">
@@ -489,7 +475,8 @@ const handleSubmit = async (e) => {
 </div>
  {/* Room Selection */}
  <div className="col-md-6 form-group mb-3">
-  <label htmlFor="room_id">Rooms</label>
+
+  <label htmlFor="room_id" style={{fontWeight:"bold"}}>Available Rooms:</label>
   {filteredRooms.map((room) => (
     <div key={room._id} className="form-check">
       <input
@@ -518,7 +505,7 @@ const handleSubmit = async (e) => {
         <div className="row">
   
           <div className="col-md-6 form-group mb-3">
-            <label htmlFor="training_type">Training Type</label>
+            <label htmlFor="training_type" style={{fontWeight:"bold"}}>Training Type</label>
             <select
               id="training_type"
               name="training_type"
@@ -527,7 +514,7 @@ const handleSubmit = async (e) => {
               onChange={handleChange}
               required
             >
-              <option value="">Select Training Type</option>
+              <option value="" style={{fontWeight:"bold"}}>Select Training Type</option>
               {trainingTypes.map((type) => (
                 <option key={type} value={type}>
                   {type}
@@ -547,6 +534,4 @@ const handleSubmit = async (e) => {
   };
   
   export default UpdateSchedule;
-  
 
- 

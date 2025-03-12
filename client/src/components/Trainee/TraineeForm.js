@@ -381,7 +381,7 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
 
-const TraineeForm = ({ organization_id = "" }) => {
+const TraineeForm = ({ organization_id = "", onTraineeCreated }) => {
   const [trainee, setTrainee] = useState({
     first_name_en: "",
     first_name_am: "",
@@ -402,12 +402,6 @@ const TraineeForm = ({ organization_id = "" }) => {
   const [success, setSuccess] = useState(""); // Success message state
   const [error, setError] = useState(""); // Error state
   const [loading, setLoading] = useState(false); // Loading state
-
-  // useEffect(() => {
-  //   if (phone) {
-  //     setTrainee((prevTrainee) => ({ ...prevTrainee, phone }));
-  //   }
-  // }, [phone]);
 
   useEffect(() => {
     if (trainee.gender_en === "Male") {
@@ -434,13 +428,6 @@ const TraineeForm = ({ organization_id = "" }) => {
     newJobDetails[index] = { ...newJobDetails[index], [name]: value };
     setJobDetails(newJobDetails);
   };
-
-  // const handleAddJobDetail = () => {
-  //   setJobDetails([
-  //     ...jobDetails,
-  //     { organization_id: "", responsibility: "", description: "" },
-  //   ]);
-  // };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -475,7 +462,12 @@ const TraineeForm = ({ organization_id = "" }) => {
 
       const response = await axios.post("/api/trainees", payload);
 
-      // Success - Reset form and handle success logic
+      // If a new trainee object is returned and onTraineeCreated is provided, call it.
+      if (response.data && response.data.data && onTraineeCreated) {
+        onTraineeCreated(response.data.data);
+      }
+
+      // Reset the form fields after successful submission.
       setTrainee({
         first_name_en: "",
         first_name_am: "",
@@ -491,7 +483,6 @@ const TraineeForm = ({ organization_id = "" }) => {
         national_id: "",
       });
       setJobDetails([{ organization_id, responsibility: "", description: "" }]);
-
       setSuccess(response.data.message || "Trainee created successfully!");
     } catch (error) {
       if (error.response) {
@@ -674,13 +665,14 @@ const TraineeForm = ({ organization_id = "" }) => {
           </div>
           <div className="col-md-4 form-group mb-3">
             <label htmlFor="email" className="small">
-              Email
+              Email Address
             </label>
             <input
               type="email"
               id="email"
               name="email"
               className="form-control form-control-sm"
+              placeholder="Enter Email Address"
               value={trainee.email}
               onChange={handleChange}
             />
@@ -701,59 +693,68 @@ const TraineeForm = ({ organization_id = "" }) => {
         </div>
       </fieldset>
 
-      {/* Job Details Section */}
-      <legend
-        className="custom-legend"
-        style={{ color: "#005b96", fontWeight: "bold" }}
-      >
-        Job Details
-      </legend>
-      <fieldset className="border p-3 mb-4 custom-fieldset">
-        {jobDetails.map((job, index) => (
-          <div key={index} className="row">
+      <legend className="custom-legend">Job Details</legend>
+      {jobDetails.map((job, index) => (
+        <fieldset key={index} className="border p-3 mb-4 custom-fieldset">
+          <div className="row">
             <div className="col-md-4 form-group mb-3">
-              <label htmlFor={`responsibility-${index}`} className="small">
+              <label htmlFor="responsibility" className="small">
                 Responsibility
               </label>
               <input
                 type="text"
-                id={`responsibility-${index}`}
+                id="responsibility"
                 name="responsibility"
                 className="form-control form-control-sm"
+                placeholder="Enter Responsibility"
                 value={job.responsibility}
                 onChange={(e) => handleJobDetailChange(index, e)}
               />
             </div>
             <div className="col-md-4 form-group mb-3">
-              <label htmlFor={`description-${index}`} className="small">
+              <label htmlFor="description" className="small">
                 Description
               </label>
-              <input
-                type="text"
-                id={`description-${index}`}
+              <textarea
+                id="description"
                 name="description"
                 className="form-control form-control-sm"
+                placeholder="Enter Description"
                 value={job.description}
                 onChange={(e) => handleJobDetailChange(index, e)}
               />
             </div>
           </div>
-        ))}
-        <div className="form-group"></div>
-      </fieldset>
+        </fieldset>
+      ))}
 
-      {/* Submit Button */}
+      {/* Submit and Feedback */}
       <div className="form-group">
-        <button type="submit" className="btn btn-primary" disabled={loading}>
-          {loading ? "Saving..." : "Submit"}
-        </button>
+        {loading ? (
+          <button type="submit" className="btn btn-primary" disabled>
+            Submitting...
+          </button>
+        ) : (
+          <button type="submit" className="btn btn-primary">
+            Submit
+          </button>
+        )}
       </div>
 
-      {/* Success/Error Message */}
-      {success && <div className="alert alert-success">{success}</div>}
-      {error && <div className="alert alert-danger">{error}</div>}
+      {success && (
+        <div className="alert alert-success mt-3" role="alert">
+          {success}
+        </div>
+      )}
+
+      {error && (
+        <div className="alert alert-danger mt-3" role="alert">
+          {error}
+        </div>
+      )}
     </form>
   );
 };
 
 export default TraineeForm;
+

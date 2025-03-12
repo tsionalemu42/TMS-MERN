@@ -754,7 +754,7 @@ const getTopOrganizations = async (req, res) => {
         $project: {
           _id: 0,
           organization: {
-            $arrayElemAt: ["$organization_details.org_name_eng", 0],
+            $arrayElemAt: ["$organization_details.short_name_en", 0],
           },
           totalTrainees: 1,
         },
@@ -990,42 +990,111 @@ const getTopOrganizations = async (req, res) => {
 //   }
 // };
 
+// const getTraineesByFullName = async (req, res) => {
+//   try {
+//     const { name } = req.params;
+//     console.log("Searching for trainees by name:", name);
+
+//     const nameParts = name.trim().split(/\s+/);
+//     if (nameParts.length < 2) {
+//       return res.status(400).json({
+//         success: false,
+//         message: "Please provide at least first and last name.",
+//       });
+//     }
+
+//     let query = {};
+//     if (nameParts.length === 2) {
+//       query = {
+//         "first_name.en": new RegExp(`^${nameParts[0]}`, "i"),
+//         "last_name.en": new RegExp(`^${nameParts[1]}`, "i"),
+//       };
+//     } else if (nameParts.length === 3) {
+//       query = {
+//         "first_name.en": new RegExp(`^${nameParts[0]}`, "i"),
+//         "middle_name.en": new RegExp(`^${nameParts[1]}`, "i"),
+//         "last_name.en": new RegExp(`^${nameParts[2]}`, "i"),
+//       };
+//     }
+
+//     // Fetch trainees and populate organization details
+//     const trainees = await Trainee.find(query)
+//       .populate({
+//         path: "job_detail.organization_id", // Populate the organization_id in job_detail
+//         select: "org_name_eng", // Only select the org_name_eng field from Organization model
+//       })
+//       .lean(); // Convert Mongoose documents to plain objects
+
+//     console.log(trainees); // Debug log
+
+//     if (trainees.length === 0) {
+//       return res.status(404).json({
+//         success: false,
+//         message: "No trainees found matching the given name.",
+//       });
+//     }
+
+//     // Extract only the latest job detail for each trainee
+//     // and add a new field latestOrgId for easier UI comparison
+//     const formattedTrainees = trainees.map((trainee) => {
+//       const latestJob =
+//         trainee.job_detail && trainee.job_detail.length > 0
+//           ? trainee.job_detail.sort(
+//               (a, b) => new Date(b.createdAt) - new Date(a.createdAt)
+//             )[0]
+//           : null;
+//       return {
+//         ...trainee,
+//         job_detail: latestJob, // Replace job_detail array with the latest entry
+//         latestOrgId:
+//           latestJob && latestJob.organization_id
+//             ? latestJob.organization_id._id.toString()
+//             : null,
+//       };
+//     });
+
+//     return res.status(200).json({
+//       success: true,
+//       trainees: formattedTrainees,
+//     });
+//   } catch (error) {
+//     console.error("Error searching trainees by name:", error);
+//     res.status(500).json({
+//       success: false,
+//       message: "An error occurred while searching for trainees.",
+//     });
+//   }
+// };
+
 const getTraineesByFullName = async (req, res) => {
   try {
     const { name } = req.params;
     console.log("Searching for trainees by name:", name);
 
+    // Split the input into parts based on spaces
     const nameParts = name.trim().split(/\s+/);
-    if (nameParts.length < 2) {
-      return res.status(400).json({
-        success: false,
-        message: "Please provide at least first and last name.",
-      });
-    }
 
-    let query = {};
-    if (nameParts.length === 2) {
-      query = {
-        "first_name.en": new RegExp(`^${nameParts[0]}`, "i"),
-        "last_name.en": new RegExp(`^${nameParts[1]}`, "i"),
-      };
-    } else if (nameParts.length === 3) {
-      query = {
-        "first_name.en": new RegExp(`^${nameParts[0]}`, "i"),
-        "middle_name.en": new RegExp(`^${nameParts[1]}`, "i"),
-        "last_name.en": new RegExp(`^${nameParts[2]}`, "i"),
-      };
-    }
+    // Create regex patterns for each part to match the start of the name fields
+    const regexPatterns = nameParts.map((part) => new RegExp(`^${part}`, "i"));
+
+    // Build a query to match any of the name fields starting with the provided parts
+    const query = {
+      $or: [
+        { "first_name.en": { $in: regexPatterns } },
+        { "middle_name.en": { $in: regexPatterns } },
+        { "last_name.en": { $in: regexPatterns } },
+      ],
+    };
 
     // Fetch trainees and populate organization details
     const trainees = await Trainee.find(query)
       .populate({
-        path: "job_detail.organization_id", // Populate the organization_id in job_detail
-        select: "org_name_eng", // Only select the org_name_eng field from Organization model
+        path: "job_detail.organization_id",
+        select: "org_name_eng",
       })
-      .lean(); // Convert Mongoose documents to plain objects
+      .lean();
 
-    console.log(trainees); // Debug log
+    console.log(trainees);
 
     if (trainees.length === 0) {
       return res.status(404).json({
@@ -1035,7 +1104,6 @@ const getTraineesByFullName = async (req, res) => {
     }
 
     // Extract only the latest job detail for each trainee
-    // and add a new field latestOrgId for easier UI comparison
     const formattedTrainees = trainees.map((trainee) => {
       const latestJob =
         trainee.job_detail && trainee.job_detail.length > 0
@@ -1045,7 +1113,7 @@ const getTraineesByFullName = async (req, res) => {
           : null;
       return {
         ...trainee,
-        job_detail: latestJob, // Replace job_detail array with the latest entry
+        job_detail: latestJob,
         latestOrgId:
           latestJob && latestJob.organization_id
             ? latestJob.organization_id._id.toString()
@@ -1065,10 +1133,10 @@ const getTraineesByFullName = async (req, res) => {
     });
   }
 };
-// module.exports = { getTraineesByFullName };
+
+//module.exports = { getTraineesByFullName };
 
 // controllers/traineeController.js
-
 
 const addJobDetailToTrainee = async (req, res) => {
   const { traineeId } = req.params;
@@ -1185,7 +1253,9 @@ const getTraineesdeatilBytraineeId = async (req, res) => {
         endDate: schedule.end_date,
         scheduleStatus: schedule.schedule_status || "N/A",
         roleName: role.role_name || "N/A",
-        trainer: `${trainer.first_name || ""} ${trainer.middle_name || ""} ${trainer.last_name || ""}`.trim(),
+        trainer: `${trainer.first_name || ""} ${trainer.middle_name || ""} ${
+          trainer.last_name || ""
+        }`.trim(),
         trainee: {
           firstName: trainee.first_name.en,
           middleName: trainee.middle_name.en,
@@ -1230,5 +1300,5 @@ module.exports = {
   countTotalTrainees,
   getTopOrganizations,
   addJobDetailToTrainee,
-  getTraineesdeatilBytraineeId
+  getTraineesdeatilBytraineeId,
 };

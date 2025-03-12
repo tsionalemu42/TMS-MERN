@@ -6,8 +6,9 @@ const requestController = require("../controllers/RequestController");
 router.post("/", requestController.createRequest);
 router.get("/", requestController.getAllRequests);
 router.get("/:id", requestController.getRequestById);
-router.patch("/:id", requestController.updateRequest); // Changed to PATCH
-router.delete("/:id", requestController.deleteRequest);
+router.put("/:id", requestController.updateRequest); // Changed to PATCH
+//router.delete("/:id", requestController.deleteRequest);
+router.delete("/linked-request/:id", requestController.deleteRequest);
 
 // Request Details routes
 router.post("/:id/details", requestController.addRequestDetail);
