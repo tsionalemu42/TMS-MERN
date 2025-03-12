@@ -1,5 +1,5 @@
-import pandas as pd
-from pymongo import MongoClient
+import pandas as pd  # pip install pandas
+from pymongo import MongoClient  # pip install pymongo
 from datetime import datetime, timezone
 from time import time
 from bson import ObjectId

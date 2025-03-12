@@ -187,8 +187,8 @@ const reconstructScheduleName = async ({ existingSchedule, role_id, startDateGc 
   const preservedNumber = scheduleNameParts[1]; // Keep the original number
 
   const roleName = role_id
-    ? (await Role.findById(role_id)).role_name
-    : existingSchedule.role_id.role_name;
+    ? (await Role.findById(role_id)).short_name
+    : existingSchedule.role_id.short_name;
 
   if (!roleName) throw new Error("Role name not found.");
 
