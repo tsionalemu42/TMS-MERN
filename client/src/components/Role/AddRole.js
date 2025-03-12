@@ -1,97 +1,9 @@
-
-// import React, { useState, useEffect } from 'react';
-// import axios from 'axios';
-
-// const AddRole = ({ onAdd }) => {
-//     const [roleName, setRoleName] = useState('');
-//     const [modules, setModules] = useState([]); // To store modules from the API
-//     const [selectedModuleIds, setSelectedModuleIds] = useState([]); // To store selected module IDs
-
-//     useEffect(() => {
-//         const fetchModules = async () => {
-//             try {
-//                 const response = await axios.get('/api/modules'); // Assuming you have an endpoint to get modules
-//                 setModules(response.data);
-//             } catch (error) {
-//                 console.error('Error fetching modules:', error);
-//             }
-//         };
-//         fetchModules();
-//     }, []);
-
-//     const handleCheckboxChange = (moduleId) => {
-//         setSelectedModuleIds(prevState => 
-//             prevState.includes(moduleId) 
-//                 ? prevState.filter(id => id !== moduleId) 
-//                 : [...prevState, moduleId]
-//         );
-//     };
-
-//     const handleSubmit = async (e) => {
-//         e.preventDefault();
-//         const newRole = {
-//             role_name: roleName,
-//             module_ids: selectedModuleIds // Send selected module IDs as an array
-//         };
-
-//         try {
-//             await axios.post('/api/roles', newRole);
-//             onAdd(); // Trigger refresh
-//             alert('Role added successfully');
-//             // Reset the form
-//             setRoleName('');
-//             setSelectedModuleIds([]);
-//         } catch (error) {
-//             console.error('Error adding role:', error);
-//             alert('Failed to add role');
-//         }
-//     };
-
-//     return (
-//         <div>
-//                 <form onSubmit={handleSubmit}>
-//                 <div>
-//                     <br></br>
-//                     <label>Role Name:</label>
-//                     <input
-//                         type="text"
-//                         value={roleName}
-//                         onChange={(e) => setRoleName(e.target.value)}
-//                         required
-//                     />
-//                 </div>
-//                 <div>
-//                     <br></br>
-//                     <label><b>Select Modules:</b></label>
-//                     <div>
-//                         {modules.map(module => (
-//                             <div key={module._id}>
-//                                 <label>
-//                                     <input
-//                                         type="checkbox"
-                                        
-//                                         value={module._id}
-//                                         checked={selectedModuleIds.includes(module._id)}
-//                                         onChange={() => handleCheckboxChange(module._id)}
-//                                     />
-//                                     {module.module_name} {/* Adjust this to your module name field */}
-//                                 </label>
-//                             </div>
-//                         ))}
-//                     </div>
-//                 </div>
-//                 <br></br><button type="submit">Add Role</button>
-//             </form>
-//         </div>
-//     );
-// };
-
-// export default AddRole;
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 
 const AddRole = ({ onAdd }) => {
-    const [roleName, setRoleName] = useState('');
+    const [roleNameEn, setRoleNameEn] = useState(''); // English role name
+    const [roleNameAm, setRoleNameAm] = useState(''); // Amharic role name
     const [modules, setModules] = useState([]);
     const [selectedModules, setSelectedModules] = useState([]);
     const [error, setError] = useState('');
@@ -125,8 +37,12 @@ const AddRole = ({ onAdd }) => {
             return;
         }
         try {
+            // Send both the role_name.en (English) and role_name.am (Amharic) to the backend
             await axios.post('/api/roles', {
-                role_name: roleName,
+                role_name: {
+                    en: roleNameEn,
+                    am: roleNameAm,
+                },
                 module_ids: selectedModules,
             });
             onAdd(); // Call the parent callback to refresh the roles list
@@ -145,7 +61,8 @@ const AddRole = ({ onAdd }) => {
     };
 
     const resetForm = () => {
-        setRoleName(''); // Reset role name
+        setRoleNameEn(''); // Reset English role name
+        setRoleNameAm(''); // Reset Amharic role name
         setSelectedModules([]); // Deselect all modules
         setError(''); // Clear any error messages
     };
@@ -173,35 +90,42 @@ const AddRole = ({ onAdd }) => {
             {/* Display the form when isFormVisible is true */}
             {isFormVisible && (
                 <div className="card mt-4">
-                    <div className="card-header">
-                        <h5 className="mb-0">Add Role</h5>
-                    </div>
                     <div className="card-body">
                         <form onSubmit={handleSubmit}>
                             <div className="mb-3">
-                                <label className="form-label">Role Name</label>
                                 <input
                                     type="text"
+                                    placeholder="Enter Role Name (English)"
                                     className="form-control"
-                                    value={roleName}
-                                    onChange={(e) => setRoleName(e.target.value)}
+                                    value={roleNameEn}
+                                    onChange={(e) => setRoleNameEn(e.target.value)}
                                     required
                                 />
                             </div>
                             <div className="mb-3">
-                                <label className="form-label">Assign Modules</label>
+                                <input
+                                    type="text"
+                                    placeholder="የሮል ስም አስገባ (በአማርኛ)"
+                                    className="form-control"
+                                    value={roleNameAm}
+                                    onChange={(e) => setRoleNameAm(e.target.value)}
+                                    required
+                                />
+                            </div>
+                            <div className="mb-3">
+                                <label className="form-label"><b>Select the Corresponding Modules</b></label>
                                 <div style={moduleGridStyle}>
                                     {modules.map((module) => (
                                         <div key={module._id} className="form-check">
-                                            <input
-                                                className="form-check-input"
-                                                type="checkbox"
-                                                value={module._id}
-                                                onChange={() =>
-                                                    handleCheckboxChange(module._id)
-                                                }
-                                                checked={selectedModules.includes(module._id)}
-                                            />
+                                            <b>
+                                                <input
+                                                    className="form-check-input"
+                                                    type="checkbox"
+                                                    value={module._id}
+                                                    onChange={() => handleCheckboxChange(module._id)}
+                                                    checked={selectedModules.includes(module._id)}
+                                                />
+                                            </b>
                                             <label className="form-check-label">
                                                 {module.module_name}
                                             </label>
@@ -235,19 +159,3 @@ const AddRole = ({ onAdd }) => {
 };
 
 export default AddRole;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

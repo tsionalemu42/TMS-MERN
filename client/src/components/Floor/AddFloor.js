@@ -41,17 +41,26 @@ const AddFloor = ({ trainingCenterId, buildingId, setSelectedBuilding }) => {
     };
 
     return (
+<div className="card p-3 shadow-sm mb-4"> 
+<div className="card-body">       
         <form onSubmit={handleSubmit}>
+        <div className="input-group mb-3">
             <input
                 type="text"
                 value={floorNumber}
                 onChange={(e) => setFloorNumber(e.target.value)}
-                placeholder="Floor Number"
+                placeholder="Enter Floor Name"
+                className="form-control"
                 required
             />
-            <button type="submit">Add Floor</button>
+            </div>
+            <button type="submit" className="btn btn-primary">Add </button>
+
         </form>
+    </div>    
+</div>         
     );
+   
 };
 
 export default AddFloor;

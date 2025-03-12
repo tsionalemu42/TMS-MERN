@@ -6,6 +6,7 @@ const RoleList = ({ roles, onEditClick, onDelete }) => {
     const [filter, setFilter] = useState(''); // State for filtering roles
     const [modules, setModules] = useState({}); // Store module names by ID
     const [loading, setLoading] = useState(true); // Loading state for modules
+    const [schedules, setSchedules] = useState([]); // State for schedules
 
     useEffect(() => {
         const fetchModules = async () => {
@@ -23,7 +24,18 @@ const RoleList = ({ roles, onEditClick, onDelete }) => {
             }
         };
 
+        const fetchSchedules = async () => {
+            try {
+                // Fetch schedules to check if roles are assigned
+                const schedulesResponse = await axios.get('/api/schedules');
+                setSchedules(schedulesResponse.data || []);
+            } catch (error) {
+                console.error('Error fetching schedules:', error);
+            }
+        };
+
         fetchModules();
+        fetchSchedules();
     }, []); // Run once on mount
 
     const getModuleNames = (moduleIds) => {
@@ -38,8 +50,37 @@ const RoleList = ({ roles, onEditClick, onDelete }) => {
         onEditClick(role); // Proceed to edit if validation passes
     };
 
+    const handleDeleteClick = async (roleId) => {
+        try {
+            // Check if roleId is valid and not null
+            const isAssignedToSchedule = schedules.some((schedule) =>
+                schedule.role_id && schedule.role_id.toString() === roleId.toString() // Check if role_id is valid
+            );
+    
+            // If the role is assigned to a schedule, interrupt the delete process
+            if (isAssignedToSchedule) {
+                alert(
+                    'This role is assigned to one or more schedules and cannot be deleted. Please unassign it before attempting to delete.'
+                );
+                return;
+            }
+    
+            // Confirm deletion for unassigned roles
+            const isConfirmed = window.confirm('Are you sure you want to delete this unassigned role?');
+            if (isConfirmed) {
+                // Call onDelete function
+                await onDelete(roleId);
+            }
+    
+        } catch (error) {
+            console.error('Error deleting role:', error);
+            alert('An error occurred while attempting to delete the role.');
+        }
+    };
+    
     const filteredRoles = roles.filter(role =>
-        role.role_name.toLowerCase().includes(filter.toLowerCase())
+        role.role_name.en.toLowerCase().includes(filter.toLowerCase()) || // English filter
+        role.role_name.am.toLowerCase().includes(filter.toLowerCase())   // Amharic filter
     );
 
     return (
@@ -73,7 +114,13 @@ const RoleList = ({ roles, onEditClick, onDelete }) => {
                         filteredRoles.map((role, index) => (
                             <tr key={role._id}>
                                 <td>{index + 1}</td>
-                                <td>{role.role_name}</td>
+                                <td>
+                                    {/* Display role name with English first and Amharic in parentheses */}
+                                    <div>
+                                        <strong>{role.role_name.en}</strong>
+                                        <span> ({role.role_name.am})</span>
+                                    </div>
+                                </td>
                                 <td>
                                     {loading ? (
                                         'Loading modules...'
@@ -92,7 +139,7 @@ const RoleList = ({ roles, onEditClick, onDelete }) => {
                                         className="text-danger"
                                         style={{ cursor: 'pointer' }}
                                         title="Delete Role"
-                                        onClick={() => onDelete(role._id)}
+                                        onClick={() => handleDeleteClick(role._id)}
                                     />
                                 </td>
                             </tr>
