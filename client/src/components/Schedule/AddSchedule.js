@@ -240,7 +240,7 @@ const AddSchedule = ({ onAdd }) => {
         const response = await axios.get("/api/schedules/nextNumber");
         const batchNumber = response.data.nextNumber;
     
-        const generatedName = `${etYear}-${String(etMonth).padStart(2, "0")}-B${batchNumber}-${selectedRole.role_name}`;
+        const generatedName = `${etYear}-${String(etMonth).padStart(2, "0")}-B${batchNumber}-${selectedRole.short_name}`;
         const updatedScheduleData = {
           ...scheduleData,
           schedule_name: generatedName,
