@@ -11,7 +11,14 @@ router.get("/organizations", getAllOrganizations);
 router.get("/roles", getAllRoles);
 router.get("/years", getUniqueYears);
 router.get("/upcoming-schedules", getUpcomingSchedules);
-// router.post("/trainings-report", generateTrainingsReport);
+router.post('/trainings-report', async (req, res) => {
+    try {
+      const reportData = await getTrainingsReportData(req.body);
+      res.json(reportData);
+    } catch (error) {
+      res.status(400).json({ error: error.message });
+    }
+  });
 
 // Optionally, you can remove or update the static template endpoint if it's not needed.
 // router.get("/report-template", (req, res) => {
@@ -43,7 +50,7 @@ router.post("/trainings-report/pdf", async (req, res) => {
         reportUrl: req.headers.referer || "",
         headerImageUrl: fileUrl // adjust path as needed
       });
-    //   console.log(fileUrl); // Log the path to ensure it's correct
+      console.log(htmlContent); // Log the path to ensure it's correct
 
       // Launch Playwright to generate the PDF
       const browser = await chromium.launch();

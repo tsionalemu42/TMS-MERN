@@ -79,197 +79,386 @@ const extractYearFromECDate = (ecDate) => {
   };
   
 
-  const getTrainingsReportData = async (criteria) => {
-    const {
-      selectedOrgs = [],
-      selectedRoles = [],
-      selectedYear,
-      selectedEnrollmentStatus,
-      selectedTrainingGroup = "",
-    } = criteria;
+  // const getTrainingsReportData = async (criteria) => {
+  //   const {
+  //     selectedOrgs = [],
+  //     selectedRoles = [],
+  //     selectedYear,
+  //     selectedEnrollmentStatus,
+  //     selectedTrainingGroup = "",
+  //   } = criteria;
   
-    if (!selectedOrgs.length || !selectedRoles.length) {
-      throw new Error("No data available. Please select organizations and roles.");
-    }
+  //   if (!selectedOrgs.length || !selectedRoles.length) {
+  //     throw new Error("No data available. Please select organizations and roles.");
+  //   }
   
-    const headerInfo = {
-      reportName: "Trainings Report",
-      selectedOrganizations:
-        selectedOrgs.length > 5 ? `${selectedOrgs.length} organizations selected` : "All",
-      selectedRoles:
-        selectedRoles.length > 5 ? `${selectedRoles.length} roles selected` : "All",
-      selectedYear: selectedYear || "All",
-      selectedEnrollmentStatus: selectedEnrollmentStatus || "All",
-      selectedTrainingGroup: selectedTrainingGroup || "",
-    };
+  //   const headerInfo = {
+  //     reportName: "Trainings Report",
+  //     selectedOrganizations: `${selectedOrgs.length} organizations selected`,
+  //     selectedRoles: `${selectedRoles.length} roles selected`,
+  //     selectedYear: selectedYear,
+  //     selectedEnrollmentStatus: selectedEnrollmentStatus,
+  //     selectedTrainingGroup: selectedTrainingGroup,
+  //   };
   
-    const roleObjectIds = selectedRoles.map((id) => mongoose.Types.ObjectId.createFromHexString(id));
-    const orgObjectIds = selectedOrgs.map((id) => mongoose.Types.ObjectId.createFromHexString(id));
+  //   const roleObjectIds = selectedRoles.map((id) => mongoose.Types.ObjectId.createFromHexString(id));
+  //   const orgObjectIds = selectedOrgs.map((id) => mongoose.Types.ObjectId.createFromHexString(id));
   
-    let aggregationPipeline = [
-      { $lookup: { from: "schedules", localField: "schedule_id", foreignField: "_id", as: "schedule" } },
-      { $unwind: "$schedule" },
+  //   let aggregationPipeline = [
+  //     { $lookup: { from: "schedules", localField: "schedule_id", foreignField: "_id", as: "schedule" } },
+  //     { $unwind: "$schedule" },
+  //     {
+  //       $match: {
+  //         "schedule.role_id": { $in: roleObjectIds },
+  //         $expr: {
+  //           $or: [
+  //             {
+  //               $eq: [
+  //                 {
+  //                   $cond: {
+  //                     if: { $gt: [{ $strLenCP: { $ifNull: ["$schedule.start_date_ec", ""] } }, 0] },
+  //                     then: {
+  //                       $substrCP: [
+  //                         { $ifNull: ["$schedule.start_date_ec", ""] },
+  //                         { $subtract: [{ $strLenCP: { $ifNull: ["$schedule.start_date_ec", ""] } }, 4] },
+  //                         4,
+  //                       ],
+  //                     },
+  //                     else: null,
+  //                   },
+  //                 },
+  //                 selectedYear,
+  //               ],
+  //             },
+  //             {
+  //               $eq: [
+  //                 {
+  //                   $cond: {
+  //                     if: { $gt: [{ $strLenCP: { $ifNull: ["$schedule.end_date_ec", ""] } }, 0] },
+  //                     then: {
+  //                       $substrCP: [
+  //                         { $ifNull: ["$schedule.end_date_ec", ""] },
+  //                         { $subtract: [{ $strLenCP: { $ifNull: ["$schedule.end_date_ec", ""] } }, 4] },
+  //                         4,
+  //                       ],
+  //                     },
+  //                     else: null,
+  //                   },
+  //                 },
+  //                 selectedYear,
+  //               ],
+  //             },
+  //           ],
+  //         },
+  //       },
+  //     },
+
+
+
+  //     ...(selectedEnrollmentStatus === "upcoming"
+  //       ? [{ $match: { "schedule.schedule_status": "upcoming" } }]
+  //       : []),
+  //     ...(["enrolled", "completed", "incomplete", "canceled"].includes(selectedEnrollmentStatus)
+  //       ? [{ $match: { "requests.trainees.status": selectedEnrollmentStatus } }]
+  //       : []),
+  //     { $unwind: { path: "$requests", preserveNullAndEmptyArrays: true } },
+  //     {
+  //       $lookup: {
+  //         from: "requests",
+  //         localField: "requests.request_id",
+  //         foreignField: "_id",
+  //         as: "requestDetail",
+  //       },
+  //     },
+  //     { $unwind: { path: "$requestDetail", preserveNullAndEmptyArrays: true } },
+  //     { $match: { "requestDetail.org_id": { $in: orgObjectIds } } },
+  //     ...(selectedEnrollmentStatus === "rejected"
+  //       ? [{ $match: { "requestDetail.details.enroll_status": "rejected" } }]
+  //       : []),
+  //     {
+  //       $lookup: {
+  //         from: "organizations",
+  //         localField: "requestDetail.org_id",
+  //         foreignField: "_id",
+  //         as: "org",
+  //       },
+  //     },
+  //     { $unwind: { path: "$org", preserveNullAndEmptyArrays: true } },
+  //     {
+  //       $lookup: {
+  //         from: "roles",
+  //         localField: "schedule.role_id",
+  //         foreignField: "_id",
+  //         as: "roleData",
+  //       },
+  //     },
+  //     { $unwind: { path: "$roleData", preserveNullAndEmptyArrays: true } },
+  //     { $unwind: { path: "$requests.trainees", preserveNullAndEmptyArrays: true } },
+  //     {
+  //       $lookup: {
+  //         from: "trainees",
+  //         localField: "requests.trainees.trainee_id",
+  //         foreignField: "_id",
+  //         as: "trainee",
+  //       },
+  //     },
+  //     { $unwind: { path: "$trainee", preserveNullAndEmptyArrays: true } },
+  //     {
+  //       $project: {
+  //         traineeFullName: {
+  //           $concat: [
+  //             { $ifNull: ["$trainee.first_name.en", ""] },
+  //             " ",
+  //             { $ifNull: ["$trainee.middle_name.en", ""] },
+  //             " ",
+  //             { $ifNull: ["$trainee.last_name.en", ""] },
+  //           ],
+  //         },
+  //         organization: "$org.org_name_eng",
+  //         requestReferenceNumber: "$requestDetail.reference_number",
+  //         role: "$roleData.role_name",
+  //         scheduleName: "$schedule.schedule_name",
+  //         trainingDate: { $concat: ["$schedule.start_date_ec", " - ", "$schedule.end_date_ec"] },
+  //         status: {
+  //           $cond: {
+  //             if: { $eq: [selectedEnrollmentStatus, "upcoming"] },
+  //             then: "$schedule.schedule_status",
+  //             else: {
+  //               $ifNull: [
+  //                 "$requests.trainees.status",
+  //                 "$requestDetail.details.enroll_status",
+  //                 "$schedule.schedule_status",
+  //               ],
+  //             },
+  //           },
+  //         },
+  //       },
+  //     },
+  //   ];
+  
+  //   const groupFieldMapping = {
+  //     organization: "$organization",
+  //     role: "$role",
+  //     schedule: "$scheduleName",
+  //     request: "$requestReferenceNumber",
+  //     status: "$status",
+  //   };
+  
+  //   if (selectedTrainingGroup && groupFieldMapping[selectedTrainingGroup]) {
+  //     aggregationPipeline.push({
+  //       $group: {
+  //         _id: groupFieldMapping[selectedTrainingGroup],
+  //         entries: { $push: "$$ROOT" },
+  //       },
+  //     });
+  //   }
+  
+  //   const reportResult = await Enrollment.aggregate(aggregationPipeline);
+
+  //   let responseData;
+  //   if (selectedTrainingGroup && groupFieldMapping[selectedTrainingGroup]) {
+  //     responseData = reportResult.map((group) => ({
+  //       groupName: group._id,
+  //       data: group.entries,
+  //     }));
+  //   } else {
+  //     responseData = reportResult;
+
+  //     responseData = [...responseData, ...responseData];
+  //     responseData = [...responseData, ...responseData];
+  //     // responseData = [...responseData, ...responseData];
+  //     // responseData = [...responseData, ...responseData];
+
+  //   }
+  
+  //   return { header: headerInfo, data: responseData };
+  // };
+
+
+  
+  
+const getTrainingsReportData = async (criteria) => {
+  const {
+    selectedOrgs = [],
+    selectedRoles = [],
+    selectedYear,
+    selectedEnrollmentStatus,
+    selectedTrainingGroup = "",
+  } = criteria;
+
+  if (!selectedOrgs.length || !selectedRoles.length) {
+    throw new Error("No data available. Please select organizations and roles.");
+  }
+
+  const headerInfo = {
+    reportName: "Trainings Report",
+    selectedOrganizations: `${selectedOrgs.length} organizations selected`,
+    selectedRoles: `${selectedRoles.length} roles selected`,
+    selectedYear: selectedYear,
+    selectedEnrollmentStatus: selectedEnrollmentStatus,
+    selectedTrainingGroup: selectedTrainingGroup,
+  };
+
+  const roleObjectIds = selectedRoles.map((id) => mongoose.Types.ObjectId.createFromHexString(id));
+  const orgObjectIds = selectedOrgs.map((id) => mongoose.Types.ObjectId.createFromHexString(id));
+
+  let matchConditions = [];
+
+  // 1️⃣ **Filter by Enrollment Status**
+  if (selectedEnrollmentStatus !== "All") {
+    matchConditions.push({ "requests.trainees.status": selectedEnrollmentStatus });
+  }
+
+  // 2️⃣ **Filter Enrollments by Year (from Schedule)**
+  matchConditions.push({
+    $or: [
       {
-        $match: {
-          "schedule.role_id": { $in: roleObjectIds },
-          $expr: {
-            $or: [
-              {
-                $eq: [
-                  {
-                    $cond: {
-                      if: { $gt: [{ $strLenCP: { $ifNull: ["$schedule.start_date_ec", ""] } }, 0] },
-                      then: {
-                        $substrCP: [
-                          { $ifNull: ["$schedule.start_date_ec", ""] },
-                          { $subtract: [{ $strLenCP: { $ifNull: ["$schedule.start_date_ec", ""] } }, 4] },
-                          4,
-                        ],
-                      },
-                      else: null,
-                    },
-                  },
-                  selectedYear,
-                ],
-              },
-              {
-                $eq: [
-                  {
-                    $cond: {
-                      if: { $gt: [{ $strLenCP: { $ifNull: ["$schedule.end_date_ec", ""] } }, 0] },
-                      then: {
-                        $substrCP: [
-                          { $ifNull: ["$schedule.end_date_ec", ""] },
-                          { $subtract: [{ $strLenCP: { $ifNull: ["$schedule.end_date_ec", ""] } }, 4] },
-                          4,
-                        ],
-                      },
-                      else: null,
-                    },
-                  },
-                  selectedYear,
-                ],
-              },
-            ],
-          },
-        },
-      },
-      ...(selectedEnrollmentStatus === "upcoming"
-        ? [{ $match: { "schedule.schedule_status": "upcoming" } }]
-        : []),
-      ...(["enrolled", "completed", "incomplete", "canceled"].includes(selectedEnrollmentStatus)
-        ? [{ $match: { "requests.trainees.status": selectedEnrollmentStatus } }]
-        : []),
-      { $unwind: { path: "$requests", preserveNullAndEmptyArrays: true } },
-      {
-        $lookup: {
-          from: "requests",
-          localField: "requests.request_id",
-          foreignField: "_id",
-          as: "requestDetail",
-        },
-      },
-      { $unwind: { path: "$requestDetail", preserveNullAndEmptyArrays: true } },
-      { $match: { "requestDetail.org_id": { $in: orgObjectIds } } },
-      ...(selectedEnrollmentStatus === "rejected"
-        ? [{ $match: { "requestDetail.details.enroll_status": "rejected" } }]
-        : []),
-      {
-        $lookup: {
-          from: "organizations",
-          localField: "requestDetail.org_id",
-          foreignField: "_id",
-          as: "org",
-        },
-      },
-      { $unwind: { path: "$org", preserveNullAndEmptyArrays: true } },
-      {
-        $lookup: {
-          from: "roles",
-          localField: "schedule.role_id",
-          foreignField: "_id",
-          as: "roleData",
-        },
-      },
-      { $unwind: { path: "$roleData", preserveNullAndEmptyArrays: true } },
-      { $unwind: { path: "$requests.trainees", preserveNullAndEmptyArrays: true } },
-      {
-        $lookup: {
-          from: "trainees",
-          localField: "requests.trainees.trainee_id",
-          foreignField: "_id",
-          as: "trainee",
-        },
-      },
-      { $unwind: { path: "$trainee", preserveNullAndEmptyArrays: true } },
-      {
-        $project: {
-          traineeFullName: {
-            $concat: [
-              { $ifNull: ["$trainee.first_name.en", ""] },
-              " ",
-              { $ifNull: ["$trainee.middle_name.en", ""] },
-              " ",
-              { $ifNull: ["$trainee.last_name.en", ""] },
-            ],
-          },
-          organization: "$org.org_name_eng",
-          requestReferenceNumber: "$requestDetail.reference_number",
-          role: "$roleData.role_name",
-          scheduleName: "$schedule.schedule_name",
-          trainingDate: { $concat: ["$schedule.start_date_ec", " - ", "$schedule.end_date_ec"] },
-          status: {
-            $cond: {
-              if: { $eq: [selectedEnrollmentStatus, "upcoming"] },
-              then: "$schedule.schedule_status",
-              else: {
-                $ifNull: [
-                  "$requests.trainees.status",
-                  "$requestDetail.details.enroll_status",
-                  "$schedule.schedule_status",
-                ],
+        $expr: {
+          $eq: [
+            {
+              $cond: {
+                if: { $gt: [{ $strLenCP: { $ifNull: ["$schedule.start_date_ec", ""] } }, 0] },
+                then: {
+                  $substrCP: [
+                    { $ifNull: ["$schedule.start_date_ec", ""] },
+                    { $subtract: [{ $strLenCP: { $ifNull: ["$schedule.start_date_ec", ""] } }, 4] },
+                    4,
+                  ],
+                },
+                else: null,
               },
             },
-          },
+            selectedYear,
+          ],
         },
       },
-    ];
-  
-    const groupFieldMapping = {
-      organization: "$organization",
-      role: "$role",
-      schedule: "$scheduleName",
-      request: "$requestReferenceNumber",
-      status: "$status",
-    };
-  
-    if (selectedTrainingGroup && groupFieldMapping[selectedTrainingGroup]) {
-      aggregationPipeline.push({
-        $group: {
-          _id: groupFieldMapping[selectedTrainingGroup],
-          entries: { $push: "$$ROOT" },
+      {
+        $expr: {
+          $eq: [
+            {
+              $cond: {
+                if: { $gt: [{ $strLenCP: { $ifNull: ["$schedule.end_date_ec", ""] } }, 0] },
+                then: {
+                  $substrCP: [
+                    { $ifNull: ["$schedule.end_date_ec", ""] },
+                    { $subtract: [{ $strLenCP: { $ifNull: ["$schedule.end_date_ec", ""] } }, 4] },
+                    4,
+                  ],
+                },
+                else: null,
+              },
+            },
+            selectedYear,
+          ],
         },
-      });
-    }
-  
-    const reportResult = await Enrollment.aggregate(aggregationPipeline);
+      },
+    ],
+  });
 
-    let responseData;
-    if (selectedTrainingGroup && groupFieldMapping[selectedTrainingGroup]) {
-      responseData = reportResult.map((group) => ({
-        groupName: group._id,
-        data: group.entries,
-      }));
-    } else {
-      responseData = reportResult;
+  // 3️⃣ **Filter by Organization & Role**
+  matchConditions.push({
+    "requests.request_id": {
+      $in: await Request.find({ org_id: { $in: orgObjectIds }, "details.role_id": { $in: roleObjectIds } }).distinct("_id"),
+    },
+  });
 
-      responseData = [...responseData, ...responseData];
-      responseData = [...responseData, ...responseData];
+  // 🏗 **Aggregation Pipeline**
+  let aggregationPipeline = [
+    { $lookup: { from: "schedules", localField: "schedule_id", foreignField: "_id", as: "schedule" } },
+    { $unwind: "$schedule" },
+    { $match: { $and: matchConditions } },
+    { $unwind: { path: "$requests", preserveNullAndEmptyArrays: true } },
+    {
+      $lookup: {
+        from: "requests",
+        localField: "requests.request_id",
+        foreignField: "_id",
+        as: "requestDetail",
+      },
+    },
+    { $unwind: { path: "$requestDetail", preserveNullAndEmptyArrays: true } },
+    {
+      $lookup: {
+        from: "organizations",
+        localField: "requestDetail.org_id",
+        foreignField: "_id",
+        as: "org",
+      },
+    },
+    { $unwind: { path: "$org", preserveNullAndEmptyArrays: true } },
+    {
+      $lookup: {
+        from: "roles",
+        localField: "schedule.role_id",
+        foreignField: "_id",
+        as: "roleData",
+      },
+    },
+    { $unwind: { path: "$roleData", preserveNullAndEmptyArrays: true } },
+    { $unwind: { path: "$requests.trainees", preserveNullAndEmptyArrays: true } },
+    {
+      $lookup: {
+        from: "trainees",
+        localField: "requests.trainees.trainee_id",
+        foreignField: "_id",
+        as: "trainee",
+      },
+    },
+    { $unwind: { path: "$trainee", preserveNullAndEmptyArrays: true } },
+    {
+      $project: {
+        traineeFullName: {
+          $concat: [
+            { $ifNull: ["$trainee.first_name.en", ""] },
+            " ",
+            { $ifNull: ["$trainee.middle_name.en", ""] },
+            " ",
+            { $ifNull: ["$trainee.last_name.en", ""] },
+          ],
+        },
+        organization: "$org.org_name_eng",
+        requestReferenceNumber: "$requestDetail.reference_number",
+        role: "$roleData.role_name",
+        scheduleName: "$schedule.schedule_name",
+        trainingDate: { $concat: ["$schedule.start_date_ec", " - ", "$schedule.end_date_ec"] },
+        status: "$requests.trainees.status",
+      },
+    },
+  ];
 
-    }
-  
-    return { header: headerInfo, data: responseData };
+  // 4️⃣ **Apply Grouping If Needed**
+  const groupFieldMapping = {
+    organization: "$organization",
+    role: "$role",
+    schedule: "$scheduleName",
+    status: "$status",
   };
+
+  if (selectedTrainingGroup && groupFieldMapping[selectedTrainingGroup]) {
+    aggregationPipeline.push({
+      $group: {
+        _id: groupFieldMapping[selectedTrainingGroup],
+        entries: { $push: "$$ROOT" },
+      },
+    });
+  }
+
+  // 🛠 **Run Aggregation**
+  const reportResult = await Enrollment.aggregate(aggregationPipeline);
+
+  // 5️⃣ **Format Response**
+  let responseData;
+  if (selectedTrainingGroup && groupFieldMapping[selectedTrainingGroup]) {
+    responseData = reportResult.map((group) => ({
+      groupName: group._id,
+      data: group.entries,
+    }));
+  } else {
+    responseData = reportResult;
+  }
+
+  return { header: headerInfo, data: responseData };
+};
 
 
 module.exports = { 

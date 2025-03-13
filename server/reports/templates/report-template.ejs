@@ -81,14 +81,9 @@
       font-size: 14px;
       margin: 0px;
     }
-    /* Group styling: each group will have its own header */
-    .group {
-      /* margin-top: 30px; */
-      page-break-inside: avoid;
-    }
     .group-header {
       background-color: #f2f2f2;
-      padding: 10px;
+      padding: 0px;
       border: 1px solid #ccc;
       font-weight: bold;
       font-size: 16px;
@@ -154,7 +149,7 @@
     }
 
     @page {
-      margin-top: 10px;  /* Adjust to match the height of your report heading + criteria */
+      margin-top: 20px;  /* Adjust to match the height of your report heading + criteria */
       margin-bottom: 20mm;  /* Reserve space for your footer */
     }
     
@@ -166,6 +161,11 @@
         padding: 0;
         margin-bottom: 100px;
       }
+
+      .group-header {
+        margin-top: 0px;
+      }
+      
 
       thead {
         display: table-header-group;
@@ -250,21 +250,21 @@
       </tr>
       <tr>
         <th>Grouped By: </th>
-        <td><%= header.selectedTrainingGroup || 'None' %></td>
+        <td><%= header.selectedTrainingGroup.charAt(0).toUpperCase() + header.selectedTrainingGroup.slice(1) || 'None' %></td>
       </tr>
     </table>
   </div>
 
   <div class="data-table">
-    <% if (groups && groups.length) { %>
-      <% groups.forEach(function(group) { %>
+    <% if (header.selectedTrainingGroup) { %>
+      <% data.forEach(function(group) { %>
         <div class="group">
           <div class="group-header">
-            <% if (header.selectedTrainingGroup) { %>
+            <!-- <% if (header.selectedTrainingGroup) { %>
               <%= header.selectedTrainingGroup.charAt(0).toUpperCase() + header.selectedTrainingGroup.slice(1) %>: <%= group.groupName %>
             <% } else { %>
               Group: <%= group.groupName %>
-            <% } %>
+            <% } %> -->
           </div>
           <table>
             <thead>
@@ -272,28 +272,70 @@
               <tr style="height:46.8mm; visibility:hidden;">
                 <td colspan="6" style="border: none;"></td>
               </tr>
-              <tr>
-                <th>Trainee Full Name</th>
-                <th>Organization</th>
-                <th>Role</th>
-                <th>Schedule Name</th>
-                <th>Training Date</th>
-                <th>Status</th>
-              </tr>
-            </thead>
-            <tbody>
-              <% group.data.forEach(function(entry) { %>
-                <tr>
-                  <td><%= entry.traineeFullName %></td>
-                  <td><%= entry.Organization %></td>
-                  <td><%= entry.role %></td>
-                  <td><%= entry.scheduleName %></td>
-                  <td><%= entry.trainingDate %></td>
-                  <td><%= entry.status %></td>
-                </tr>
-              <% }); %>
-            </tbody>
 
+                          <!-- Spacer row for page break -->
+            <!-- <tr style="height:46.8mm; visibility:hidden;">
+              <td colspan="6" style="border: none;"></td>
+            </tr> -->
+            <% 
+            // Compute the group type in lowercase (if provided)
+            const groupType = header.selectedTrainingGroup ? header.selectedTrainingGroup.toLowerCase() : "";
+          %>
+            <% if (header.selectedTrainingGroup) { %>
+              <tr>
+                <th colspan="6" style="text-align:left; background-color: #eaeaea; padding: 5px;">
+                  <% if (groupType === 'organization') { %>
+                    Organization Name: <%= group.groupName %>
+                  <% } else if (groupType === 'role') { %>
+                    Role: <%= group.groupName %>
+                  <% } else if (groupType === 'request') { %>
+                    Request Reference Number: <%= group.groupName %>
+                  <% } else if (groupType === 'status') { %>
+                    Enrollment Status: <%= group.groupName %>
+                  <% } else { %>
+                    <%= header.selectedTrainingGroup.charAt(0).toUpperCase() + header.selectedTrainingGroup.slice(1) %>: <%= group.groupName %>
+                  <% } %>
+                </th>
+              </tr>
+            <% } %>
+            <tr>
+              <th>Trainee Full Name</th>
+              <% if (groupType !== 'organization') { %>
+                <th>Organization</th>
+              <% } %>
+              <% if (groupType !== 'role') { %>
+                <th>Role</th>
+              <% } %>
+              <% if (groupType !== 'schedule') { %>
+                <th>Schedule Name</th>
+              <% } %>
+              <th>Training Date</th>
+              <% if (groupType !== 'status') { %>
+                <th>Status</th>
+              <% } %>
+            </tr>
+          </thead>
+          <tbody>
+            <% group.data.forEach(function(entry) { %>
+              <tr>
+                <td><%= entry.traineeFullName %></td>
+                <% if (groupType !== 'organization') { %>
+                  <td><%= entry.organization %></td>
+                <% } %>
+                <% if (groupType !== 'role') { %>
+                  <td><%= entry.role %></td>
+                <% } %>
+                <% if (groupType !== 'schedule') { %>
+                  <td><%= entry.scheduleName %></td>
+                <% } %>
+                <td><%= entry.trainingDate %></td>
+                <% if (groupType !== 'status') { %>
+                  <td><%= entry.status %></td>
+                <% } %>
+              </tr>
+            <% }); %>
+          </tbody>
+          
           <!-- <tfoot>
             <tr>
               <td colspan="6" style="height:20mm; border: none;">YYY</td>
@@ -331,12 +373,6 @@
             </tr>
           <% }); %>
         </tbody>
-
-        <!-- <tfoot>
-          <tr>
-            <td colspan="6" style="height:20mm; border: none;">XXX</td>
-          </tr>
-        </tfoot> -->
         
       </table>
     <% } else { %>
