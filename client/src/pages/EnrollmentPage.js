@@ -78,7 +78,7 @@ const EnrollmentPage = () => {
         <div className="container-fluid">
           <h5 className="text-left my-1">Trainee Enrollment Management</h5>
 
-          <div className="card shadow-sm">
+          <div className="card shadow-sm"> 
             <div className="card-header">
               <ScheduleDetail onScheduleSelect={handleScheduleSelect} />
             </div>

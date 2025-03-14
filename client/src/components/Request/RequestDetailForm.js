@@ -299,9 +299,9 @@ const displayOrgName = (trainee) => {
   if (
     trainee.job_detail &&
     trainee.job_detail.organization_id &&
-    trainee.job_detail.organization_id.org_name_eng
+    trainee.job_detail.organization_id.org_name_en
   ) {
-    return trainee.job_detail.organization_id.org_name_eng;
+    return trainee.job_detail.organization_id.org_name_en;
   }
   return "N/A";
 };
@@ -322,7 +322,7 @@ const RequestDetailForm = ({ detail, onChange, onRemove, selectedOrgId }) => {
   // Other state values
   const [updateOrgData, setUpdateOrgData] = useState({
     segment: "",
-    org_name_eng: "",
+    org_name_en: "",
     org_name_am: "",
     focal_person_fullname: "",
     focal_person_phone: "",
@@ -445,7 +445,7 @@ const RequestDetailForm = ({ detail, onChange, onRemove, selectedOrgId }) => {
     setTraineeId(trainee._id);
     setUpdateOrgData({
       segment: "",
-      org_name_eng: "",
+      org_name_en: "",
       org_name_am: "",
       focal_person_fullname: "",
       focal_person_phone: "",
@@ -846,7 +846,7 @@ const RequestDetailForm = ({ detail, onChange, onRemove, selectedOrgId }) => {
                   {organizations.length > 0 ? (
                     organizations.map((org) => (
                       <option key={org._id} value={org._id}>
-                        {org.org_name_eng}
+                        {org.org_name_en}
                       </option>
                     ))
                   ) : (

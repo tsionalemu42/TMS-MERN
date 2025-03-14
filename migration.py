@@ -21,7 +21,7 @@ training_df = training_df.fillna("")
 org_ids = {}
 for _, row in organizations_df.iterrows():
     org = {
-        "org_name_eng": row["ORGANIZATION NAME EN"], 
+        "org_name_en": row["ORGANIZATION NAME EN"], 
         "short_name_en": row["SHORT NAME EN"], 
         "org_name_am": row["ORGANIZATION NAME AM"], 
         "short_name_am": row["SHORT NAME AM"], 
@@ -34,7 +34,7 @@ for _, row in organizations_df.iterrows():
         
     }
     existing_org = db.organizations.find_one(
-        {"org_name_eng": {"$regex": f"^{org['org_name_eng']}$", "$options": "i"}}
+        {"org_name_en": {"$regex": f"^{org['org_name_en']}$", "$options": "i"}}
     )
     if not existing_org:
         result = db.organizations.insert_one(org)

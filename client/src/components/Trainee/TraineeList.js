@@ -66,7 +66,7 @@
 //                 <td>{trainee.national_id}</td>
 //                 <td>
 //                   {latestJobDetail
-//                     ? latestJobDetail.organization_id?.org_name_eng || "N/A"
+//                     ? latestJobDetail.organization_id?.org_name_en || "N/A"
 //                     : "N/A"}
 //                 </td>
 //                 <td>
@@ -174,7 +174,7 @@ const TraineeList = ({ trainees, onEditClick, onDelete, newTrainee }) => {
                 <td>{trainee.national_id}</td>
                 <td>
                   {latestJobDetail
-                    ? latestJobDetail.organization_id?.org_name_eng || "N/A"
+                    ? latestJobDetail.organization_id?.org_name_en || "N/A"
                     : "N/A"}
                 </td>
                 <td>

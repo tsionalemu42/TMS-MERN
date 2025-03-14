@@ -96,7 +96,7 @@ const AddResponsibility = ({ traineeId, onSubmit }) => {
             <option value="">Select an organization</option>
             {organizations.map((org) => (
               <option key={org._id} value={org._id}>
-                {org.org_name_eng}
+                {org.org_name_en}
               </option>
             ))}
           </select>

@@ -32,7 +32,7 @@ const RoleSelector = ({ selectedRoles, setSelectedRoles, setTotalRoles }) => {
     };
 
     return (
-        <div style={{ width: '300px', padding: '5px', border: '1px solid #ccc', borderRadius: '8px', backgroundColor: '#f9f9f9' }}>
+        <div style={{ width: '400px', padding: '5px', border: '1px solid #ccc', borderRadius: '8px', backgroundColor: '#f9f9f9' }}>
             <label style={{ display: 'flex', alignItems: 'center', fontWeight: 'bold', marginBottom: '5px', paddingLeft: '6px' }}>
                 <input
                     type="checkbox"

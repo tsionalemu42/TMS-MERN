@@ -32,7 +32,7 @@ const OrganizationSelector = ({ selectedOrgs, setSelectedOrgs, setTotalOrgs }) =
     };
 
     return (
-        <div style={{ width: '600px', padding: '5px', border: '1px solid #ccc', borderRadius: '8px', backgroundColor: '#f9f9f9' }}>
+        <div style={{ width: '650px', padding: '5px', border: '1px solid #ccc', borderRadius: '8px', backgroundColor: '#f9f9f9' }}>
             <label style={{ display: 'flex', alignItems: 'center', fontWeight: 'bold', marginBottom: '5px', paddingLeft: '6px' }}>
                 <input
                     type="checkbox"
@@ -53,7 +53,7 @@ const OrganizationSelector = ({ selectedOrgs, setSelectedOrgs, setTotalOrgs }) =
                             onChange={() => handleCheckboxChange(org._id)}
                             style={{ marginRight: '8px' }}
                         />
-                        {org.org_name_eng}
+                        {org.org_name_en}
                     </label>
                 ))}
             </div>

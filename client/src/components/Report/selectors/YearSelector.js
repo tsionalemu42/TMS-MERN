@@ -28,7 +28,7 @@ const YearSelector = ({ selectedYear, setSelectedYear }) => {
                 value={selectedYear}
                 onChange={(e) => setSelectedYear(e.target.value)}
                 style={{
-                    width: "80px",
+                    width: "120px",
                     padding: "8px",
                     borderRadius: "5px",
                     border: "1px solid #ccc",

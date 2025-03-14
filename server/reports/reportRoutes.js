@@ -29,9 +29,9 @@ router.post('/trainings-report', async (req, res) => {
 router.post("/trainings-report/pdf", async (req, res) => {
     // Expect criteria in the request body (e.g., selectedOrgs, selectedRoles, etc.)
     const criteria = req.body;
-    if (!criteria || !criteria.selectedOrgs || !criteria.selectedRoles) {
-      return res.status(400).send("Criteria (selectedOrgs and selectedRoles) are required in the request body.");
-    }
+    // if (!criteria || !criteria.selectedOrgs || !criteria.selectedRoles) {
+    //   return { header: { reportName: "Trainings Report" }, data: [], message: "No organization or role has been selected." };
+    // }
     const templatePath = path.join(__dirname, "templates", "report-template.ejs");
     const headerImagePath = path.join(__dirname, 'logo-mof.png'); // Absolute path
 
@@ -41,6 +41,11 @@ router.post("/trainings-report/pdf", async (req, res) => {
     try {
       // Fetch report data from MongoDB based on criteria
       const reportData = await getTrainingsReportData(criteria);
+
+      if (reportData.message) {
+        return res.json({ message: reportData.message });
+      }
+      
       // Render the EJS template with dynamic report data
       const htmlContent = await ejs.renderFile(templatePath, {
         header: reportData.header,
@@ -50,7 +55,7 @@ router.post("/trainings-report/pdf", async (req, res) => {
         reportUrl: req.headers.referer || "",
         headerImageUrl: fileUrl // adjust path as needed
       });
-      console.log(htmlContent); // Log the path to ensure it's correct
+      // console.log(htmlContent); // Log the path to ensure it's correct
 
       // Launch Playwright to generate the PDF
       const browser = await chromium.launch();

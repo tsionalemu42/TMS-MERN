@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 
 const EnrollmentStatusSelector = ({ selectedEnrollmentStatus, setSelectedEnrollmentStatus }) => {
-    const [status] = useState(["All", "Upcoming", "Enrolled", "Completed", "Incomplete", "Canceled", "Rejected"]);
+    const [status] = useState(["All", "Enrolled", "Completed", "Incomplete", "Canceled"]);
 
     return (
         <div style={{ marginBottom: "15px" }}>
@@ -10,7 +10,7 @@ const EnrollmentStatusSelector = ({ selectedEnrollmentStatus, setSelectedEnrollm
                 value={selectedEnrollmentStatus}
                 onChange={(e) => setSelectedEnrollmentStatus(e.target.value)} // Use setSelectedStatus to update the selected value
                 style={{
-                    width: "150px",
+                    width: "350px",
                     padding: "8px",
                     borderRadius: "5px",
                     border: "1px solid #ccc",

@@ -4,7 +4,7 @@
 // const UpdateOrganization = ({ currentOrganization, onUpdate, setCurrentOrganization }) => {
 //   const [orgData, setOrgData] = useState({
 //     segment: "",
-//     org_name_eng: "",
+//     org_name_en: "",
 //     org_name_am: "",
 //     focal_person: { fullname: "", phone: "" },
 //     location: "",
@@ -45,14 +45,14 @@
 //       <div className="row">
 //         {/* Left Column */}
 //         <div className="col-md-6 form-group mb-3">
-//           <label htmlFor="org_name_eng">Organization Name (English)</label>
+//           <label htmlFor="org_name_en">Organization Name (English)</label>
 //           <input
 //             type="text"
-//             id="org_name_eng"
-//             name="org_name_eng"
+//             id="org_name_en"
+//             name="org_name_en"
 //             className="form-control"
 //             placeholder="Enter Organization Name"
-//             value={orgData.org_name_eng}
+//             value={orgData.org_name_en}
 //             onChange={handleChange}
 //             required
 //           />
@@ -155,14 +155,14 @@
 // const UpdateOrganization = ({ currentOrganization, onUpdate, setCurrentOrganization }) => {
 //   const [orgData, setOrgData] = useState({
 //     segment: "",
-//     org_name_eng: "",
+//     org_name_en: "",
 //     org_name_am: "",
 //     focal_person: { fullname: "", phone: "" },
 //     location: "",
 //   });
 
 //   const [errors, setErrors] = useState({
-//     org_name_eng: "",
+//     org_name_en: "",
 //     segment: "",
 //     phone: "",
 //   });
@@ -190,8 +190,8 @@
 //       }
 //     } else {
 //       setOrgData((prev) => ({ ...prev, [name]: value }));
-//       if (name === "org_name_eng" && errors.org_name_eng) {
-//         setErrors((prev) => ({ ...prev, org_name_eng: "" })); // Clear name errors
+//       if (name === "org_name_en" && errors.org_name_en) {
+//         setErrors((prev) => ({ ...prev, org_name_en: "" })); // Clear name errors
 //       }
 //     }
 //   };
@@ -216,7 +216,7 @@
 //         const { errors } = error.response.data;
 //         setErrors((prev) => ({
 //           ...prev,
-//           org_name_eng: errors.org_name_eng || "",
+//           org_name_en: errors.org_name_en || "",
 //           segment: errors.segment || "",
 //           phone: errors.phone || "",
 //         }));
@@ -230,18 +230,18 @@
 //     <form onSubmit={handleSubmit} className="p-3">
 //       <div className="row">
 //         <div className="col-md-6 form-group mb-3">
-//           <label htmlFor="org_name_eng">Organization Name (English)</label>
+//           <label htmlFor="org_name_en">Organization Name (English)</label>
 //           <input
 //             type="text"
-//             id="org_name_eng"
-//             name="org_name_eng"
-//             className={`form-control ${errors.org_name_eng ? "is-invalid" : ""}`}
+//             id="org_name_en"
+//             name="org_name_en"
+//             className={`form-control ${errors.org_name_en ? "is-invalid" : ""}`}
 //             placeholder="Enter Organization Name"
-//             value={orgData.org_name_eng}
+//             value={orgData.org_name_en}
 //             onChange={handleChange}
 //             required
 //           />
-//           {errors.org_name_eng && <div className="invalid-feedback">{errors.org_name_eng}</div>}
+//           {errors.org_name_en && <div className="invalid-feedback">{errors.org_name_en}</div>}
 //         </div>
 
 //         <div className="col-md-6 form-group mb-3">
@@ -336,14 +336,14 @@ import axios from "axios";
 const UpdateOrganization = ({ currentOrganization, onUpdate, setCurrentOrganization}) => {
   const [orgData, setOrgData] = useState({
     segment: "",
-    org_name_eng: "",
+    org_name_en: "",
     org_name_am: "",
     focal_person: { fullname: "", phone: "+251" },
     location: "",
   });
 
   const [errors, setErrors] = useState({
-    org_name_eng: "",
+    org_name_en: "",
     segment: "",
     phone: "",
   });
@@ -392,8 +392,8 @@ const UpdateOrganization = ({ currentOrganization, onUpdate, setCurrentOrganizat
       }
     } else {
       setOrgData((prev) => ({ ...prev, [name]: value }));
-      if (name === "org_name_eng" && errors.org_name_eng) {
-        setErrors((prev) => ({ ...prev, org_name_eng: "" })); // Clear name errors
+      if (name === "org_name_en" && errors.org_name_en) {
+        setErrors((prev) => ({ ...prev, org_name_en: "" })); // Clear name errors
       }
     }
   };
@@ -419,7 +419,7 @@ const UpdateOrganization = ({ currentOrganization, onUpdate, setCurrentOrganizat
         const { errors } = error.response.data;
         setErrors((prev) => ({
           ...prev,
-          org_name_eng: errors.org_name_eng || "",
+          org_name_en: errors.org_name_en || "",
           segment: errors.segment || "",
           phone: errors.phone || "",
         }));
@@ -436,18 +436,18 @@ const UpdateOrganization = ({ currentOrganization, onUpdate, setCurrentOrganizat
     <form onSubmit={handleSubmit} className="p-3">
       <div className="row">
         <div className="col-md-6 form-group mb-3">
-          <label htmlFor="org_name_eng">Organization Name (English)</label>
+          <label htmlFor="org_name_en">Organization Name (English)</label>
           <input
             type="text"
-            id="org_name_eng"
-            name="org_name_eng"
-            className={`form-control ${errors.org_name_eng ? "is-invalid" : ""}`}
+            id="org_name_en"
+            name="org_name_en"
+            className={`form-control ${errors.org_name_en ? "is-invalid" : ""}`}
             placeholder="Enter Organization Name"
-            value={orgData.org_name_eng}
+            value={orgData.org_name_en}
             onChange={handleChange}
             required
           />
-          {errors.org_name_eng && <div className="invalid-feedback">{errors.org_name_eng}</div>}
+          {errors.org_name_en && <div className="invalid-feedback">{errors.org_name_en}</div>}
         </div>
 
         <div className="col-md-6 form-group mb-3">

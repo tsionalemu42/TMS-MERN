@@ -106,7 +106,7 @@ exports.generateReport2 = async (req, res) => {
 
     // Step 3: Build Report Data
     const reportData = organizationList.map((org) => {
-      const orgData = { publicBody: org.org_name_eng };
+      const orgData = { publicBody: org.org_name_en };
 
       roleList.forEach((role) => {
         const roleEnrollments = enrollments.filter((enrollment) =>
@@ -443,7 +443,7 @@ exports.getTrainedListReport = async (req, res) => {
         select: "org_id request_date details",
         populate: {
           path: "org_id",
-          select: "org_name_eng org_name_am",
+          select: "org_name_en org_name_am",
         },
       })
       .populate({
@@ -455,7 +455,7 @@ exports.getTrainedListReport = async (req, res) => {
       return {
         No: index + 1,
         Organization:
-          enrollment.requests[0]?.request_id?.org_id?.org_name_eng || "N/A",
+          enrollment.requests[0]?.request_id?.org_id?.org_name_en || "N/A",
         Responsibility:
           enrollment.requests[0]?.trainees[0]?.trainee_id?.job_detail?.[0]
             ?.responsibility || "N/A",
@@ -511,7 +511,7 @@ exports.getTrainedListReport = async (req, res) => {
 //         path: "requests.request_id",
 //         populate: {
 //           path: "org_id",
-//           select: "org_name_eng org_name_am focal_person location",
+//           select: "org_name_en org_name_am focal_person location",
 //         },
 //         select: "reference_number request_date org_id",
 //       })
@@ -536,7 +536,7 @@ exports.getTrainedListReport = async (req, res) => {
 //           .forEach((trainee) => {
 //             // Extract Organization from the Request model
 //             const organizationName =
-//               request.request_id?.org_id?.org_name_eng || "Unknown";
+//               request.request_id?.org_id?.org_name_en || "Unknown";
 
 //             // Construct the full name using Trainee details
 //             const fullName = `${trainee.trainee_id?.first_name.en} ${trainee.trainee_id?.middle_name.en || ""} ${trainee.trainee_id?.last_name.en}`.trim();
@@ -578,7 +578,7 @@ exports.getEnrolledTraineesReport = async (req, res) => {
         select: "reference_number request_date org_id",
         populate: {
           path: "org_id",
-          select: "org_name_eng org_name_am focal_person location",
+          select: "org_name_en org_name_am focal_person location",
         },
       })
       .populate({
@@ -620,8 +620,8 @@ exports.getEnrolledTraineesReport = async (req, res) => {
             const organizationName =
               request.request_id &&
               request.request_id.org_id &&
-              request.request_id.org_id.org_name_eng
-                ? request.request_id.org_id.org_name_eng
+              request.request_id.org_id.org_name_en
+                ? request.request_id.org_id.org_name_en
                 : "Unknown";
             const fullName = `${traineeObj.trainee_id && traineeObj.trainee_id.first_name ? traineeObj.trainee_id.first_name.en : ""} ${traineeObj.trainee_id && traineeObj.trainee_id.middle_name ? traineeObj.trainee_id.middle_name.en : ""} ${traineeObj.trainee_id && traineeObj.trainee_id.last_name ? traineeObj.trainee_id.last_name.en : ""}`.trim();
 

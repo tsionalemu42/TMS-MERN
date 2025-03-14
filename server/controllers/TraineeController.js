@@ -947,7 +947,7 @@ const getTopOrganizations = async (req, res) => {
 //     const trainees = await Trainee.find(query)
 //       .populate({
 //         path: "job_detail.organization_id", // Populate the organization_id in job_detail
-//         select: "org_name_eng", // Only select the org_name_eng field from the Organization model
+//         select: "org_name_en", // Only select the org_name_en field from the Organization model
 //       })
 //       .lean(); // Converts the result into plain JavaScript objects
 
@@ -1021,7 +1021,7 @@ const getTopOrganizations = async (req, res) => {
 //     const trainees = await Trainee.find(query)
 //       .populate({
 //         path: "job_detail.organization_id", // Populate the organization_id in job_detail
-//         select: "org_name_eng", // Only select the org_name_eng field from Organization model
+//         select: "org_name_en", // Only select the org_name_en field from Organization model
 //       })
 //       .lean(); // Convert Mongoose documents to plain objects
 
@@ -1090,7 +1090,7 @@ const getTraineesByFullName = async (req, res) => {
     const trainees = await Trainee.find(query)
       .populate({
         path: "job_detail.organization_id",
-        select: "org_name_eng",
+        select: "org_name_en",
       })
       .lean();
 

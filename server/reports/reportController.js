@@ -9,7 +9,7 @@ const Enrollment = require('../models/Enrollment');
 
 const getAllOrganizations = async (req, res) => {
     try {
-        const organizations = await Organization.find({}, "_id org_name_eng"); // org_name_am short_name_en short_name_am segment");
+        const organizations = await Organization.find({}, "_id org_name_en"); // org_name_am short_name_en short_name_am segment");
         res.json(organizations);
     } catch (error) {
         console.error("Error fetching organizations:", error);
@@ -214,7 +214,7 @@ const extractYearFromECDate = (ecDate) => {
   //             { $ifNull: ["$trainee.last_name.en", ""] },
   //           ],
   //         },
-  //         organization: "$org.org_name_eng",
+  //         organization: "$org.org_name_en",
   //         requestReferenceNumber: "$requestDetail.reference_number",
   //         role: "$roleData.role_name",
   //         scheduleName: "$schedule.schedule_name",
@@ -276,7 +276,7 @@ const extractYearFromECDate = (ecDate) => {
 
 
   
-  
+
 const getTrainingsReportData = async (criteria) => {
   const {
     selectedOrgs = [],
@@ -287,7 +287,7 @@ const getTrainingsReportData = async (criteria) => {
   } = criteria;
 
   if (!selectedOrgs.length || !selectedRoles.length) {
-    throw new Error("No data available. Please select organizations and roles.");
+    return { header: { reportName: "Trainings Report" }, data: [], message: "No organization or role has been selected." };
   }
 
   const headerInfo = {
@@ -416,7 +416,7 @@ const getTrainingsReportData = async (criteria) => {
             { $ifNull: ["$trainee.last_name.en", ""] },
           ],
         },
-        organization: "$org.org_name_eng",
+        organization: "$org.org_name_en",
         requestReferenceNumber: "$requestDetail.reference_number",
         role: "$roleData.role_name",
         scheduleName: "$schedule.schedule_name",
@@ -447,6 +447,10 @@ const getTrainingsReportData = async (criteria) => {
   const reportResult = await Enrollment.aggregate(aggregationPipeline);
 
   // 5️⃣ **Format Response**
+  // if (!reportResult || reportResult.length === 0 ) {
+  //   return { header: { reportName: "Trainings Report" }, data: [], message: "No data found for the given criteria." };
+  // }
+
   let responseData;
   if (selectedTrainingGroup && groupFieldMapping[selectedTrainingGroup]) {
     responseData = reportResult.map((group) => ({
@@ -457,6 +461,10 @@ const getTrainingsReportData = async (criteria) => {
     responseData = reportResult;
   }
 
+  if (!responseData.length) {
+    return { header: { reportName: "Trainings Report" }, data: [], message: "No data found for the given criteria." };
+  }
+  
   return { header: headerInfo, data: responseData };
 };
 
