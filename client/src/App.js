@@ -1,9 +1,11 @@
+
 import {
   BrowserRouter as Router,
   Routes,
   Route,
   Navigate,
 } from "react-router-dom";
+
 import { useState, useEffect } from "react";
 import "bootstrap/dist/css/bootstrap.min.css";
 
@@ -255,6 +257,7 @@ const App = () => {
       </div>
     </Router>
   );
+
 };
 
 export default App;

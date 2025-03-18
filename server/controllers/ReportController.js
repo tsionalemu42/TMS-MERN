@@ -118,10 +118,8 @@ exports.generateReport2 = async (req, res) => {
               )
           )
         );
-
         let maleCount = 0;
         let femaleCount = 0;
-
         roleEnrollments.forEach((enrollment) => {
           enrollment.requests.forEach((request) => {
             request.trainees?.forEach((trainee) => {

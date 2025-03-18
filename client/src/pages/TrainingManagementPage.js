@@ -138,7 +138,7 @@ const TrainingManagementPage = () => {
 
   return (
     <div className="training-management-container">
-      <h3 className="text-center mb-4">Training Center Management</h3>
+      <h4 className="text-center mb-4">Training Center Management</h4>
       <Tabs defaultActiveKey="trainingCenters" id="training-management-tabs" className="mb-3">
         {/* Tab for Training Centers */}
         <Tab eventKey="trainingCenters" title="Training Centers">
@@ -154,7 +154,7 @@ const TrainingManagementPage = () => {
         {/* Tab for Buildings */}
         {selectedTrainingCenter && (
           <Tab eventKey="buildings" title="Buildings">
-            <h2>Buildings in {selectedTrainingCenter.locationName}</h2>
+            <b>Buildings in {selectedTrainingCenter.locationName}</b>
             <AddBuilding
               trainingCenterId={selectedTrainingCenter._id}
               setBuildings={setBuildings}
@@ -172,7 +172,7 @@ const TrainingManagementPage = () => {
         {/* Tab for Floors */}
         {selectedBuilding && (
           <Tab eventKey="floors" title="Floors">
-            <h2>Floors in {selectedBuilding.buildingName}</h2>
+            <b>Floors in {selectedBuilding.buildingName}</b>
             <AddFloor
               trainingCenterId={selectedTrainingCenter._id}
               buildingId={selectedBuilding._id}
@@ -185,6 +185,7 @@ const TrainingManagementPage = () => {
               onDeleteClick={(item) => handleDelete(item, "floor")}  // Pass delete handler
               trainingCenterId={selectedTrainingCenter._id}
               buildingId={selectedBuilding._id}
+            
             />
           </Tab>
         )}
@@ -192,7 +193,7 @@ const TrainingManagementPage = () => {
         {/* Tab for Rooms */}
         {selectedFloor && (
           <Tab eventKey="rooms" title="Rooms">
-            <h2>Rooms on Floor {selectedFloor.floorNumber}</h2>
+            <b>Rooms on Floor {selectedFloor.floorNumber}</b>
             <AddRoom
               trainingCenterId={selectedTrainingCenter._id}
               buildingId={selectedBuilding._id}
@@ -212,7 +213,7 @@ const TrainingManagementPage = () => {
       </Tabs>
 
       {/* Modal for editing building */}
-      <Modal show={showEditModal} onHide={() => setShowEditModal(false)}>
+       <Modal show={showEditModal} onHide={() => setShowEditModal(false)}>
         <Modal.Header closeButton>
           <Modal.Title>Edit Building</Modal.Title>
         </Modal.Header>
@@ -235,7 +236,7 @@ const TrainingManagementPage = () => {
             Save Changes
           </Button>
         </Modal.Footer>
-      </Modal>
+      </Modal> 
     </div>
   );
 };
