@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import * as Roles from '../components/Role';
@@ -6,8 +5,8 @@ import * as Roles from '../components/Role';
 const RolePage = () => {
     const [roles, setRoles] = useState([]);
     const [currentRole, setCurrentRole] = useState(null);
-    const [showAddModal, setShowAddModal] = useState(false); // Modal state for adding role
-    const [showUpdateModal, setShowUpdateModal] = useState(false); // Modal state for updating role
+    const [showAddModal, setShowAddModal] = useState(true); // Set to true to show AddRole by default
+    const [showUpdateModal, setShowUpdateModal] = useState(false);
 
     useEffect(() => {
         fetchRoles();
@@ -23,20 +22,27 @@ const RolePage = () => {
     };
 
     const handleAdd = () => {
-        fetchRoles(); // Refetch the roles after adding
-        setShowAddModal(false); // Close the modal after adding
+        fetchRoles();
+        setShowAddModal(false);
     };
 
-    const handleUpdate = () => {
-        fetchRoles(); // Refetch the roles after updating
-        setShowUpdateModal(false); // Close the modal after updating
+    const handleUpdate = async () => {
+        try {
+            await fetchRoles();
+            setCurrentRole(null);
+            setShowUpdateModal(false);
+            alert('Role updated successfully!');
+        } catch (error) {
+            console.error('Error updating role:', error);
+            alert('Failed to update role');
+        }
     };
 
     const handleDelete = async (roleId) => {
         if (window.confirm('Are you sure you want to delete this role?')) {
             try {
                 await axios.delete(`/api/roles/${roleId}`);
-                fetchRoles(); // Refetch roles after deletion
+                fetchRoles();
                 alert('Role deleted successfully');
             } catch (error) {
                 console.error('Error deleting role:', error);
@@ -54,24 +60,20 @@ const RolePage = () => {
                             <div className="card">
                                 <div className="card-header d-flex justify-content-between align-items-center">
                                     <h3 className="card-title" align="center">
-                                     Role Registration 
+                                        Role Registration
                                     </h3>
-
-                                                   
                                 </div>
                                 <div className="card-body">
-                                     <Roles.AddRole
-                                            onAdd={handleAdd}
-                                            onClose={() => setShowAddModal(false)}
-                                        />
-                                    {/* Show AddRole modal when showAddModal is true */}
+
+                                    {/* Show AddRole modal automatically on page load */}
                                     {showAddModal && (
                                         <Roles.AddRole
                                             onAdd={handleAdd}
                                             onClose={() => setShowAddModal(false)}
                                         />
                                     )}
-                                    {/* Show UpdateRole modal when currentRole is selected */}
+
+                                    {/* Show UpdateRole modal when currentRole is selected and showUpdateModal is true */}
                                     {currentRole && showUpdateModal && (
                                         <Roles.UpdateRole
                                             currentRole={currentRole}
@@ -79,12 +81,13 @@ const RolePage = () => {
                                             setCurrentRole={setCurrentRole}
                                         />
                                     )}
+
                                     {/* List of roles */}
                                     <Roles.RoleList
                                         roles={roles}
                                         onEditClick={(role) => {
                                             setCurrentRole(role);
-                                            setShowUpdateModal(true); // Show the update modal
+                                            setShowUpdateModal(true);
                                         }}
                                         onDelete={handleDelete}
                                     />

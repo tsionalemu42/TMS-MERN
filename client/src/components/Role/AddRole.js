@@ -2,12 +2,13 @@ import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 
 const AddRole = ({ onAdd }) => {
-    const [roleNameEn, setRoleNameEn] = useState(''); // English role name
-    const [roleNameAm, setRoleNameAm] = useState(''); // Amharic role name
+    const [roleNameEn, setRoleNameEn] = useState('');
+    const [roleNameAm, setRoleNameAm] = useState('');
+    const [shortName, setShortName] = useState('');
     const [modules, setModules] = useState([]);
     const [selectedModules, setSelectedModules] = useState([]);
     const [error, setError] = useState('');
-    const [isFormVisible, setIsFormVisible] = useState(false); // State to control form visibility
+    const [isFormVisible, setIsFormVisible] = useState(false);
 
     useEffect(() => {
         const fetchModules = async () => {
@@ -27,67 +28,87 @@ const AddRole = ({ onAdd }) => {
                 ? prev.filter((id) => id !== moduleId)
                 : [...prev, moduleId]
         );
-        setError(''); // Clear error when a module is selected or deselected
+        setError('');
     };
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-        if (selectedModules.length === 0) {
-            setError('Please select at least one module.'); // Set error if no module is selected
+
+        if (!roleNameEn.trim() || !roleNameAm.trim()) {
+            setError('Role name is required.');
             return;
         }
+
+        if (!shortName.trim()) {
+            setError('Short name is required');
+            return;
+        }
+
+        if (selectedModules.length === 0) {
+            setError('Please select at least one module.');
+            return;
+        }
+
         try {
-            // Send both the role_name.en (English) and role_name.am (Amharic) to the backend
-            await axios.post('/api/roles', {
+            const payload = {
                 role_name: {
-                    en: roleNameEn,
-                    am: roleNameAm,
+                    en: roleNameEn.trim(),
+                    am: roleNameAm.trim(),
                 },
-                module_ids: selectedModules,
-            });
-            onAdd(); // Call the parent callback to refresh the roles list
-            resetForm(); // Reset all form fields after successful submission
+                short_name: shortName.trim(),
+                module_ids: selectedModules
+            };
+
+            console.log("Sending request with payload:", payload);
+            const response = await axios.post('/api/roles', payload);
+            console.log("Response received:", response.data);
+
+            onAdd();
+            resetForm();
             alert('Role added successfully');
-            setIsFormVisible(false); // Hide the form after successful submission
+            setIsFormVisible(false);
         } catch (error) {
             console.error('Error adding role:', error);
-            alert('Failed to add role');
+            if (error.response) {
+                console.error("Server response:", error.response.data);
+                setError(error.response.data.message || "Failed to add role.");
+            } else {
+                setError('Failed to add role. Please check the console for details.');
+            }
         }
     };
 
     const handleCancel = () => {
-        resetForm(); // Reset the form fields when canceling
-        setIsFormVisible(false); // Hide the form completely when canceling
+        resetForm();
+        setIsFormVisible(false); // Properly hide the form
     };
 
     const resetForm = () => {
-        setRoleNameEn(''); // Reset English role name
-        setRoleNameAm(''); // Reset Amharic role name
-        setSelectedModules([]); // Deselect all modules
-        setError(''); // Clear any error messages
+        setRoleNameEn('');
+        setRoleNameAm('');
+        setShortName('');
+        setSelectedModules([]);
+        setError('');
     };
 
-    const handleAddRoleClick = () => {
-        setIsFormVisible(true); // Show the form when clicking "Add Role"
-    };
-
-    // Inline style for grid layout
     const moduleGridStyle = {
         display: 'grid',
         gridTemplateColumns: 'repeat(3, 1fr)',
-        gap: '10px', // Adjust spacing between items
+        gap: '10px',
     };
 
     return (
         <div>
-            {/* Show Add Role button only if form is not visible */}
+            {/* Show Add Role button only when form is hidden */}
             {!isFormVisible && (
-                <button className="btn btn-primary" onClick={handleAddRoleClick}>
+                <button 
+                    className="btn btn-primary mb-3" 
+                    onClick={() => setIsFormVisible(true)}
+                >
                     Add Role
                 </button>
             )}
 
-            {/* Display the form when isFormVisible is true */}
             {isFormVisible && (
                 <div className="card mt-4">
                     <div className="card-body">
@@ -105,10 +126,20 @@ const AddRole = ({ onAdd }) => {
                             <div className="mb-3">
                                 <input
                                     type="text"
-                                    placeholder="የሮል ስም አስገባ (በአማርኛ)"
+                                    placeholder="የሮል ስም ያስገቡ (Amharic)"
                                     className="form-control"
                                     value={roleNameAm}
                                     onChange={(e) => setRoleNameAm(e.target.value)}
+                                    required
+                                />
+                            </div>
+                            <div className="mb-3">
+                                <input
+                                    type="text"
+                                    placeholder="Enter Short Name"
+                                    className="form-control"
+                                    value={shortName}
+                                    onChange={(e) => setShortName(e.target.value)}
                                     required
                                 />
                             </div>
@@ -127,7 +158,7 @@ const AddRole = ({ onAdd }) => {
                                                 />
                                             </b>
                                             <label className="form-check-label">
-                                                {module.module_name}
+                                                {module.module_name.en}
                                             </label>
                                         </div>
                                     ))}
@@ -142,10 +173,10 @@ const AddRole = ({ onAdd }) => {
                                 <button type="submit" className="btn btn-primary">
                                     Submit
                                 </button>
-                                <button
+                                <button 
                                     type="button"
                                     className="btn btn-secondary"
-                                    onClick={handleCancel} // Reset and hide form when canceling
+                                    onClick={handleCancel}
                                 >
                                     Cancel
                                 </button>

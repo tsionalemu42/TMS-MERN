@@ -7,8 +7,7 @@ const roleSchema = new mongoose.Schema({
     en: { type: String, required: true },
     am: { type: String, required: true },
   },
-  
-  short_name: { type: String },
+  short_name: { type: String, required: true },
   module_ids: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Module', required: true }] // Changed to an array
 });
 
