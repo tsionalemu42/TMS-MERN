@@ -1,169 +1,189 @@
-import React, { useState, useEffect } from 'react';
-import RoomDetail from './RoomDetail'; // Import RoomDetail component
+import React, { useState } from "react";
+import { FaEdit, FaTrash } from "react-icons/fa";
 
-const RoomList = ({
-    roomData,
-    fetchRooms,
-    trainingCenterId,
-    buildingId,
-    floorId,
-    trainingCenterName, // Assume this is passed from the parent
-    buildingName, // Assume this is passed from the parent
-    floorName, // Assume this is passed from the parent
-}) => {
-    const [selectedRoom, setSelectedRoom] = useState(null);
+const RoomList = ({ roomData, fetchRooms, trainingCenterId, buildingId, floorId }) => {
+  const [selectedRoomId, setSelectedRoomId] = useState(null);
+  const [editData, setEditData] = useState({ roomNumber: "", capacity: "", available: false });
 
-    // Calculate the total capacity of active rooms
-    const totalCapacity = roomData
-        .filter((room) => room.available) // Include only active rooms
-        .reduce((sum, room) => sum + (room.capacity || 0), 0); // Sum up capacities
+  // Handle Edit Click
+  const handleEdit = (room) => {
+    setSelectedRoomId(room._id);
+    setEditData({
+      roomNumber: room.roomNumber,
+      capacity: room.capacity,
+      available: room.available,
+    });
+  };
 
-    // Handle Edit Click
-    const handleEdit = (room) => {
-        setSelectedRoom(room);  // Set selected room when edit button is clicked
-    };
+  // Handle input changes in the edit form
+  const handleEditChange = (e) => {
+    const { name, value, type, checked } = e.target;
+    setEditData((prevData) => ({
+      ...prevData,
+      [name]: type === "checkbox" ? checked : value,
+    }));
+  };
 
-    // Handle Update Room (called from RoomDetail)
-    const handleRoomUpdate = async (updatedRoom) => {
-        if (!trainingCenterId || !buildingId || !floorId || !updatedRoom._id) {
-            console.error("Missing required IDs:", {
-                trainingCenterId,
-                buildingId,
-                floorId,
-                roomId: updatedRoom._id,
-            });
-            alert("Cannot update room. Missing required identifiers.");
-            return;
+  // Handle form submission to update room
+  const handleSubmitEdit = async (e) => {
+    e.preventDefault();
+
+    if (!trainingCenterId || !buildingId || !floorId || !selectedRoomId) {
+      alert("Cannot update room. Missing required identifiers.");
+      return;
+    }
+
+    try {
+      const response = await fetch(
+        `/api/trainingCenters/${trainingCenterId}/buildings/${buildingId}/floors/${floorId}/rooms/${selectedRoomId}`,
+        {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(editData),
         }
+      );
 
-        try {
-            console.log("Updating Room with Data:", updatedRoom);
-            const response = await fetch(
-                `/api/trainingCenters/${trainingCenterId}/buildings/${buildingId}/floors/${floorId}/rooms/${updatedRoom._id}`,
-                {
-                    method: 'PATCH',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(updatedRoom),
-                }
-            );
+      if (!response.ok) {
+        throw new Error("Failed to update room");
+      }
 
-            if (!response.ok) {
-                const errorText = await response.text();
-                console.error("Failed to update room:", errorText);
-                alert("Please refresh the page and try again.");
-                return;
-            }
+      setSelectedRoomId(null);
+      setEditData({ roomNumber: "", capacity: "", available: false });
+      fetchRooms(); // Ensure data is refreshed
+      window.location.reload(); // Refresh the page to reflect updated data
+    } catch (error) {
+      console.error("Error updating room:", error);
+      window.location.reload(); // Refresh the page upon error
+    }
+  };
 
-            // Refresh the entire page after the update operation
-            window.location.reload(); // Reload the page to reflect the changes
-        } catch (error) {
-            console.error("Error updating room:", error);
-            alert("Please refresh the page and try again.");
-        }
-    };
+  // Handle Delete Room
+  const handleDelete = async (roomId) => {
+    if (!window.confirm("Are you sure you want to delete this room?")) return;
 
-    // Handle Delete Room
-    const handleDelete = async (roomId) => {
-        if (!window.confirm('Are you sure you want to delete this room?')) return;
+    try {
+      const response = await fetch(
+        `/api/trainingCenters/${trainingCenterId}/buildings/${buildingId}/floors/${floorId}/rooms/${roomId}`,
+        { method: "DELETE" }
+      );
 
-        try {
-            const response = await fetch(
-                `/api/trainingCenters/${trainingCenterId}/buildings/${buildingId}/floors/${floorId}/rooms/${roomId}`,
-                { method: 'DELETE' }
-            );
+      if (!response.ok) throw new Error("Failed to delete room");
 
-            if (!response.ok) throw new Error('Failed to delete room');
+      fetchRooms(); // Ensure data is refreshed
+    } catch (error) {
+      console.error("Error deleting room:", error);
+      window.location.reload(); // Refresh the page upon error
+    }
+  };
 
-            // Refresh the entire page after the delete operation
-            window.location.reload(); // Reload the page to reflect the changes
-        } catch (error) {
-            console.error('Error deleting room:', error.message);
-            alert('Please refresh the page and try again.');
-        }
-    };
-
-    // Add a CSS class for selected row
-    const getRowClassName = (room) => {
-        return selectedRoom && selectedRoom._id === room._id ? 'selected-row' : '';
-    };
-
-    return (
-        <div>
-            <h3>Room List</h3>
-
-            {/* Display the full sequence of names only when a room is selected */}
-            {selectedRoom && (
-                <p>
-                    <strong>
-                        {trainingCenterName} &gt; {buildingName} &gt; {floorName} &gt; {selectedRoom.roomName}
-                    </strong>
-                </p>
-            )}
-
-            <p><strong>Total Capacity (Active Rooms):</strong> {totalCapacity}</p> {/* Display total capacity */}
-            
-            {/* Room List Table */}
-            <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-                <thead>
-                    <tr>
-                        <th style={{ border: '1px solid #ccc', padding: '8px' }}>Room Number</th>
-                        <th style={{ border: '1px solid #ccc', padding: '8px' }}>Capacity</th>
-                        <th style={{ border: '1px solid #ccc', padding: '8px' }}>Available</th>
-                        <th style={{ border: '1px solid #ccc', padding: '8px' }}>Actions</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {roomData.map((room) => (
-                        <tr
-                            key={room._id}
-                            className={getRowClassName(room)} // Apply the class based on selection
-                            style={{ cursor: 'pointer' }} // Optional: change cursor when hovering
-                        >
-                            <td style={{ border: '1px solid #ccc', padding: '8px' }}>{room.roomNumber}</td>
-                            <td style={{ border: '1px solid #ccc', padding: '8px' }}>{room.capacity}</td>
-                            <td style={{ border: '1px solid #ccc', padding: '8px' }}>
-                                {room.available ? 'Yes' : 'No'}
-                            </td>
-                            <td style={{ border: '1px solid #ccc', padding: '8px' }}>
-                                <button
-                                    onClick={() => handleEdit(room)} // Edit button logic
-                                    style={{
-                                        marginRight: '8px',
-                                        padding: '6px 12px',
-                                        backgroundColor: '#007BFF',
-                                        color: '#fff',
-                                        border: 'none',
-                                        borderRadius: '4px',
-                                        cursor: 'pointer',
-                                    }}
-                                >
-                                    Edit
-                                </button>
-                                <button
-                                    onClick={() => handleDelete(room._id)} // Use `room._id` instead of `roomId._id`
-                                    style={{
-                                        padding: '6px 12px',
-                                        backgroundColor: '#DC3545',
-                                        color: '#fff',
-                                        border: 'none',
-                                        borderRadius: '4px',
-                                        cursor: 'pointer',
-                                    }}
-                                >
-                                    Delete
-                                </button>
-                            </td>
-                        </tr>
-                    ))}
-                </tbody>
-            </table>
-
-            {/* Room Detail for Editing */}
-            {selectedRoom && (
-                <RoomDetail room={selectedRoom} onRoomUpdate={handleRoomUpdate} />
-            )}
+  return (
+    <div className="card shadow-sm mb-4">
+      {/* Edit form */}
+      {selectedRoomId && (
+        <div style={editFormStyle}>
+          <b>Edit Room</b>
+          <form onSubmit={handleSubmitEdit}>
+            <div className="mb-3">
+              <input
+                type="text"
+                name="roomNumber"
+                className="form-control"
+                value={editData.roomNumber}
+                onChange={handleEditChange}
+                required
+              />
+            </div>
+            <div className="mb-3">
+              <input
+                type="number"
+                name="capacity"
+                className="form-control"
+                value={editData.capacity}
+                onChange={handleEditChange}
+                required
+              />
+            </div>
+            <div className="mb-3">
+              <label>
+                <input
+                  type="checkbox"
+                  name="available"
+                  checked={editData.available}
+                  onChange={handleEditChange}
+                />
+                Available
+              </label>
+            </div>
+            <div style={{ marginTop: "10px" }}>
+              <button type="submit" style={buttonStyle}>Update</button>
+              <button type="button" onClick={() => setSelectedRoomId(null)} style={buttonStyle}>Cancel</button>
+            </div>
+          </form>
         </div>
-    );
+      )}
+
+      <table style={{ width: "100%", borderCollapse: "collapse" }}>
+        <thead className="bg-secondary text-white">
+          <tr>
+            <th style={tableHeaderStyle}>Room Name (Number)</th>
+            <th style={tableHeaderStyle}>Capacity</th>
+            <th style={tableHeaderStyle}>Available</th>
+            <th style={tableHeaderStyle}>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {roomData.length > 0 ? (
+            roomData.map((room) => (
+              <tr key={room._id} style={{ backgroundColor: room._id === selectedRoomId ? "#f0f8ff" : "" }}>
+                <td style={tableCellStyle}>{room.roomNumber}</td>
+                <td style={tableCellStyle}>{room.capacity}</td>
+                <td style={tableCellStyle}>{room.available ? "Yes" : "No"}</td>
+                <td style={tableCellStyle}>
+                  <FaEdit className="text-primary me-3" style={{ cursor: "pointer" }} onClick={() => handleEdit(room)} />
+                  <FaTrash className="text-danger" style={{ cursor: "pointer" }} onClick={() => handleDelete(room._id)} />
+                </td>
+              </tr>
+            ))
+          ) : (
+            <tr>
+              <td colSpan="4" style={{ textAlign: "center" }}>No rooms available.</td>
+            </tr>
+          )}
+        </tbody>
+      </table>
+    </div>
+  );
+};
+
+// Styling
+const editFormStyle = {
+  padding: "15px",
+  backgroundColor: "#f9f9f9",
+  marginBottom: "5px",
+  borderRadius: "15px",
+  boxShadow: "0 2px 5px rgba(0, 0, 0, 0.1)",
+};
+
+const buttonStyle = {
+  padding: "6px 12px",
+  margin: "0 5px",
+  fontSize: "14px",
+  borderRadius: "10px",
+  color: "white",
+  backgroundColor: "blue",
+  cursor: "pointer",
+};
+
+const tableHeaderStyle = {
+  width: "25%",
+  border: "1px solid #ccc",
+  padding: "8px",
+  textAlign: "center",
+};
+
+const tableCellStyle = {
+  border: "1px solid #ccc",
+  padding: "8px",
 };
 
 export default RoomList;

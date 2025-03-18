@@ -1,3 +1,4 @@
+
 // server.js
 const express = require('express');
 const dotenv = require('dotenv');
@@ -12,14 +13,31 @@ const session = require("express-session"); // ✅ Add session
 const path = require('path');
 // const fs = require('fs');
 const expressLayouts = require('express-ejs-layouts');
+const { engine } = require("express-handlebars");
 
-//const authRoutes = require("./routes/authRoutes"); //tsion added
+
+const session = require("express-session");
+const Log = require("./models/Log");
+const path = require("path");
+
+// dotenv configuration
 dotenv.config();
 const app = express();
 const PORT = process.env.PORT || 5000;
 
 // Connect to MongoDB
 connectDB();
+
+// Set up Handlebars as the template engine
+app.engine("hbs", engine({ extname: "hbs" }));
+
+app.set("view engine", "hbs");
+
+// Set the views directory
+app.set("views", path.join(__dirname, "templates"));
+
+// Serve static files (for images, CSS, etc.)
+app.use(express.static(path.join(__dirname, "public")));
 
 // Middleware
 app.use(express.json()); // Parse JSON requests
@@ -29,21 +47,6 @@ app.use(cors({
   origin: "http://localhost:3000", // Adjust this to your frontend URL
   credentials: true, // ✅ Allow credentials (cookies, sessions)
 }));
-
-// ✅ Add session middleware (Added for Logout)
-// app.use(
-//   session({
-//     secret: "your_secret_key", // Change this to a secure key
-//     resave: false,
-//     saveUninitialized: false,
-//     store: MongoStore.create({ mongoUrl: process.env.MONGO_URI }), // Store sessions in MongoDB
-//     cookie: {
-//       httpOnly: true, // Prevent XSS attacks
-//       secure: false, // Set to true if using HTTPS
-//       maxAge: 24 * 60 * 60 * 1000, // 1 day
-//     },
-//   })
-// );
 
 // Serve static files from the React app
 app.use(express.static(path.join(__dirname, 'client/build')));
@@ -71,12 +74,22 @@ app.get('/report', (req, res) => {
     res.render('reports/templates/training-report', { header, data });
 });
 
-// Fallback route: Serve the React app's index.html for any unknown routes
-// app.get("*", (req, res) => {
-//   res.sendFile(path.join(__dirname, "client/build", "index.html"));
-// });
+// Sample route for logs
+app.get("/api/logs", async (req, res) => {
+  try {
+    const logs = await Log.find().sort({ timestamp: -1 });
+    res.status(200).json({ logs });
+  } catch (error) {
+    console.error("Error fetching logs:", error);
+    res
+      .status(500)
+      .json({ message: "Error retrieving logs", error: error.message });
+  }
+});
 
 // Start the server
 app.listen(PORT, () => {
   console.log(`Server is running on http://localhost:${PORT}`);
+
 });
+

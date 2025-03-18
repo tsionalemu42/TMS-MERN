@@ -7,224 +7,10 @@ const Schedule = require("../models/Schedule");
 const Request = require("../models/Request");
 const Role = require("../models/Role");
 const Enrollment = require("../models/Enrollment");
+const TrainingCenter = require("../models/TrainingCenter");
+
 const { toEthiopian, toGregorian } = require("ethiopian-date");
-
-
-// const createOrUpdateEnrollment = async (req, res) => {
-//   const { schedule_id, requests } = req.body;
-
-//   try {
-//     // Check if an enrollment exists for the given schedule
-//     let enrollment = await Enrollment.findOne({ schedule_id });
-
-//     if (enrollment) {
-//       // Process each request in the payload
-//       for (const reqPayload of requests) {
-//         const { request_id, trainees } = reqPayload;
-
-//         // Find if the request already exists in the enrollment
-//         const existingRequest = enrollment.requests.find(
-//           (req) => req.request_id.toString() === request_id
-//         );
-
-//         if (existingRequest) {
-//           // Simply append all provided trainee records into the existing request's trainees array
-//           existingRequest.trainees.push(
-//             ...trainees.map((trainee) => ({
-//               trainee_id: trainee.trainee_id,
-//               status:
-//                 trainee.status === "Pending"
-//                   ? "Enrolled"
-//                   : trainee.status || "Enrolled",
-//               certificate_status: trainee.certificate_status || "Not Issued",
-//             }))
-//           );
-//         } else {
-//           // Add a new request object to the enrollment if it doesn't exist already
-//           enrollment.requests.push({
-//             request_id,
-//             trainees: trainees.map((trainee) => ({
-//               trainee_id: trainee.trainee_id,
-//               status:
-//                 trainee.status === "Pending"
-//                   ? "Enrolled"
-//                   : trainee.status || "Enrolled",
-//               certificate_status: trainee.certificate_status || "Not Issued",
-//             })),
-//           });
-//         }
-
-//         // Update enroll_status for trainees in the Request model
-//         await Promise.all(
-//           trainees.map((trainee) =>
-//             Request.updateOne(
-//               {
-//                 _id: request_id,
-//                 "details.trainee_id": trainee.trainee_id,
-//               },
-//               { $set: { "details.$.enroll_status": "Enrolled" } }
-//             )
-//           )
-//         );
-//       }
-
-//       await enrollment.save();
-
-//       return res.status(200).json({
-//         message: "Enrollment updated successfully",
-//         enrollment,
-//       });
-//     } else {
-//       // Create a new enrollment if none exists
-//       enrollment = new Enrollment({
-//         schedule_id,
-//         requests: requests.map((reqPayload) => ({
-//           request_id: reqPayload.request_id,
-//           trainees: reqPayload.trainees.map((trainee) => ({
-//             trainee_id: trainee.trainee_id,
-//             status:
-//               trainee.status === "Pending"
-//                 ? "Enrolled"
-//                 : trainee.status || "Enrolled",
-//             certificate_status: trainee.certificate_status || "Not Issued",
-//           })),
-//         })),
-//       });
-
-//       await enrollment.save();
-
-//       // Update enroll_status for all provided trainees in the Request model
-//       for (const reqPayload of requests) {
-//         for (const trainee of reqPayload.trainees) {
-//           await Request.updateOne(
-//             {
-//               _id: reqPayload.request_id,
-//               "details.trainee_id": trainee.trainee_id,
-//             },
-//             { $set: { "details.$.enroll_status": "Enrolled" } }
-//           );
-//         }
-//       }
-
-//       return res.status(201).json({
-//         message: "Enrollment created successfully",
-//         enrollment,
-//       });
-//     }
-//   } catch (error) {
-//     console.error("Error in createOrUpdateEnrollment:", error);
-//     res
-//       .status(500)
-//       .json({ message: "An error occurred", error: error.message });
-//   }
-// };
-
-// const createOrUpdateEnrollment = async (req, res) => {
-//   const { schedule_id, requests } = req.body;
-
-//   try {
-//     // Check if an enrollment exists for the given schedule
-//     let enrollment = await Enrollment.findOne({ schedule_id });
-
-//     if (enrollment) {
-//       // Process each request in the payload
-//       for (const reqPayload of requests) {
-//         const { request_id, trainees } = reqPayload;
-
-//         // Find if the request already exists in the enrollment
-//         const existingRequest = enrollment.requests.find(
-//           (req) => req.request_id.toString() === request_id
-//         );
-
-//         if (existingRequest) {
-//           // Append all provided trainee records to the existing request's trainees array
-//           existingRequest.trainees.push(
-//             ...trainees.map((trainee) => ({
-//               trainee_id: trainee.trainee_id,
-//               status:
-//                 trainee.status === "Pending"
-//                   ? "Enrolled"
-//                   : trainee.status || "Enrolled",
-//               certificate_status: trainee.certificate_status || "Not Issued",
-//             }))
-//           );
-//         } else {
-//           // Add a new request object to the enrollment if it doesn't exist already
-//           enrollment.requests.push({
-//             request_id,
-//             trainees: trainees.map((trainee) => ({
-//               trainee_id: trainee.trainee_id,
-//               status:
-//                 trainee.status === "Pending"
-//                   ? "Enrolled"
-//                   : trainee.status || "Enrolled",
-//               certificate_status: trainee.certificate_status || "Not Issued",
-//             })),
-//           });
-//         }
-
-//         // Update enroll_status for trainees in the Request model using arrayFilters
-//         // This ensures that if a trainee appears in multiple details (even with different roles),
-//         // all matching entries will be updated.
-//         await Promise.all(
-//           trainees.map((trainee) =>
-//             Request.updateOne(
-//               { _id: request_id },
-//               { $set: { "details.$[elem].enroll_status": "Enrolled" } },
-//               { arrayFilters: [{ "elem.trainee_id": trainee.trainee_id }] }
-//             )
-//           )
-//         );
-//       }
-
-//       await enrollment.save();
-
-//       return res.status(200).json({
-//         message: "Enrollment updated successfully",
-//         enrollment,
-//       });
-//     } else {
-//       // Create a new enrollment if none exists
-//       enrollment = new Enrollment({
-//         schedule_id,
-//         requests: requests.map((reqPayload) => ({
-//           request_id: reqPayload.request_id,
-//           trainees: reqPayload.trainees.map((trainee) => ({
-//             trainee_id: trainee.trainee_id,
-//             status:
-//               trainee.status === "Pending"
-//                 ? "Enrolled"
-//                 : trainee.status || "Enrolled",
-//             certificate_status: trainee.certificate_status || "Not Issued",
-//           })),
-//         })),
-//       });
-
-//       await enrollment.save();
-
-//       // Update enroll_status for all provided trainees in the Request model using arrayFilters
-//       for (const reqPayload of requests) {
-//         for (const trainee of reqPayload.trainees) {
-//           await Request.updateOne(
-//             { _id: reqPayload.request_id },
-//             { $set: { "details.$[elem].enroll_status": "Enrolled" } },
-//             { arrayFilters: [{ "elem.trainee_id": trainee.trainee_id }] }
-//           );
-//         }
-//       }
-
-//       return res.status(201).json({
-//         message: "Enrollment created successfully",
-//         enrollment,
-//       });
-//     }
-//   } catch (error) {
-//     console.error("Error in createOrUpdateEnrollment:", error);
-//     res
-//       .status(500)
-//       .json({ message: "An error occurred", error: error.message });
-//   }
-// };
+const Log = require("../models/Log"); // Assuming you have the Log model imported
 
 const createOrUpdateEnrollment = async (req, res) => {
   const { schedule_id, requests } = req.body;
@@ -692,108 +478,31 @@ const getEligibleTraineesForEnrollment = async (req, res) => {
   }
 };
 
-// const getEnrolledTrainees = async (req, res) => {
-//   try {
-//     const { scheduleId } = req.params;
-
-//     // Ensure scheduleId is present and valid
-//     if (!scheduleId) {
-//       return res.status(400).json({ message: "scheduleId is required." });
-//     }
-
-//     if (!mongoose.Types.ObjectId.isValid(scheduleId)) {
-//       return res.status(400).json({ message: "Invalid scheduleId format." });
-//     }
-
-//     // Fetch enrollment details for the scheduleId
-//     const enrollment = await Enrollment.findOne({ schedule_id: scheduleId })
-//       .populate("schedule_id", "name")
-//       .populate({
-//         path: "requests.request_id",
-//         select: "org_id request_date details",
-//         populate: {
-//           path: "org_id",
-//           select: "org_name_en", // Populate organization name
-//         },
-//       })
-//       .populate({
-//         path: "requests.trainees.trainee_id",
-//         select: "first_name middle_name last_name phone",
-//       });
-
-//     // If no enrollment found, return an empty list
-//     if (!enrollment || enrollment.requests.length === 0) {
-//       return res.status(200).json([]); // Empty list with a 200 OK status
-//     }
-
-//     // Map the enrolled trainees
-//     const enrolledTrainees = [];
-
-//     // Iterate through the requests in the enrollment and map the trainees
-//     enrollment.requests.forEach((request) => {
-//       const requestId = request.request_id;
-
-//       if (requestId) {
-//         const { org_id, request_date, details } = requestId;
-
-//         details.forEach((detail) => {
-//           if (detail.enroll_status === "Enrolled") {
-//             const trainee = request.trainees.find(
-//               (t) => t.trainee_id && t.trainee_id._id.equals(detail.trainee_id)
-//             );
-
-//             if (trainee) {
-//               enrolledTrainees.push({
-//                 trainee_id: trainee.trainee_id._id,
-//                 full_name: [
-//                   trainee.trainee_id.first_name?.en || "",
-//                   trainee.trainee_id.middle_name?.en || "",
-//                   trainee.trainee_id.last_name?.en || "",
-//                 ]
-//                   .filter((namePart) => namePart) // Filter out empty parts
-//                   .join(" "), // Join non-empty parts with a space
-//                 organization: org_id?.org_name_en || "N/A",
-//                 request_date: request_date || null,
-//                 status: trainee.status,
-//                 certificate_status: trainee.certificate_status,
-//               });
-//             }
-//           }
-//         });
-//       }
-//     });
-
-//     res.status(200).json(enrolledTrainees);
-//   } catch (error) {
-//     console.error("Error fetching enrolled trainees:", error);
-//     res
-//       .status(500)
-//       .json({ message: "Internal server error. Please try again later." });
-//   }
-// };
 
 const getEnrolledTrainees = async (req, res) => {
   try {
     const { scheduleId } = req.params;
 
-    // Validate scheduleId
+    // Ensure scheduleId is present and valid
     if (!scheduleId) {
       return res.status(400).json({ message: "scheduleId is required." });
     }
+
     if (!mongoose.Types.ObjectId.isValid(scheduleId)) {
       return res.status(400).json({ message: "Invalid scheduleId format." });
     }
 
     // Fetch enrollment details for the scheduleId
-    // Populate the associated Request document and the trainees
     const enrollment = await Enrollment.findOne({ schedule_id: scheduleId })
       .populate("schedule_id", "name")
       .populate({
         path: "requests.request_id",
-        select: "org_id request_date", // You can add additional fields if needed
+        select: "org_id request_date details",
         populate: {
           path: "org_id",
+
           select: "org_name_en", // Organization name
+
         },
       })
       .populate({
@@ -801,9 +510,9 @@ const getEnrolledTrainees = async (req, res) => {
         select: "first_name middle_name last_name phone",
       });
 
-    // If no enrollment is found, return an empty array
+    // If no enrollment found, return an empty list
     if (!enrollment || enrollment.requests.length === 0) {
-      return res.status(200).json([]);
+      return res.status(200).json([]); // Empty list with a 200 OK status
     }
 
     // Build the list of enrolled trainees based on the trainees array in each request
@@ -834,7 +543,87 @@ const getEnrolledTrainees = async (req, res) => {
             certificate_status: traineeRecord.certificate_status,
             phone: trainee.phone,
           };
+=======
+    // Map the enrolled trainees
+    const enrolledTrainees = [];
+
+    // Iterate through the requests in the enrollment and map the trainees
+    enrollment.requests.forEach((request) => {
+      const requestId = request.request_id;
+
+      if (requestId) {
+        const { org_id, request_date, details } = requestId;
+
+        details.forEach((detail) => {
+const getEnrolledTrainees = async (req, res) => {
+  try {
+    const { scheduleId } = req.params;
+
+    // Ensure scheduleId is present and valid
+    if (!scheduleId) {
+      return res.status(400).json({ message: "scheduleId is required." });
+    }
+
+    if (!mongoose.Types.ObjectId.isValid(scheduleId)) {
+      return res.status(400).json({ message: "Invalid scheduleId format." });
+    }
+
+    // Fetch enrollment details for the scheduleId
+    const enrollment = await Enrollment.findOne({ schedule_id: scheduleId })
+      .populate("schedule_id", "name")
+      .populate({
+        path: "requests.request_id",
+        select: "org_id request_date details",
+        populate: {
+          path: "org_id",
+          select: "org_name_eng", // Populate organization name
+        },
+      })
+      .populate({
+        path: "requests.trainees.trainee_id",
+        select: "first_name middle_name last_name phone",
+      });
+
+    // If no enrollment found, return an empty list
+    if (!enrollment || enrollment.requests.length === 0) {
+      return res.status(200).json([]); // Empty list with a 200 OK status
+    }
+
+    // Map the enrolled trainees
+    const enrolledTrainees = [];
+
+    // Iterate through the requests in the enrollment and map the trainees
+    enrollment.requests.forEach((request) => {
+      const requestId = request.request_id;
+
+      if (requestId) {
+        const { org_id, request_date, details } = requestId;
+
+        details.forEach((detail) => {
+          if (detail.enroll_status === "Enrolled") {
+            const trainee = request.trainees.find(
+              (t) => t.trainee_id && t.trainee_id._id.equals(detail.trainee_id)
+            );
+
+            if (trainee) {
+              enrolledTrainees.push({
+                trainee_id: trainee.trainee_id._id,
+                full_name: [
+                  trainee.trainee_id.first_name?.en || "",
+                  trainee.trainee_id.middle_name?.en || "",
+                  trainee.trainee_id.last_name?.en || "",
+                ]
+                  .filter((namePart) => namePart) // Filter out empty parts
+                  .join(" "), // Join non-empty parts with a space
+                organization: org_id?.org_name_eng || "N/A",
+                request_date: request_date || null,
+                status: trainee.status,
+                certificate_status: trainee.certificate_status,
+              });
+            }
+          }
         });
+      }
     });
 
     res.status(200).json(enrolledTrainees);
@@ -946,89 +735,6 @@ const countActiveTrainees = async (req, res) => {
   }
 };
 
-// const get5YearTraineeCount = async (req, res) => {
-//   try {
-//     const currentYear = new Date().getFullYear();
-//     const startYear = currentYear - 4;
-
-//     const result = await Enrollment.aggregate([
-//       {
-//         $unwind: "$requests",
-//       },
-//       {
-//         $unwind: "$requests.trainees",
-//       },
-//       {
-//         $match: {
-//           "requests.trainees.status": "Completed",
-//         },
-//       },
-//       {
-//         $addFields: {
-//             year: { $year: "$requests.trainees.completedDateGc",  // Extract year from ObjectId
-//           },
-//         },
-//       },
-//       {
-//         $group: {
-//           _id: "$year",
-//           count: { $sum: 1 },  // Count trainees
-//         },
-//       },
-//       {
-//         $match: {
-//           _id: { $gte: startYear, $lte: currentYear },
-//         },
-//       },
-//       {
-//         $sort: { _id: 1 },
-//       },
-//     ]);
-
-//     // Generate an array for the last 5 years with counts initialized to 0
-//     const yearRange = Array.from({ length: 5 }, (_, i) => startYear + i).map((year) => ({
-//       year,
-//       count: 0,
-//     }))
-
-//     const formattedResult = yearRange.map(yearObj =>{
-//       const found = result.find((item) => item._id === yearObj.year);
-//       return{
-//         year: yearObj.year,
-//         count: found ? found.count : 0,
-//       };
-//     });
-
-
-//     // const formattedResult = [
-//     //   { year: 2021, count: 510 },
-//     //   { year: 2022, count: 415 },
-//     //   { year: 2023, count: 320 },
-//     //   { year: 2024, count: 525 },
-//     //   { year: 2025, count: 30 },
-//     // ];
-
-
-//     res.status(200).json({
-//       success: true,
-//       title: "Past 5 Years Status",
-//       legend: "Total Trainees",
-//       data: formattedResult,
-//     });
-
-//     console.log("Completed Trainees Per Year (Last 5 Years):", formattedResult);
-//     return formattedResult;
-//   } catch (err) {
-//     console.error("Error fetching trainee counts from enrollment controller:", err);
-//     res.status(500).json({
-//       success: false,
-//       message: "An error occured while fetching past 5 years status from enrollment controller",
-//       error: err.message,
-//     })
-//     throw err;
-//   }
-// }
-
 const get5YearTraineeCount = async (req, res) => {
   try {
     const { fiscalStartYear } = getFiscalBoundaries();
@@ -1050,58 +756,77 @@ const get5YearTraineeCount = async (req, res) => {
           from: "schedules",
           localField: "schedule_id",
           foreignField: "_id",
-          as: "scheduleDetails"
-        }
+          as: "scheduleDetails",
+        },
       },
       { $unwind: "$scheduleDetails" },
       { $unwind: "$requests" },
       { $unwind: "$requests.trainees" },
       { $match: { "requests.trainees.status": "Completed" } },
-      { $addFields: {
+      {
+        $addFields: {
           ethiopian: {
-            day: { 
-              $toInt: { 
-                $arrayElemAt: [ { $split: [ "$scheduleDetails.start_date_ec", "/" ] }, 0 ] 
-              } 
+            day: {
+              $toInt: {
+                $arrayElemAt: [
+                  { $split: ["$scheduleDetails.start_date_ec", "/"] },
+                  0,
+                ],
+              },
             },
-            month: { 
-              $toInt: { 
-                $arrayElemAt: [ { $split: [ "$scheduleDetails.start_date_ec", "/" ] }, 1 ] 
-              } 
+            month: {
+              $toInt: {
+                $arrayElemAt: [
+                  { $split: ["$scheduleDetails.start_date_ec", "/"] },
+                  1,
+                ],
+              },
             },
-            year: { 
-              $toInt: { 
-                $arrayElemAt: [ { $split: [ "$scheduleDetails.start_date_ec", "/" ] }, 2 ] 
-              } 
-            }
-          }
-      }},
+            year: {
+              $toInt: {
+                $arrayElemAt: [
+                  { $split: ["$scheduleDetails.start_date_ec", "/"] },
+                  2,
+                ],
+              },
+            },
+          },
+        },
+      },
       // Compute fiscalYear: if ethiopian.month >= 11, fiscalYear = ethiopian.year; else fiscalYear = ethiopian.year - 1.
-      { $addFields: {
+      {
+        $addFields: {
           fiscalYear: {
             $cond: [
-              { $gte: [ "$ethiopian.month", 11 ] },
-              { $add: [ "$ethiopian.year", 1 ] },
-              "$ethiopian.year"
-            ]
-          }
-      }},
+              { $gte: ["$ethiopian.month", 11] },
+              { $add: ["$ethiopian.year", 1] },
+              "$ethiopian.year",
+            ],
+          },
+        },
+      },
       // Filter records for fiscalYear between minFiscalYear and maxFiscalYear.
-      { $match: {
-          fiscalYear: { $gte: minFiscalYear, $lte: maxFiscalYear }
-      }},
-      { $group: {
+      {
+        $match: {
+          fiscalYear: { $gte: minFiscalYear, $lte: maxFiscalYear },
+        },
+      },
+      {
+        $group: {
           _id: "$fiscalYear",
           traineeCount: { $sum: 1 },
-          sessionSet: { $addToSet: "$schedule_id" }
-      }},
-      { $project: {
+          sessionSet: { $addToSet: "$schedule_id" },
+        },
+      },
+      {
+        $project: {
           _id: 0,
           fiscalYear: "$_id",
           traineeCount: 1,
-          sessionCount: { $size: "$sessionSet" }
-      }},
-      { $sort: { fiscalYear: 1 } }
+          sessionCount: { $size: "$sessionSet" },
+        },
+      },
+      { $sort: { fiscalYear: 1 } },
     ]);
 
     // Build an array for each fiscal year from minFiscalYear to maxFiscalYear.
@@ -1109,12 +834,12 @@ const get5YearTraineeCount = async (req, res) => {
     for (let year = minFiscalYear; year <= maxFiscalYear; year++) {
       fiscalYears.push(year);
     }
-    const formattedResult = fiscalYears.map(year => {
-      const found = result.find(item => item.fiscalYear === year);
+    const formattedResult = fiscalYears.map((year) => {
+      const found = result.find((item) => item.fiscalYear === year);
       return {
         fiscalYear: year,
         traineeCount: found ? found.traineeCount : 0,
-        sessionCount: found ? found.sessionCount : 0
+        sessionCount: found ? found.sessionCount : 0,
       };
     });
 
@@ -1139,12 +864,15 @@ const get5YearTraineeCount = async (req, res) => {
   }
 };
 
-
 function getFiscalBoundaries() {
   const now = new Date();
   // Convert the current Gregorian date to Ethiopian
   // Assume toEthiopian returns an array: [year, month, day]
-  const [ethYear, ethMonth, ethDay] = toEthiopian(now.getFullYear(), now.getMonth() + 1, now.getDate());
+  const [ethYear, ethMonth, ethDay] = toEthiopian(
+    now.getFullYear(),
+    now.getMonth() + 1,
+    now.getDate()
+  );
 
   let fiscalStartEthiopian, fiscalEndEthiopian;
   // If today's Ethiopian date is before July 8, then we are still in the previous fiscal year.
@@ -1157,17 +885,17 @@ function getFiscalBoundaries() {
   // }
 
   fiscalStartEthiopian = [ethYear, 11, 1];
-  fiscalEndEthiopian   = [ethYear + 1, 10, 30];
+  fiscalEndEthiopian = [ethYear + 1, 10, 30];
 
   //   sene meskerem tirr
   // et 16  17        17
   // gr 24  24        25
-  
+
   // Convert Ethiopian fiscal boundaries to Gregorian.
   // toGregorian is assumed to return an array: [year, month, day]
   const [gsYear, gsMonth, gsDay] = toGregorian(...fiscalStartEthiopian);
   const [geYear, geMonth, geDay] = toGregorian(...fiscalEndEthiopian);
-  
+
   // Create Gregorian Date objects (note: JavaScript months are 0-indexed)
   // const fiscalStartDate = new Date(gsYear, gsMonth - 1, gsDay);
   // const fiscalEndDate = new Date(geYear, geMonth - 1, geDay, 23, 59, 59, 999);
@@ -1179,7 +907,7 @@ function getFiscalBoundaries() {
 
 const getCurrentYearProgress = async (req, res) => {
   try {
-    const {ethMonth, fiscalStartYear } = getFiscalBoundaries();
+    const { ethMonth, fiscalStartYear } = getFiscalBoundaries();
     console.log("Fiscal Start Year (Ethiopian):", fiscalStartYear);
 
     // Aggregation pipeline:
@@ -1190,8 +918,8 @@ const getCurrentYearProgress = async (req, res) => {
           from: "schedules",
           localField: "schedule_id",
           foreignField: "_id",
-          as: "scheduleDetails"
-        }
+          as: "scheduleDetails",
+        },
       },
       { $unwind: "$scheduleDetails" },
       // Unwind enrollment arrays.
@@ -1200,30 +928,59 @@ const getCurrentYearProgress = async (req, res) => {
       // Only consider enrollments with Completed status.
       { $match: { "requests.trainees.status": "Completed" } },
       // Extract Ethiopian date parts from scheduleDetails.start_date_ec (format "DD/MM/YYYY")
-      { $addFields: {
+      {
+        $addFields: {
           ethiopian: {
-            day: { $toInt: { $arrayElemAt: [{ $split: ["$scheduleDetails.start_date_ec", "/"] }, 0] } },
-            month: { $toInt: { $arrayElemAt: [{ $split: ["$scheduleDetails.start_date_ec", "/"] }, 1] } },
-            year: { $toInt: { $arrayElemAt: [{ $split: ["$scheduleDetails.start_date_ec", "/"] }, 2] } }
-          }
-      }},
+            day: {
+              $toInt: {
+                $arrayElemAt: [
+                  { $split: ["$scheduleDetails.start_date_ec", "/"] },
+                  0,
+                ],
+              },
+            },
+            month: {
+              $toInt: {
+                $arrayElemAt: [
+                  { $split: ["$scheduleDetails.start_date_ec", "/"] },
+                  1,
+                ],
+              },
+            },
+            year: {
+              $toInt: {
+                $arrayElemAt: [
+                  { $split: ["$scheduleDetails.start_date_ec", "/"] },
+                  2,
+                ],
+              },
+            },
+          },
+        },
+      },
       // Filter for enrollments falling within the Ethiopian fiscal year.
       {
         $match: {
           $or: [
-            { "ethiopian.year": fiscalStartYear + 1, "ethiopian.month": { $gte: 11 } },
-            { "ethiopian.year": fiscalStartYear, "ethiopian.month": { $lte: 10 } }
-          ]
-        }
+            {
+              "ethiopian.year": fiscalStartYear + 1,
+              "ethiopian.month": { $gte: 11 },
+            },
+            {
+              "ethiopian.year": fiscalStartYear,
+              "ethiopian.month": { $lte: 10 },
+            },
+          ],
+        },
       },
       // Group by the extracted Ethiopian month and count trainees.
       {
         $group: {
           _id: "$ethiopian.month",
-          count: { $sum: 1 }
-        }
+          count: { $sum: 1 },
+        },
       },
-      { $sort: { _id: 1 } }
+      { $sort: { _id: 1 } },
     ]);
 
     // Map Ethiopian month numbers to month names.
@@ -1241,17 +998,17 @@ const getCurrentYearProgress = async (req, res) => {
       10: "Sene",
       11: "Hamle",
       12: "Nehase",
-      13: "Pagume"
+      13: "Pagume",
     };
 
     // Reorder results to follow the Ethiopian fiscal year order:
     // Fiscal year starts in November: 11, 12, then 1 ... 10.
     const fiscalOrder = [11, 12, 13, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
-    const formattedResult = fiscalOrder.map(m => {
-      const found = data.find(item => item._id === m);
+    const formattedResult = fiscalOrder.map((m) => {
+      const found = data.find((item) => item._id === m);
       return {
         month: ethiopianMonths[m] || m,
-        count: found ? found.count : 0
+        count: found ? found.count : 0,
       };
     });
 
@@ -1269,7 +1026,11 @@ const getCurrentYearProgress = async (req, res) => {
       data: formattedResult,
       currentMonthIndex,
     });
-    console.log("Current Year Progress (Ethiopian Fiscal):", formattedResult, currentMonthIndex);
+    console.log(
+      "Current Year Progress (Ethiopian Fiscal):",
+      formattedResult,
+      currentMonthIndex
+    );
   } catch (err) {
     console.error("Error fetching current year progress:", err);
     res.status(500).json({
@@ -1311,78 +1072,6 @@ const updateTraineeStatus = async (req, res) => {
   }
 };
 
-// const approveTraineeStatus = async (req, res) => {
-//   const { scheduleId, traineeIds } = req.body;
-
-//   try {
-//     const enrollment = await Enrollment.findOne({ schedule_id: scheduleId });
-//     if (!enrollment) {
-//       return res.status(404).json({ message: "Enrollment not found" });
-//     }
-
-//     enrollment.requests.forEach((request) => {
-//       request.trainees.forEach((trainee) => {
-//         if (traineeIds.includes(trainee.trainee_id.toString())) {
-//           trainee.approved = true;
-//         }
-//       });
-//     });
-
-//     await enrollment.save();
-//     res.status(200).json({ message: "Trainee statuses approved successfully" });
-//   } catch (error) {
-//     console.error(error);
-//     res.status(500).json({ message: "Error approving statuses" });
-//   }
-// };
-
-// const approveTraineeStatus = async (req, res) => {
-//   const { scheduleId, traineeIds } = req.body;
-
-//   if (!scheduleId || !Array.isArray(traineeIds) || traineeIds.length === 0) {
-//     return res
-//       .status(400)
-//       .json({
-//         message: "Invalid input. Provide scheduleId and a list of traineeIds.",
-//       });
-//   }
-
-//   try {
-//     // Find the enrollment by schedule ID
-//     const enrollment = await Enrollment.findOne({ schedule_id: scheduleId });
-//     if (!enrollment) {
-//       return res.status(404).json({ message: "Enrollment not found." });
-//     }
-
-//     // Check if any trainee still has the "Enrolled" status
-//     const hasEnrolledTrainees = enrollment.requests.some((request) =>
-//       request.trainees.some(
-//         (trainee) =>
-//           traineeIds.includes(trainee.trainee_id.toString()) &&
-//           trainee.status === "Enrolled"
-//       )
-//     );
-
-//     if (hasEnrolledTrainees) {
-//       return res.status(400).json({
-//         message:
-//           "There is a trainee with Enrolled status. You must update their status before approval.",
-//       });
-//     }
-
-//     // Update the approved field and save the document
-//     enrollment.approved = true;
-//     await enrollment.save();
-
-//     res.status(200).json({
-//       message:
-//         "All trainee statuses updated successfully. Enrollment marked as approved.",
-//     });
-//   } catch (error) {
-//     console.error("Error updating trainee approval statuses:", error);
-//     res.status(500).json({ message: "Internal server error." });
-//   }
-// };
 const approveEnrollment = async (req, res) => {
   const { scheduleId } = req.body;
 
@@ -1435,13 +1124,16 @@ const getAttendanceSheet = async (req, res) => {
   }
 
   try {
+    // Fetch the enrollment document and populate necessary fields.
     const enrollment = await Enrollment.findOne({ schedule_id: scheduleId })
       .populate({
         path: "requests.request_id",
         select: "org_id request_date",
         populate: {
           path: "org_id",
+
           select: "org_name_en", // Fetching organization name
+
         },
       })
       .populate({
@@ -1451,10 +1143,10 @@ const getAttendanceSheet = async (req, res) => {
       .populate({
         path: "schedule_id",
         select:
-          "schedule_name start_date end_date role_id room_id training_type",
+          "schedule_name start_date_gc end_date_gc role_id trainer_id room_id training_type schedule_status",
         populate: [
-          { path: "role_id", select: "role_name" }, // Fetch role name
-          { path: "room_id", select: "room_name" }, // Assuming room has a name field
+          { path: "role_id", select: "role_name short_name module_ids" },
+          { path: "trainer_id", select: "first_name middle_name last_name" },
         ],
       });
 
@@ -1462,12 +1154,79 @@ const getAttendanceSheet = async (req, res) => {
       return res.status(404).json({ message: "Enrollment not found." });
     }
 
+    // Destructure schedule details.
     const schedule = enrollment.schedule_id;
-    const { schedule_name, start_date, end_date, role_id, room_id } = schedule;
+    const {
+      schedule_name,
+      start_date_gc,
+      end_date_gc,
+      role_id,
+      room_id,
+      trainer_id,
+    } = schedule;
 
-    // Fixed days with two splits (morning and afternoon)
+    // Compute trainer full names (comma-separated if multiple)
+    const trainerFullNames =
+      trainer_id && trainer_id.length > 0
+        ? trainer_id
+            .map(
+              (trainer) =>
+                `${trainer.first_name.en} ${trainer.middle_name.en} ${trainer.last_name.en}`
+            )
+            .join(", ")
+        : "";
+
+    // Use the first room in room_id array (assuming there is at least one)
+    const roomId = Array.isArray(room_id) ? room_id[0] : room_id;
+    console.log("Room ID:", roomId);
+    const roomIdToMatch = mongoose.Types.ObjectId.isValid(roomId)
+      ? new mongoose.Types.ObjectId(roomId)
+      : roomId;
+
+    // Initialize training center info.
+    let trainingCenterInfo = "N/A";
+    if (roomId) {
+      // Aggregation pipeline to fetch concatenated training center information.
+      const trainingCenterResult = await TrainingCenter.aggregate([
+        { $unwind: "$buildings" },
+        { $unwind: "$buildings.floors" },
+        { $unwind: "$buildings.floors.rooms" },
+        {
+          $match: {
+            "buildings.floors.rooms._id": roomIdToMatch,
+          },
+        },
+        {
+          $project: {
+            concatenatedInfo: {
+              $concat: [
+                { $ifNull: ["$locationName", ""] },
+                " - Building: ",
+                { $ifNull: ["$buildings.buildingName", ""] },
+                " - Floor: ",
+                {
+                  $toString: { $ifNull: ["$buildings.floors.floorNumber", ""] },
+                },
+                " - Room: ",
+                {
+                  $toString: {
+                    $ifNull: ["$buildings.floors.rooms.roomNumber", ""],
+                  },
+                },
+              ],
+            },
+          },
+        },
+      ]);
+
+      console.log("Training center result:", trainingCenterResult);
+      if (trainingCenterResult && trainingCenterResult.length > 0) {
+        trainingCenterInfo = trainingCenterResult[0].concatenatedInfo;
+      }
+    }
+
+    // Define weekdays for attendance.
     const weekdays = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
-
     const attendanceSheet =
       enrollment.requests
         ?.map((request) => {
@@ -1475,18 +1234,16 @@ const getAttendanceSheet = async (req, res) => {
             const traineeDetails = trainee.trainee_id;
             const fullName =
               `${traineeDetails.first_name.en} ${traineeDetails.middle_name.en} ${traineeDetails.last_name.en}`.trim();
-
-            // Get organization from request instead of trainee
             const organization =
               request.request_id.org_id?.org_name_en || "N/A";
 
             // Generate fixed attendance data for each day
+
             const attendanceData = weekdays.map((day) => ({
               day,
-              morning: trainee.status === "Enrolled" ? "" : "", // Dummy morning attendance
-              afternoon: trainee.status === "Enrolled" ? "" : "", // Dummy afternoon attendance
+              morning: trainee.status === "Enrolled" ? "" : "",
+              afternoon: trainee.status === "Enrolled" ? "" : "",
             }));
-
             return {
               traineeId: traineeDetails._id,
               fullName,
@@ -1502,10 +1259,13 @@ const getAttendanceSheet = async (req, res) => {
       scheduleId,
       scheduleDetails: {
         title: schedule_name,
-        roleName: role_id?.role_name || "N/A", // Get role name
-        startDate: start_date,
-        endDate: end_date,
-        room: room_id?.room_name || "N/A", // Get room name if available
+        roleName: role_id && role_id.role_name ? role_id.role_name : "",
+        trainerNames: trainerFullNames,
+        startDate: start_date_gc || "",
+        endDate: end_date_gc || "",
+        room: trainingCenterInfo !== "N/A" ? trainingCenterInfo : "",
+        trainingType: schedule.training_type,
+        scheduleStatus: schedule.schedule_status,
       },
       attendanceSheet,
     });
@@ -1684,8 +1444,6 @@ const getAllTraineesByRole = async (req, res) => {
       },
     ]);
 
-
-
     res.status(200).json({
       sucess: true,
       title: "Total Trainees by Role",
@@ -1709,104 +1467,6 @@ const getAllTraineesByRole = async (req, res) => {
   }
 };
 
-// const getCurrentYearTraineesByRole = async (req, res) => {
-//   try {
-//     // Get the current year
-//     const currentYear = new Date().getFullYear();
-//     const startOfYear = new Date(currentYear, 0, 1); // Jan 1st
-//     const endOfYear = new Date(currentYear, 11, 31, 23, 59, 59, 999); // Dec 31st
-
-//     const data = await Enrollment.aggregate([
-//       // Unwind the requests array to process each request separately
-//       { $unwind: "$requests" },
-//       // Unwind the trainees array to process each trainee separately
-//       { $unwind: "$requests.trainees" },
-//       // Match only trainees with status "Completed" and within the current year
-//       {
-//         $match: {
-//           "requests.trainees.status": "Completed",
-//           "requests.trainees.completion_date": {
-//             $gte: startOfYear,
-//             $lte: endOfYear,
-//           },
-//         },
-//       },
-//       // Lookup to join the Request collection and fetch details
-//       {
-//         $lookup: {
-//           from: "requests", // Collection name for the Request model
-//           localField: "requests.request_id",
-//           foreignField: "_id",
-//           as: "requestDetails",
-//         },
-//       },
-//       // Unwind the requestDetails array
-//       { $unwind: "$requestDetails" },
-//       // Lookup to join the Role collection
-//       {
-//         $lookup: {
-//           from: "roles", // Collection name for the Role model
-//           localField: "requestDetails.details.role_id",
-//           foreignField: "_id",
-//           as: "roleDetails",
-//         },
-//       },
-//       // Unwind the roleDetails array
-//       { $unwind: "$roleDetails" },
-//       // Group by role_name and count the number of trainees
-//       {
-//         $group: {
-//           _id: "$roleDetails.short_name", // Group by role_name
-//           totalTrainees: { $sum: 1 }, // Count the number of trainees
-//         },
-//       },
-//       // Project the result into a cleaner format
-//       {
-//         $project: {
-//           _id: 0, // Exclude the _id field from the output
-//           short_name: "$_id", // Rename _id to role_name
-//           totalTrainees: 1, // Include totalTrainees in the output
-//         },
-//       },
-//     ]);
-
-
-//     // const data = [
-//     //   { "role_name": "GL", "totalTrainees": 85 },
-//     //   { "role_name": "PSB", "totalTrainees": 33 },
-//     //   { "role_name": "Payroll", "totalTrainees": 25 },
-//     //   { "role_name": "CM", "totalTrainees": 113 },
-//     //   { "role_name": "INV", "totalTrainees": 75 },
-//     //   { "role_name": "AP", "totalTrainees": 143 },
-//     //   { "role_name": "AR", "totalTrainees": 0 },
-//     //   { "role_name": "Purchase", "totalTrainees": 0 },
-//     //   { "role_name": "FA", "totalTrainees": 0 },
-//     // ];
-
-
-//     res.status(200).json({
-//       success: true,
-//       title: `${currentYear} Trainees by Role`,
-//       data: data, // Send the filtered data
-//     });
-
-//     console.log("Trainees by Role for Current Year has been collected:", data);
-//     return data;
-//   } catch (err) {
-//     console.error("Error fetching completed trainees by role from enrollment controller:", err);
-//     res.status(500).json({
-//       success: false,
-//       message:
-//         "An error occurred while fetching completed trainees by role from enrollment controller.",
-//       error: err.message,
-//     });
-//   };
-// };
-
-// Compute fiscal boundaries for Ethiopia:
-// Fiscal year starts on July 8 and ends on July 7 (of the next year)
-
-
 const getCurrentYearTraineesByRole = async (req, res) => {
   try {
     const { fiscalStartYear } = getFiscalBoundaries();
@@ -1819,8 +1479,8 @@ const getCurrentYearTraineesByRole = async (req, res) => {
           from: "schedules",
           localField: "schedule_id",
           foreignField: "_id",
-          as: "scheduleDetails"
-        }
+          as: "scheduleDetails",
+        },
       },
       { $unwind: "$scheduleDetails" },
       // Unwind requests and trainees arrays.
@@ -1834,21 +1494,30 @@ const getCurrentYearTraineesByRole = async (req, res) => {
           ethiopian: {
             day: {
               $toInt: {
-                $arrayElemAt: [{ $split: ["$scheduleDetails.start_date_ec", "/"] }, 0]
-              }
+                $arrayElemAt: [
+                  { $split: ["$scheduleDetails.start_date_ec", "/"] },
+                  0,
+                ],
+              },
             },
             month: {
               $toInt: {
-                $arrayElemAt: [{ $split: ["$scheduleDetails.start_date_ec", "/"] }, 1]
-              }
+                $arrayElemAt: [
+                  { $split: ["$scheduleDetails.start_date_ec", "/"] },
+                  1,
+                ],
+              },
             },
             year: {
               $toInt: {
-                $arrayElemAt: [{ $split: ["$scheduleDetails.start_date_ec", "/"] }, 2]
-              }
-            }
-          }
-        }
+                $arrayElemAt: [
+                  { $split: ["$scheduleDetails.start_date_ec", "/"] },
+                  2,
+                ],
+              },
+            },
+          },
+        },
       },
       // Filter to include only enrollments that fall within the Ethiopian fiscal year.
       // Fiscal year is defined as:
@@ -1857,10 +1526,16 @@ const getCurrentYearTraineesByRole = async (req, res) => {
       {
         $match: {
           $or: [
-            { "ethiopian.year": fiscalStartYear + 1, "ethiopian.month": { $gte: 11 } },
-            { "ethiopian.year": fiscalStartYear, "ethiopian.month": { $lte: 10 } }
-          ]
-        }
+            {
+              "ethiopian.year": fiscalStartYear + 1,
+              "ethiopian.month": { $gte: 11 },
+            },
+            {
+              "ethiopian.year": fiscalStartYear,
+              "ethiopian.month": { $lte: 10 },
+            },
+          ],
+        },
       },
       // Optionally join Request details if needed.
       {
@@ -1868,8 +1543,8 @@ const getCurrentYearTraineesByRole = async (req, res) => {
           from: "requests",
           localField: "requests.request_id",
           foreignField: "_id",
-          as: "requestDetails"
-        }
+          as: "requestDetails",
+        },
       },
       { $unwind: "$requestDetails" },
       // Lookup Role details based on the role_id stored inside requestDetails.details.
@@ -1878,34 +1553,36 @@ const getCurrentYearTraineesByRole = async (req, res) => {
           from: "roles",
           localField: "requestDetails.details.role_id",
           foreignField: "_id",
-          as: "roleDetails"
-        }
+          as: "roleDetails",
+        },
       },
       { $unwind: "$roleDetails" },
       // Group by the role's short_name and count the number of trainees.
       {
         $group: {
           _id: "$roleDetails.short_name",
-          totalTrainees: { $sum: 1 }
-        }
+          totalTrainees: { $sum: 1 },
+        },
       },
       // Format the output.
       {
         $project: {
           _id: 0,
           short_name: "$_id",
-          totalTrainees: 1
-        }
-      }
+          totalTrainees: 1,
+        },
+      },
     ]);
-
 
     res.status(200).json({
       success: true,
       title: `Trainees by Role ${fiscalStartYear} Fiscal Year`,
-      data: data
+      data: data,
     });
-    console.log("Trainees by Role for Ethiopian Fiscal Year has been collected:", data);
+    console.log(
+      "Trainees by Role for Ethiopian Fiscal Year has been collected:",
+      data
+    );
   } catch (err) {
     console.error(
       "Error fetching completed trainees by role from enrollment controller:",
@@ -1943,10 +1620,692 @@ const isApproved = async (req, res) => {
   }
 };
 
+const getCompletedTrainees = async (req, res) => {
+  const { scheduleId } = req.params;
 
+  if (!scheduleId) {
+    return res.status(400).json({
+      message: "Invalid input. Provide a valid scheduleId.",
+    });
+  }
+
+  try {
+    const enrollment = await Enrollment.findOne({ schedule_id: scheduleId })
+      .populate({
+        path: "schedule_id",
+        select:
+          "schedule_name start_date end_date role_id room_id training_type",
+        populate: [
+          { path: "role_id", select: "role_name" },
+          { path: "room_id", select: "room_name" },
+        ],
+      })
+      // Populate the Request referenced by each element in the "requests" array
+      .populate({
+        path: "requests.request_id",
+        populate: {
+          path: "org_id",
+          select: "org_name_eng org_name_am",
+        },
+      })
+      .populate({
+        path: "requests.trainees.trainee_id",
+        select: "first_name middle_name last_name phone",
+      });
+
+    if (!enrollment) {
+      return res.status(404).json({ message: "Enrollment not found." });
+    }
+
+    // Debug: Log requests to verify organization population
+    console.log(
+      "Enrollment Requests:",
+      JSON.stringify(enrollment.requests, null, 2)
+    );
+
+    const schedule = enrollment.schedule_id;
+    const scheduleDetails = {
+      title: schedule.schedule_name,
+      roleName: schedule.role_id?.role_name || "N/A",
+      startDate: schedule.start_date,
+      endDate: schedule.end_date,
+      room: schedule.room_id?.room_name || "N/A",
+    };
+
+    // For each request in enrollment, use the populated request_id to get the organization.
+    const completedTrainees = enrollment.requests.reduce((acc, request) => {
+      // Extract organization name from the populated Request's org_id
+      const orgName =
+        request.request_id && request.request_id.org_id
+          ? request.request_id.org_id.org_name_eng ||
+            request.request_id.org_id.org_name_am ||
+            "N/A"
+          : "N/A";
+
+      // Filter and map trainees with status "Completed"
+      const completed = request.trainees
+        .filter((trainee) => trainee.status === "Completed")
+        .map((trainee) => {
+          const traineeDetails = trainee.trainee_id;
+          const fullName = `${
+            traineeDetails.first_name?.en || traineeDetails.first_name
+          } ${traineeDetails.middle_name?.en || traineeDetails.middle_name} ${
+            traineeDetails.last_name?.en || traineeDetails.last_name
+          }`.trim();
+
+          return {
+            traineeId: traineeDetails._id,
+            fullName,
+            phone: traineeDetails.phone,
+            certificate_status: trainee.certificate_status,
+            approved_date: trainee.approved_date,
+            organization: orgName, // Set the organization name here
+          };
+        });
+
+      return acc.concat(completed);
+    }, []);
+
+    return res.status(200).json({
+      scheduleId,
+      scheduleDetails,
+      completedTrainees,
+    });
+  } catch (error) {
+    console.error("Error fetching completed trainees:", error);
+    return res.status(500).json({ message: "Internal server error." });
+  }
+};
+
+const getAllCompletedTrainees = async (req, res) => {
+  try {
+    const enrollments = await Enrollment.find({})
+      .populate({
+        path: "schedule_id",
+        select:
+          "schedule_name start_date end_date role_id room_id training_type",
+        populate: [
+          { path: "role_id", select: "role_name" },
+          { path: "room_id", select: "room_name" },
+        ],
+      })
+      .populate({
+        path: "requests.request_id",
+        populate: {
+          path: "org_id",
+          select: "org_name_eng org_name_am",
+        },
+      })
+      .populate({
+        path: "requests.trainees.trainee_id",
+        select: "first_name middle_name last_name phone",
+      });
+
+    if (!enrollments || enrollments.length === 0) {
+      return res.status(404).json({ message: "No enrollments found." });
+    }
+
+    let completedTrainees = [];
+
+    enrollments.forEach((enrollment) => {
+      enrollment.requests.forEach((request) => {
+        const orgName =
+          request.request_id && request.request_id.org_id
+            ? request.request_id.org_id.org_name_eng ||
+              request.request_id.org_id.org_name_am ||
+              "N/A"
+            : "N/A";
+
+        const completed = request.trainees
+          .filter((trainee) => trainee.status === "Completed")
+          .map((trainee) => {
+            const traineeDetails = trainee.trainee_id;
+            const fullName = `${
+              traineeDetails.first_name?.en ||
+              traineeDetails.first_name ||
+              "N/A"
+            } ${
+              traineeDetails.middle_name?.en || traineeDetails.middle_name || ""
+            } ${
+              traineeDetails.last_name?.en || traineeDetails.last_name || ""
+            }`.trim();
+
+            return {
+              traineeId: traineeDetails._id,
+              fullName,
+              phone: traineeDetails.phone,
+              certificate_status: trainee.certificate_status,
+              approved_date: trainee.approved_date,
+              organization: orgName,
+              schedule: enrollment.schedule_id.schedule_name || "N/A",
+            };
+          });
+
+        completedTrainees = completedTrainees.concat(completed);
+      });
+    });
+
+    return res.status(200).json({ completedTrainees });
+  } catch (error) {
+    console.error("Error fetching all completed trainees:", error);
+    return res.status(500).json({ message: "Internal server error." });
+  }
+};
+
+const getUniqueYears = async (req, res) => {
+  try {
+    // Fetch years from request_date_ec in Request model
+    const requestYears = await Request.distinct("request_date_ec");
+
+    // Fetch years from start_date_ec and end_date_ec in Schedule model
+    const scheduleYears = await Schedule.distinct("start_date_ec");
+    const endYears = await Schedule.distinct("end_date_ec");
+
+    // Extract the year part (yyyy) from all date fields
+    const extractYear = (dateStr) => dateStr.split("/")[2]; // Assuming format is 'dd/mm/yyyy'
+
+    let allYears = [
+      ...requestYears.map(extractYear),
+      ...scheduleYears.map(extractYear),
+      ...endYears.map(extractYear),
+    ];
+
+    // Remove duplicates and sort in descending order
+    const uniqueYears = [...new Set(allYears)].sort((a, b) => b - a);
+
+    res.status(200).json({ years: uniqueYears });
+  } catch (error) {
+    console.error("Error fetching unique years:", error);
+    res.status(500).json({ error: "Internal Server Error" });
+  }
+};
+
+const getCompletedTraineesNotIssuedByYear = async (req, res) => {
+  try {
+    const { year } = req.params;
+    if (!year || isNaN(year)) {
+      return res.status(400).json({ message: "Invalid year provided." });
+    }
+
+    // Find enrollments where the schedule year matches the provided year
+    const enrollments = await Enrollment.find({})
+      .populate({
+        path: "schedule_id",
+        select:
+          "schedule_name start_date_ec end_date_ec role_id room_id training_type",
+        populate: [
+          { path: "role_id", select: "role_name" },
+          { path: "room_id", select: "room_name" },
+        ],
+      })
+      .populate({
+        path: "requests.request_id",
+        populate: {
+          path: "org_id",
+          select: "org_name_eng org_name_am",
+        },
+      })
+      .populate({
+        path: "requests.trainees.trainee_id",
+        select: "first_name middle_name last_name phone",
+      });
+
+    if (!enrollments || enrollments.length === 0) {
+      return res
+        .status(404)
+        .json({ message: "No enrollments found for the provided year." });
+    }
+
+    let completedTrainees = [];
+
+    enrollments.forEach((enrollment) => {
+      const scheduleStartYear =
+        enrollment.schedule_id?.start_date_ec?.split("/")[2];
+      const scheduleEndYear =
+        enrollment.schedule_id?.end_date_ec?.split("/")[2];
+
+      if (scheduleStartYear === year || scheduleEndYear === year) {
+        enrollment.requests.forEach((request) => {
+          const orgName =
+            request.request_id && request.request_id.org_id
+              ? request.request_id.org_id.org_name_eng ||
+                request.request_id.org_id.org_name_am ||
+                "N/A"
+              : "N/A";
+
+          const completed = request.trainees
+            .filter(
+              (trainee) =>
+                trainee.status === "Completed" &&
+                trainee.certificate_status === "Not Issued"
+            )
+            .map((trainee) => {
+              const traineeDetails = trainee.trainee_id;
+              const fullName = `${
+                traineeDetails.first_name?.en ||
+                traineeDetails.first_name ||
+                "N/A"
+              } ${
+                traineeDetails.middle_name?.en ||
+                traineeDetails.middle_name ||
+                ""
+              } ${
+                traineeDetails.last_name?.en || traineeDetails.last_name || ""
+              }`.trim();
+
+              return {
+                enrollmentId: enrollment._id, // Ensure this is included
+                requestId: request.request_id?._id || "",
+                traineeId: traineeDetails._id,
+                fullName,
+                phone: traineeDetails.phone,
+                certificate_status: trainee.certificate_status,
+                approved_date: trainee.approved_date,
+                organization: orgName,
+                schedule: enrollment.schedule_id.schedule_name || "N/A",
+              };
+            });
+
+          completedTrainees = completedTrainees.concat(completed);
+        });
+      }
+    });
+
+    return res.status(200).json({ completedTrainees });
+  } catch (error) {
+    console.error("Error fetching completed trainees by year:", error);
+    return res.status(500).json({ message: "Internal server error." });
+  }
+};
+
+const issuedTrainee = async (req, res) => {
+  try {
+    const { enrollmentId, requestId, traineeId } = req.body;
+    if (!enrollmentId || !requestId || !traineeId) {
+      return res.status(400).json({
+        message: "EnrollmentId, requestId, and traineeId are required.",
+      });
+    }
+
+    if (!req.user || !req.user.id) {
+      return res.status(401).json({ message: "Unauthorized." });
+    }
+
+    // Optionally, check that the trainee exists (without needing the name)
+    const trainee = await Trainee.findById(traineeId).select("_id");
+    if (!trainee) {
+      return res.status(404).json({ message: "Trainee not found." });
+    }
+
+    // Update the certificate status in the Enrollment model
+    const result = await Enrollment.updateOne(
+      {
+        _id: enrollmentId,
+        "requests.request_id": requestId,
+        "requests.trainees.trainee_id": traineeId,
+      },
+      {
+        $set: {
+          "requests.$[req].trainees.$[elem].certificate_status": "Issued",
+          "requests.$[req].trainees.$[elem].approved_by": req.user.id,
+          "requests.$[req].trainees.$[elem].approved_date": new Date(),
+        },
+      },
+      {
+        arrayFilters: [
+          { "req.request_id": requestId },
+          {
+            "elem.trainee_id": traineeId,
+            "elem.certificate_status": "Not Issued",
+          },
+        ],
+      }
+    );
+
+    if (result.nModified === 0) {
+      return res
+        .status(404)
+        .json({ message: "Trainee not found or already approved." });
+    }
+
+    // Fetch the Enrollment to obtain the schedule_id
+    const enrollment = await Enrollment.findById(enrollmentId).select(
+      "schedule_id"
+    );
+    if (!enrollment) {
+      return res.status(404).json({ message: "Enrollment not found." });
+    }
+    const scheduleId = enrollment.schedule_id;
+
+    // Create a new log entry based on the updated log schema
+    const newLog = new Log({
+      userId: req.user.id,
+      action: "Issued Certificate",
+      enrollmentId: enrollmentId,
+      scheduleId: scheduleId,
+      traineeId: traineeId,
+      requestId: requestId,
+      additionalInfo: "Certificate issued successfully.",
+    });
+
+    await newLog.save();
+
+    return res
+      .status(200)
+      .json({ message: "Trainee approved successfully.", result });
+  } catch (error) {
+    console.error("Error approving trainee:", error);
+    return res
+      .status(500)
+      .json({ message: "Internal server error.", error: error.message });
+  }
+};
+
+const getIssuedTraineesByApprover = async (req, res) => {
+  try {
+    const { year } = req.params;
+    const approverId = req.user.id; // Get the logged-in user ID
+
+    if (!year || isNaN(year)) {
+      return res.status(400).json({ message: "Invalid year provided." });
+    }
+
+    // Find enrollments
+    const enrollments = await Enrollment.find({})
+      .populate({
+        path: "schedule_id",
+        select:
+          "schedule_name start_date_ec end_date_ec role_id room_id training_type",
+        populate: [
+          { path: "role_id", select: "role_name" },
+          { path: "room_id", select: "room_name" },
+        ],
+      })
+      .populate({
+        path: "requests.request_id",
+        populate: {
+          path: "org_id",
+          select: "org_name_eng org_name_am",
+        },
+      })
+      .populate({
+        path: "requests.trainees.trainee_id",
+        select: "first_name middle_name last_name phone",
+      });
+
+    if (!enrollments || enrollments.length === 0) {
+      return res
+        .status(404)
+        .json({ message: "No enrollments found for the provided year." });
+    }
+
+    let issuedTrainees = [];
+
+    enrollments.forEach((enrollment) => {
+      const scheduleStartYear =
+        enrollment.schedule_id?.start_date_ec?.split("/")[2];
+      const scheduleEndYear =
+        enrollment.schedule_id?.end_date_ec?.split("/")[2];
+
+      if (scheduleStartYear === year || scheduleEndYear === year) {
+        enrollment.requests.forEach((request) => {
+          const orgName =
+            request.request_id && request.request_id.org_id
+              ? request.request_id.org_id.org_name_eng ||
+                request.request_id.org_id.org_name_am ||
+                "N/A"
+              : "N/A";
+
+          const approvedTrainees = request.trainees
+            .filter(
+              (trainee) =>
+                trainee.status === "Completed" &&
+                trainee.certificate_status === "Issued" && // Filter only issued trainees
+                trainee.approved_by?.toString() === approverId // Filter by logged-in user
+            )
+            .map((trainee) => {
+              const traineeDetails = trainee.trainee_id;
+              const fullName = `${
+                traineeDetails.first_name?.en ||
+                traineeDetails.first_name ||
+                "N/A"
+              } ${
+                traineeDetails.middle_name?.en ||
+                traineeDetails.middle_name ||
+                ""
+              } ${
+                traineeDetails.last_name?.en || traineeDetails.last_name || ""
+              }`.trim();
+
+              return {
+                enrollmentId: enrollment._id,
+                requestId: request.request_id?._id || "",
+                traineeId: traineeDetails._id,
+                fullName,
+                phone: traineeDetails.phone,
+                certificate_status: trainee.certificate_status,
+                approved_date: trainee.approved_date,
+                approved_by: trainee.approved_by, // Include approver ID for reference
+                organization: orgName,
+                schedule: enrollment.schedule_id.schedule_name || "N/A",
+              };
+            });
+
+          issuedTrainees = issuedTrainees.concat(approvedTrainees);
+        });
+      }
+    });
+
+    return res.status(200).json({ issuedTrainees });
+  } catch (error) {
+    console.error("Error fetching issued trainees by approver:", error);
+    return res.status(500).json({ message: "Internal server error." });
+  }
+};
+
+const unIssuedTrainee = async (req, res) => {
+  try {
+    const { enrollmentId, requestId, traineeId } = req.body;
+    if (!enrollmentId || !requestId || !traineeId) {
+      return res.status(400).json({
+        message: "EnrollmentId, requestId, and traineeId are required.",
+      });
+    }
+
+    if (!req.user || !req.user.id) {
+      return res.status(401).json({ message: "Unauthorized." });
+    }
+
+    // Optionally, check that the trainee exists (without needing the name)
+    const trainee = await Trainee.findById(traineeId).select("_id");
+    if (!trainee) {
+      return res.status(404).json({ message: "Trainee not found." });
+    }
+
+    // Update the certificate status in the Enrollment model
+    const result = await Enrollment.updateOne(
+      {
+        _id: enrollmentId,
+        "requests.request_id": requestId,
+        "requests.trainees.trainee_id": traineeId,
+      },
+      {
+        $set: {
+          "requests.$[req].trainees.$[elem].certificate_status": "Not Issued",
+          "requests.$[req].trainees.$[elem].approved_by": null,
+          "requests.$[req].trainees.$[elem].approved_date": null,
+        },
+      },
+      {
+        arrayFilters: [
+          { "req.request_id": requestId },
+          {
+            "elem.trainee_id": traineeId,
+            "elem.certificate_status": "Issued",
+          },
+        ],
+      }
+    );
+
+    if (result.nModified === 0) {
+      return res
+        .status(404)
+        .json({ message: "Trainee not found or already not issued." });
+    }
+
+    // Fetch the Enrollment to obtain the schedule_id
+    const enrollment = await Enrollment.findById(enrollmentId).select(
+      "schedule_id"
+    );
+    if (!enrollment) {
+      return res.status(404).json({ message: "Enrollment not found." });
+    }
+    const scheduleId = enrollment.schedule_id;
+
+    // Create a new log entry based on the updated log schema
+    const newLog = new Log({
+      userId: req.user.id,
+      action: "Un-Issued Certificate",
+      enrollmentId: enrollmentId,
+      scheduleId: scheduleId,
+      traineeId: traineeId,
+      requestId: requestId,
+      additionalInfo: "Certificate un-issued successfully.",
+    });
+
+    await newLog.save();
+
+    return res.status(200).json({
+      message: "Trainee certificate status updated to Not Issued.",
+      result,
+    });
+  } catch (error) {
+    console.error("Error un-issuing trainee:", error);
+    return res
+      .status(500)
+      .json({ message: "Internal server error.", error: error.message });
+  }
+};
+
+const getEnrolledTraineesReport = async (req, res) => {
+  try {
+    const { scheduleId } = req.params; // Use scheduleId from the route
+    console.log("Fetching enrolled trainees report for schedule:", scheduleId);
+
+    // Find enrollments matching the scheduleId (in the DB, the field is named schedule_id)
+    const enrollments = await Enrollment.find({ schedule_id: scheduleId })
+      .populate({
+        path: "schedule_id",
+        select: "role_id",
+        populate: {
+          path: "role_id",
+          select: "role_name",
+        },
+      })
+      .populate({
+        path: "requests.request_id",
+        select: "reference_number request_date org_id",
+        populate: {
+          path: "org_id",
+          select: "org_name_eng org_name_am focal_person location",
+        },
+      })
+      .populate({
+        path: "requests.trainees.trainee_id",
+        select: "first_name middle_name last_name phone email",
+      });
+
+    console.log("Enrollments found:", enrollments.length);
+    if (enrollments.length === 0) {
+      console.log("No enrollments found for schedule:", scheduleId);
+    } else {
+      enrollments.forEach((enrollment, eIndex) => {
+        console.log(`Enrollment ${eIndex}: _id=${enrollment._id}`);
+        enrollment.requests.forEach((request, rIndex) => {
+          console.log(
+            `  Request ${rIndex}: request_id=${JSON.stringify(
+              request.request_id
+            )}`
+          );
+          request.trainees.forEach((tObj, tIndex) => {
+            console.log(`    Trainee ${tIndex}: status=${tObj.status}`);
+          });
+        });
+      });
+    }
+
+    // Build report data: one entry per trainee with status "Enrolled"
+    const reportData = [];
+    enrollments.forEach((enrollment) => {
+      const scheduleRole =
+        enrollment.schedule_id &&
+        enrollment.schedule_id.role_id &&
+        enrollment.schedule_id.role_id.role_name
+          ? enrollment.schedule_id.role_id.role_name
+          : "N/A";
+
+      enrollment.requests.forEach((request) => {
+        request.trainees.forEach((traineeObj) => {
+          if (
+            traineeObj.status &&
+            traineeObj.status.trim().toLowerCase() === "enrolled"
+          ) {
+            const org =
+              request.request_id && request.request_id.org_id
+                ? request.request_id.org_id
+                : {};
+            const fullName = `${
+              traineeObj.trainee_id && traineeObj.trainee_id.first_name
+                ? traineeObj.trainee_id.first_name.en
+                : ""
+            } ${
+              traineeObj.trainee_id && traineeObj.trainee_id.middle_name
+                ? traineeObj.trainee_id.middle_name.en
+                : ""
+            } ${
+              traineeObj.trainee_id && traineeObj.trainee_id.last_name
+                ? traineeObj.trainee_id.last_name.en
+                : ""
+            }`.trim();
+
+            reportData.push({
+              trainee_id: traineeObj.trainee_id
+                ? traineeObj.trainee_id._id
+                : null,
+              full_name: fullName,
+              phone: traineeObj.trainee_id
+                ? traineeObj.trainee_id.phone
+                : "N/A",
+              email: traineeObj.trainee_id
+                ? traineeObj.trainee_id.email
+                : "N/A",
+              organization: {
+                name_eng: org.org_name_eng || "Unknown",
+                name_am: org.org_name_am || "Unknown",
+                focal_person: org.focal_person || "N/A",
+                focal_phone: org.focal_phone || "N/A",
+                location: org.location || "N/A",
+              },
+              certificate_status: traineeObj.certificate_status || "N/A",
+              role: scheduleRole,
+            });
+          }
+        });
+      });
+    });
+
+    console.log("Report Data Count:", reportData.length);
+    res.status(200).json({ success: true, data: reportData });
+  } catch (error) {
+    console.error("Error fetching enrolled trainees report:", error);
+    res.status(500).json({ success: false, message: "Server error" });
+  }
+};
 
 module.exports = {
+  generateTrainingLetter,
   getEnrollmentsBySchedule,
+  getIssuedTraineesByApprover,
   getEnrollmentById,
   updateEnrollment,
   deleteEnrollment,
@@ -1965,4 +2324,11 @@ module.exports = {
   approveEnrollment,
   getAttendanceSheet,
   checkScheduleOccupied,
+  getCompletedTrainees,
+  getAllCompletedTrainees,
+  getUniqueYears,
+  getCompletedTraineesNotIssuedByYear,
+  issuedTrainee,
+  unIssuedTrainee,
+  getEnrolledTraineesReport,
 };

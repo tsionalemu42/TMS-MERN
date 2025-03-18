@@ -2,53 +2,91 @@ import React, { useState, useEffect } from "react";
 import axios from "axios";
 
 const UpdateModule = ({ currentModule, onUpdate, setCurrentModule }) => {
-  const [moduleName, setModuleName] = useState("");
+    const [moduleNameEn, setModuleNameEn] = useState("");
+    const [moduleNameAm, setModuleNameAm] = useState("");
+    const [error, setError] = useState("");
 
-  // Update the `moduleName` state when `currentModule` changes
-  useEffect(() => {
-    if (currentModule) {
-      setModuleName(currentModule.module_name || "");
-    }
-  }, [currentModule]);
+    useEffect(() => {
+        if (currentModule) {
+            console.log("Current Module Data:", currentModule);
+            setModuleNameEn(currentModule.module_name?.en || "");
+            setModuleNameAm(currentModule.module_name?.am || "");
+        }
+    }, [currentModule]);
 
-  const handleUpdate = async (e) => {
-    e.preventDefault(); // Prevent default form submission
-    if (!moduleName.trim()) return; // Avoid empty submissions
+    const handleSubmit = async (e) => {
+        e.preventDefault();
 
-    try {
-      await axios.patch(`/api/modules/${currentModule._id}`, {
-        module_name: moduleName,
-      });
-      onUpdate(currentModule._id, moduleName); // Notify the parent component
-      setModuleName(""); // Clear input field
-      setCurrentModule(null); // Reset the current module
-    } catch (error) {
-      console.error("Error updating module:", error);
-    }
-  };
+        if (!moduleNameEn.trim() || !moduleNameAm.trim()) {
+            setError("Module name is required.");
+            return;
+        }
 
-  return (
-    <form onSubmit={handleUpdate} className="d-flex align-items-center gap-2">
-      <input
-        type="text"
-        className="form-control"
-        placeholder="Enter Module Name"
-        value={moduleName}
-        onChange={(e) => setModuleName(e.target.value)}
-        required
-      />
-      <button type="submit" className="btn btn-primary">
-        Update
-      </button>
-      <button
-        type="button"
-        className="btn btn-secondary"
-        onClick={() => setCurrentModule(null)}
-      >
-        Cancel
-      </button>
-    </form>
-  );
+        console.log("Updating module with:", {
+            module_name: { en: moduleNameEn, am: moduleNameAm },
+        });
+
+        try {
+            await axios.put(`/api/modules/${currentModule._id}`, {
+                module_name: { en: moduleNameEn, am: moduleNameAm },
+            });
+
+            onUpdate();
+            setCurrentModule(null);
+        } catch (error) {
+            console.error("Error updating module:", error.response || error);
+            alert(`Failed to update module: ${error.response?.data?.message || error.message}`);
+        }
+    };
+
+    const handleCancel = () => {
+        setCurrentModule(null);
+    };
+
+    return (
+        <div className="card mt-4">
+            <div className="card-header">
+                <h5 className="mb-0">Update Module</h5>
+            </div>
+            <div className="card-body">
+                <form onSubmit={handleSubmit}>
+                    <div className="mb-3">
+                        <label className="form-label">Module Name</label>
+                        <input
+                            type="text"
+                            className="form-control"
+                            value={moduleNameEn}
+                            onChange={(e) => setModuleNameEn(e.target.value)}
+                            required
+                        />
+                    </div>
+                    <div className="mb-3">
+                        <label className="form-label">የሞዱል ስም</label>
+                        <input
+                            type="text"
+                            className="form-control"
+                            value={moduleNameAm}
+                            onChange={(e) => setModuleNameAm(e.target.value)}
+                            required
+                        />
+                    </div>
+                    {error && (
+                        <div className="alert alert-danger" role="alert">
+                            {error}
+                        </div>
+                    )}
+                    <div className="d-flex justify-content-between">
+                        <button type="submit" className="btn btn-primary">
+                            Update Module
+                        </button>
+                        <button type="button" className="btn btn-secondary" onClick={handleCancel}>
+                            Cancel
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    );
 };
 
 export default UpdateModule;

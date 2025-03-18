@@ -175,12 +175,12 @@
 
 // export default Menu;
 
-
-
 import React, { useState } from "react";
 import { Nav, Collapse, Button } from "react-bootstrap";
 import { NavLink } from "react-router-dom";
 import { FaFileAlt } from "react-icons/fa";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faCertificate } from "@fortawesome/free-solid-svg-icons";
 import {
   House,
   Grid,
@@ -222,6 +222,17 @@ const Menu = () => {
       icon: <CardChecklist className="me-2" />,
     },
     {
+      path: "/certificates",
+      label: "Certifications",
+      icon: <FontAwesomeIcon icon={faCertificate} className="me-2" />,
+    },
+
+    {
+      path: "/certificatesapproval",
+      label: "Certificate Approval",
+      icon: <FontAwesomeIcon icon={faCertificate} className="me-2" />,
+    },
+    {
       path: "/formats/:scheduleId",
       label: "Formats",
       icon: <FaFileAlt className="me-2" />,
@@ -243,7 +254,8 @@ const Menu = () => {
           path: "/organizations",
           label: "Organizations",
           icon: <Building className="me-2" />,
-        }, {
+        },
+        {
           path: "/register",
           label: "User Register",
           icon: <FaFileAlt className="me-2" />,
@@ -408,6 +420,3 @@ const Menu = () => {
 };
 
 export default Menu;
-
-
-

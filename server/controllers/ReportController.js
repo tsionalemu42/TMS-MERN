@@ -118,10 +118,8 @@ exports.generateReport2 = async (req, res) => {
               )
           )
         );
-
         let maleCount = 0;
         let femaleCount = 0;
-
         roleEnrollments.forEach((enrollment) => {
           enrollment.requests.forEach((request) => {
             request.trainees?.forEach((trainee) => {
@@ -490,73 +488,8 @@ exports.getTrainedListReport = async (req, res) => {
   }
 };
 
-// exports.getEnrolledTraineesReport = async (req, res) => {
-//   try {
-//     const { schedule_id } = req.params;
-//     console.log("Fetching enrolled trainees report for schedule:", schedule_id);
 
-//     // Query enrollments by the selected schedule
-//     const enrollments = await Enrollment.find({ schedule_id })
-//       // Populate schedule to get the role info (via schedule.role_id -> role.role_name)
-//       .populate({
-//         path: "schedule_id",
-//         select: "role_id",
-//         populate: {
-//           path: "role_id",
-//           select: "role_name",
-//         },
-//       })
-//       // Populate the Request to get organization details
-//       .populate({
-//         path: "requests.request_id",
-//         populate: {
-//           path: "org_id",
-//           select: "org_name_en org_name_am focal_person location",
-//         },
-//         select: "reference_number request_date org_id",
-//       })
-//       // Populate Trainee details (for full name)
-//       .populate({
-//         path: "requests.trainees.trainee_id",
-//         select: "first_name middle_name last_name phone email",
-//       });
 
-//     console.log("Enrollments found:", enrollments.length);
-
-//     // Build report data: one entry per enrolled trainee
-//     const reportData = [];
-//     enrollments.forEach((enrollment) => {
-//       // Get Role from the Schedule model (via populated schedule_id.role_id.role_name)
-//       const scheduleRole = enrollment.schedule_id?.role_id?.role_name || "N/A";
-
-//       enrollment.requests.forEach((request) => {
-//         // Filter only trainees with status "Enrolled"
-//         request.trainees
-//           .filter((trainee) => trainee.status === "Enrolled")
-//           .forEach((trainee) => {
-//             // Extract Organization from the Request model
-//             const organizationName =
-//               request.request_id?.org_id?.org_name_en || "Unknown";
-
-//             // Construct the full name using Trainee details
-//             const fullName = `${trainee.trainee_id?.first_name.en} ${trainee.trainee_id?.middle_name.en || ""} ${trainee.trainee_id?.last_name.en}`.trim();
-
-//             reportData.push({
-//               role: scheduleRole,
-//               organization: organizationName,
-//               full_name: fullName,
-//             });
-//           });
-//       });
-//     });
-
-//     console.log("Report Data:", reportData.length);
-//     res.status(200).json({ success: true, data: reportData });
-//   } catch (error) {
-//     console.error("Error fetching enrolled trainees report:", error);
-//     res.status(500).json({ success: false, message: "Server error" });
-//   }
-// };
 
 exports.getEnrolledTraineesReport = async (req, res) => {
   try {
@@ -642,5 +575,6 @@ exports.getEnrolledTraineesReport = async (req, res) => {
     res.status(500).json({ success: false, message: "Server error" });
   }
 };
+
 
 

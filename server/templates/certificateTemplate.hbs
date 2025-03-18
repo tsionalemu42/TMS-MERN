@@ -1,0 +1,258 @@
+{{!-- 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>የምህልት ወረቀት / Certificate of Completion</title>
+    <style>
+        body {
+            font-family: 'Times New Roman', serif;
+            text-align: center;
+            margin: 0;
+            padding: 0;
+            background-color: #f8f8f8;
+        }
+        .certificate-container {
+            position: relative;
+            width: 1123px; /* A4 width */
+            height: 794px; /* A4 height */
+            background: url('/mnt/data/certificate_bg.jpg') no-repeat center center;
+            background-size: cover;
+            margin: auto;
+            padding: 40px;
+        }
+        /* Titles */
+        .title-amharic {
+            position: absolute;
+            top: 100px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 32px;
+            font-weight: bold;
+            color: #8B5A2B;
+        }
+        .title-english {
+            position: absolute;
+            top: 140px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 26px;
+            font-weight: bold;
+            color: #8B5A2B;
+        }
+        /* Main content */
+        .certificate-body {
+            position: absolute;
+            top: 250px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80%;
+            text-align: justify;
+            font-size: 20px;
+            color: #333;
+            line-height: 1.6;
+        }
+        .trainee-name {
+            font-weight: bold;
+            text-decoration: underline;
+            font-size: 22px;
+        }
+        .footer-text {
+            position: absolute;
+            bottom: 50px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 18px;
+            font-weight: bold;
+            color: #8B5A2B;
+            background: rgba(255, 255, 255, 0.8);
+            padding: 10px 20px;
+            border-radius: 8px;
+        }
+        .logo {
+            position: absolute;
+            top: 30px;
+            width: 150px;
+        }
+        .logo-left {
+            left: 50px;
+        }
+        .logo-right {
+            right: 50px;
+        }
+    </style>
+</head>
+<body>
+    <div class="certificate-container">
+        <!-- Logos -->
+        <img src="/mnt/data/logo_left.png" class="logo logo-left" alt="Logo Left">
+        <img src="/mnt/data/logo_right.png" class="logo logo-right" alt="Logo Right">
+
+        <!-- Titles -->
+        <div class="title-amharic">የምህልት ወረቀት</div>
+        <div class="title-english">Certificate of Completion</div>
+
+        <!-- Certificate Content -->
+        <div class="certificate-body">
+            <p>
+                አቶ/ወይዘሮ/ <span class="trainee-name">{{ trainee_name_am }}</span>
+                ከ{{ start_date_ec }} እስከ {{ end_date_ec }} ድረስ የተደረገውን
+                {{ training_days }} ቀናት የሥልጠና ፕሮግራም በተሳትፎ በተሳካ ሁኔታ አጠናቋል።
+            </p>
+            <p>
+                Mr./Mrs./Ms. <span class="trainee-name">{{ trainee_name_en }}</span>
+                is awarded this Certificate for successfully completing
+                <strong>{{ training_days }}</strong> days of training from
+                <strong>{{ start_date_gc }}</strong> to <strong>{{ end_date_gc }}</strong>,
+                under the role of <strong>{{ role }}</strong> conducted by the Ministry of Finance.
+            </p>
+            <p style="text-align: center;">Addis Ababa, <strong>{{ issue_date }}</strong></p>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer-text">IBEX/IFMIS Project Office, MoF</div>
+    </div>
+</body>
+</html>
+ --}}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>የምህልት ወረቀት / Certificate of Completion</title>
+    <style>
+        body {
+            font-family: 'Times New Roman', serif;
+            text-align: center;
+            margin: 0;
+            padding: 0;
+            background-color: #f8f8f8;
+        }
+        .certificate-container {
+            position: relative;
+            width: 1123px; /* A4 width in pixels */
+            height: 794px; /* A4 height in pixels */
+            background: url('certificate_bg.jpg') no-repeat center center;
+            background-size: cover;
+            margin: auto;
+        }
+
+        /* Titles */
+        .title-amharic {
+            position: absolute;
+            top: 150px; /* Adjust based on your image */
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 32px;
+            font-weight: bold;
+            color: #8B5A2B;
+        }
+        .title-english {
+            position: absolute;
+            top: 190px; /* Adjust based on your image */
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 26px;
+            font-weight: bold;
+            color: #8B5A2B;
+        }
+
+        /* Trainee Name (Amharic) */
+        .trainee-name {
+            position: absolute;
+            top: 330px; /* Adjust based on your image */
+            left: 50px; /* Adjust based on your image */
+            width: 480px; /* Adjust based on your image */
+            font-size: 22px;
+            font-weight: bold;
+            text-decoration: underline;
+            text-align: left;
+        }
+
+        /* Training Dates */
+        .training-dates {
+            position: absolute;
+            top: 390px; /* Adjust based on your image */
+            left: 650px; /* Adjust based on your image */
+            width: 300px;
+            font-size: 20px;
+            text-align: center;
+        }
+
+        .start-date-ec {
+    position: absolute;
+    top: 4.19in; /* Y-coordinate */
+    left: 2.9in; /* X-coordinate */
+    width: 1.9in; /* Width */
+    height: 0.25in; /* Height */
+    font-size: 12pt; /* Adjust as needed */
+    text-align: left; /* Align text as needed */
+}
+
+
+        /* Role */
+        .role {
+            position: absolute;
+            top: 440px; /* Adjust based on your image */
+            left: 200px; /* Adjust based on your image */
+            width: 500px;
+            font-size: 20px;
+            text-align: left;
+        }
+
+        /* Issue Date */
+        .issue-date {
+            position: absolute;
+            top: 600px; /* Adjust based on your image */
+            left: 800px; /* Adjust based on your image */
+            font-size: 18px;
+            text-align: left;
+        }
+
+        /* Footer */
+        .footer-text {
+            position: absolute;
+            bottom: 30px; /* Adjust based on your image */
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 18px;
+            font-weight: bold;
+            color: #8B5A2B;
+            background: rgba(255, 255, 255, 0.8);
+            padding: 10px 20px;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="certificate-container">
+        <!-- Titles -->
+        <div class="title-amharic">የምህልት ወረቀት</div>
+        <div class="title-english">Certificate of Completion</div>
+
+        <!-- Trainee Name (Amharic) -->
+        <div class="trainee-name">{{ trainee_name }}</div>
+
+        <!-- Training Dates -->
+        <div class="training-dates">
+            {{ start-date-ec }}
+        </div>
+
+        <!-- Role -->
+        <div class="role">
+            Role: <strong>{{ role }}</strong>
+        </div>
+
+        <!-- Issue Date -->
+        <div class="issue-date">
+            Addis Ababa, <strong>{{ issue_date }}</strong>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer-text">IBEX/IFMIS Project Office, MoF</div>
+    </div>
+</body>
+</html>

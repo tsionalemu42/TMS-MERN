@@ -30,20 +30,18 @@ const calculateBuildingStats = (building) => {
 
 const TrainingCenterList = ({ trainingCenters, setSelectedTrainingCenter, onEditClick }) => {
   const [selectedId, setSelectedId] = useState(null); // State to store the selected training center ID
-  const [showEditModal, setShowEditModal] = useState(false); // Control modal visibility
   const [editData, setEditData] = useState({
     locationName: "",
     buildings: [],
   }); // Store the data to be edited
 
-  // Handle Edit Click - Open Edit Modal with selected data
+  // Handle Edit Click - Open Edit form directly in the row
   const handleEdit = (center) => {
     setSelectedId(center._id); // Set the selected center ID
     setEditData({
       locationName: center.locationName,
       buildings: center.buildings,
     }); // Populate data for editing
-    setShowEditModal(true); // Show the modal
   };
 
   // Handle input changes in the edit form
@@ -72,8 +70,8 @@ const TrainingCenterList = ({ trainingCenters, setSelectedTrainingCenter, onEdit
         throw new Error("Failed to update training center");
       }
 
-      // Close modal after successful update
-      setShowEditModal(false);
+      // Close edit after successful update
+      setSelectedId(null);
       // Refresh the page to reflect the updated data
       window.location.reload();
     } catch (error) {
@@ -118,17 +116,41 @@ const TrainingCenterList = ({ trainingCenters, setSelectedTrainingCenter, onEdit
   const totalRooms = totals.totalActiveRooms + totals.totalInactiveRooms;
 
   return (
-    <div>
-      <h3>Training Centers</h3>
+    <div className="card shadow-sm mb-4">
+      {/* Edit form above the table */}
+      {selectedId && (
+        <div style={editFormStyle}>
+          <b>Edit Location Name</b>
+          <form onSubmit={handleSubmitEdit}>
+            <div>
+              <input
+                type="text"
+                id="locationName"
+                name="locationName"
+                className="form-control"
+                value={editData.locationName}
+                onChange={handleEditChange}
+                required
+              />
+            </div>
+            {/* Buttons placed beneath the input */}
+            <div style={{ marginTop: "10px" }}>
+              <button type="submit" style={buttonStyle}>Update</button>
+              <button type="button" onClick={() => setSelectedId(null)} style={buttonStyle}>Cancel</button>
+            </div>
+          </form>
+        </div>
+      )}
+
       <table style={{ width: "100%", borderCollapse: "collapse" }}>
-        <thead>
+        <thead className="bg-secondary text-white">
           <tr>
-            <th style={{ width: "30%", border: "1px solid #ccc", padding: "8px" }}>Location Name</th>
-            <th style={{ width: "20%", border: "1px solid #ccc", padding: "8px" }}>No Of Buildings</th>
-            <th style={{ width: "20%", border: "1px solid #ccc", padding: "8px" }}>No Of Active Rooms</th>
-            <th style={{ width: "20%", border: "1px solid #ccc", padding: "8px" }}>No Of Inactive Rooms</th>
-            <th style={{ width: "20%", border: "1px solid #ccc", padding: "8px" }}>No Of Rooms</th>
-            <th style={{ width: "10%", border: "1px solid #ccc", padding: "8px" }}>Actions</th>
+            <th style={{ width: "25%", border: "1px solid #ccc", padding: "8px", textAlign: "center" }}>Location Name</th>
+            <th style={{ width: "15%", border: "1px solid #ccc", padding: "8px", textAlign: "center" }}>No of Buildings</th>
+            <th style={{ width: "15%", border: "1px solid #ccc", padding: "8px", textAlign: "center" }}>No of Active Rooms</th>
+            <th style={{ width: "15%", border: "1px solid #ccc", padding: "8px", textAlign: "center" }}>No of Inactive Rooms</th>
+            <th style={{ width: "15%", border: "1px solid #ccc", padding: "8px", textAlign: "center" }}>Total No of Room</th>
+            <th style={{ width: "10%", border: "1px solid #ccc", padding: "8px", textAlign: "center" }}>Actions</th>
           </tr>
         </thead>
         <tbody>
@@ -144,14 +166,11 @@ const TrainingCenterList = ({ trainingCenters, setSelectedTrainingCenter, onEdit
             );
             const totalRooms = activeRooms + inactiveRooms;
 
-            // Determine if the current center is selected
-            const isSelected = center._id === selectedId;
-
             return (
               <tr
                 key={center._id}
                 style={{
-                  backgroundColor: isSelected ? "#e6f7ff" : "transparent", // Highlight selected row
+                  backgroundColor: center._id === selectedId ? "#f0f8ff" : "transparent", // Highlight selected row
                 }}
               >
                 <td
@@ -162,7 +181,7 @@ const TrainingCenterList = ({ trainingCenters, setSelectedTrainingCenter, onEdit
                   }}
                   onClick={() => {
                     setSelectedTrainingCenter(center);  // Set the selected center in parent component
-                    setSelectedId(center._id); // Set the selected ID in local state to highlight
+                    //setSelectedId(center._id); // Set the selected ID in local state to highlight
                   }}
                 >
                   {center.locationName}
@@ -199,73 +218,46 @@ const TrainingCenterList = ({ trainingCenters, setSelectedTrainingCenter, onEdit
         </tbody>
         <tfoot>
           <tr>
-            <td style={{ border: "1px solid #ccc", padding: "8px", fontWeight: "bold" }}>
+            <td style={{ border: "1px solid #ccc", padding: "8px", fontWeight: "bold", textAlign: "right" }}>
               Totals
             </td>
-            <td style={{ border: "1px solid #ccc", padding: "8px" }}>
+            <td style={{ border: "1px solid #ccc", padding: "8px", fontWeight: "bold" }}>
               {totals.totalBuildings}
             </td>
-            <td style={{ border: "1px solid #ccc", padding: "8px" }}>
+            <td style={{ border: "1px solid #ccc", padding: "8px", fontWeight: "bold" }}>
               {totals.totalActiveRooms}
             </td>
-            <td style={{ border: "1px solid #ccc", padding: "8px" }}>
+            <td style={{ border: "1px solid #ccc", padding: "8px", fontWeight: "bold" }}>
               {totals.totalInactiveRooms}
             </td>
-            <td style={{ border: "1px solid #ccc", padding: "8px" }}>
+            <td style={{ border: "1px solid #ccc", padding: "8px", fontWeight: "bold" }}>
               {totalRooms}
             </td>
             <td style={{ border: "1px solid #ccc", padding: "8px" }}></td>
           </tr>
         </tfoot>
       </table>
-
-      {/* Edit Modal */}
-      {showEditModal && (
-        <div style={modalStyle}>
-          <div style={modalContentStyle}>
-            <h2>Edit Training Center</h2>
-            <form onSubmit={handleSubmitEdit}>
-              <div>
-                <label htmlFor="locationName">Location Name</label>
-                <input
-                  type="text"
-                  id="locationName"
-                  name="locationName"
-                  value={editData.locationName}
-                  onChange={handleEditChange}
-                  required
-                />
-              </div>
-              {/* You can add other fields for buildings, etc. if needed */}
-              <button type="submit">Update</button>
-              <button type="button" onClick={() => setShowEditModal(false)}>Cancel</button>
-            </form>
-          </div>
-        </div>
-      )}
     </div>
   );
 };
 
-// Inline styles for the modal
-const modalStyle = {
-  position: "fixed",
-  top: 0,
-  left: 0,
-  width: "100%",
-  height: "100%",
-  backgroundColor: "rgba(0, 0, 0, 0.5)",
-  display: "flex",
-  justifyContent: "center",
-  alignItems: "center",
+// Style for the edit form and buttons
+const editFormStyle = {
+  padding: "15px",
+  backgroundColor: "#f9f9f9",
+  marginBottom: "5px",
+  borderRadius: "15px",
+  boxShadow: "0 2px 5px rgba(0, 0, 0, 0.1)",
 };
 
-const modalContentStyle = {
-  backgroundColor: "#fff",
-  padding: "20px",
-  borderRadius: "5px",
-  width: "400px",
-  boxShadow: "0 2px 10px rgba(0, 0, 0, 0.1)",
+const buttonStyle = {
+  padding: "6px 12px",
+  margin: "0 5px",
+  fontSize: "14px",
+  borderRadius: "10px",
+  color: "white",
+  backgroundColor: "blue",
+  cursor: "pointer",
 };
 
 export default TrainingCenterList;

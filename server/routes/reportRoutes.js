@@ -33,8 +33,4 @@ router.get("/reportbyorg", ReportController.generateReport2);
 router.get("/report-data", ReportController.generateConsolidatedReport);
 router.get("/trained-list", ReportController.getTrainedListReport);
 
-router.get(
-  "/enrolled-report/:scheduleId",
-  ReportController.getEnrolledTraineesReport
-);
 module.exports = router;

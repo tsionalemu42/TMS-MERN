@@ -1,101 +1,14 @@
-
-// import React, { useState, useEffect } from 'react';
-// import axios from 'axios';
-
-// const AddRole = ({ onAdd }) => {
-//     const [roleName, setRoleName] = useState('');
-//     const [modules, setModules] = useState([]); // To store modules from the API
-//     const [selectedModuleIds, setSelectedModuleIds] = useState([]); // To store selected module IDs
-
-//     useEffect(() => {
-//         const fetchModules = async () => {
-//             try {
-//                 const response = await axios.get('/api/modules'); // Assuming you have an endpoint to get modules
-//                 setModules(response.data);
-//             } catch (error) {
-//                 console.error('Error fetching modules:', error);
-//             }
-//         };
-//         fetchModules();
-//     }, []);
-
-//     const handleCheckboxChange = (moduleId) => {
-//         setSelectedModuleIds(prevState => 
-//             prevState.includes(moduleId) 
-//                 ? prevState.filter(id => id !== moduleId) 
-//                 : [...prevState, moduleId]
-//         );
-//     };
-
-//     const handleSubmit = async (e) => {
-//         e.preventDefault();
-//         const newRole = {
-//             role_name: roleName,
-//             module_ids: selectedModuleIds // Send selected module IDs as an array
-//         };
-
-//         try {
-//             await axios.post('/api/roles', newRole);
-//             onAdd(); // Trigger refresh
-//             alert('Role added successfully');
-//             // Reset the form
-//             setRoleName('');
-//             setSelectedModuleIds([]);
-//         } catch (error) {
-//             console.error('Error adding role:', error);
-//             alert('Failed to add role');
-//         }
-//     };
-
-//     return (
-//         <div>
-//                 <form onSubmit={handleSubmit}>
-//                 <div>
-//                     <br></br>
-//                     <label>Role Name:</label>
-//                     <input
-//                         type="text"
-//                         value={roleName}
-//                         onChange={(e) => setRoleName(e.target.value)}
-//                         required
-//                     />
-//                 </div>
-//                 <div>
-//                     <br></br>
-//                     <label><b>Select Modules:</b></label>
-//                     <div>
-//                         {modules.map(module => (
-//                             <div key={module._id}>
-//                                 <label>
-//                                     <input
-//                                         type="checkbox"
-                                        
-//                                         value={module._id}
-//                                         checked={selectedModuleIds.includes(module._id)}
-//                                         onChange={() => handleCheckboxChange(module._id)}
-//                                     />
-//                                     {module.module_name} {/* Adjust this to your module name field */}
-//                                 </label>
-//                             </div>
-//                         ))}
-//                     </div>
-//                 </div>
-//                 <br></br><button type="submit">Add Role</button>
-//             </form>
-//         </div>
-//     );
-// };
-
-// export default AddRole;
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 
 const AddRole = ({ onAdd }) => {
-    const [roleName, setRoleName] = useState('');
+    const [roleNameEn, setRoleNameEn] = useState('');
+    const [roleNameAm, setRoleNameAm] = useState('');
+    const [shortName, setShortName] = useState('');
     const [modules, setModules] = useState([]);
     const [selectedModules, setSelectedModules] = useState([]);
     const [error, setError] = useState('');
-    const [isFormVisible, setIsFormVisible] = useState(false); // State to control form visibility
+    const [isFormVisible, setIsFormVisible] = useState(false);
 
     useEffect(() => {
         const fetchModules = async () => {
@@ -115,95 +28,137 @@ const AddRole = ({ onAdd }) => {
                 ? prev.filter((id) => id !== moduleId)
                 : [...prev, moduleId]
         );
-        setError(''); // Clear error when a module is selected or deselected
+        setError('');
     };
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-        if (selectedModules.length === 0) {
-            setError('Please select at least one module.'); // Set error if no module is selected
+
+        if (!roleNameEn.trim() || !roleNameAm.trim()) {
+            setError('Role name is required.');
             return;
         }
+
+        if (!shortName.trim()) {
+            setError('Short name is required');
+            return;
+        }
+
+        if (selectedModules.length === 0) {
+            setError('Please select at least one module.');
+            return;
+        }
+
         try {
-            await axios.post('/api/roles', {
-                role_name: roleName,
-                module_ids: selectedModules,
-            });
-            onAdd(); // Call the parent callback to refresh the roles list
-            resetForm(); // Reset all form fields after successful submission
+            const payload = {
+                role_name: {
+                    en: roleNameEn.trim(),
+                    am: roleNameAm.trim(),
+                },
+                short_name: shortName.trim(),
+                module_ids: selectedModules
+            };
+
+            console.log("Sending request with payload:", payload);
+            const response = await axios.post('/api/roles', payload);
+            console.log("Response received:", response.data);
+
+            onAdd();
+            resetForm();
             alert('Role added successfully');
-            setIsFormVisible(false); // Hide the form after successful submission
+            setIsFormVisible(false);
         } catch (error) {
             console.error('Error adding role:', error);
-            alert('Failed to add role');
+            if (error.response) {
+                console.error("Server response:", error.response.data);
+                setError(error.response.data.message || "Failed to add role.");
+            } else {
+                setError('Failed to add role. Please check the console for details.');
+            }
         }
     };
 
     const handleCancel = () => {
-        resetForm(); // Reset the form fields when canceling
-        setIsFormVisible(false); // Hide the form completely when canceling
+        resetForm();
+        setIsFormVisible(false); // Properly hide the form
     };
 
     const resetForm = () => {
-        setRoleName(''); // Reset role name
-        setSelectedModules([]); // Deselect all modules
-        setError(''); // Clear any error messages
+        setRoleNameEn('');
+        setRoleNameAm('');
+        setShortName('');
+        setSelectedModules([]);
+        setError('');
     };
 
-    const handleAddRoleClick = () => {
-        setIsFormVisible(true); // Show the form when clicking "Add Role"
-    };
-
-    // Inline style for grid layout
     const moduleGridStyle = {
         display: 'grid',
         gridTemplateColumns: 'repeat(3, 1fr)',
-        gap: '10px', // Adjust spacing between items
+        gap: '10px',
     };
 
     return (
         <div>
-            {/* Show Add Role button only if form is not visible */}
+            {/* Show Add Role button only when form is hidden */}
             {!isFormVisible && (
-                <button className="btn btn-primary" onClick={handleAddRoleClick}>
+                <button 
+                    className="btn btn-primary mb-3" 
+                    onClick={() => setIsFormVisible(true)}
+                >
                     Add Role
                 </button>
             )}
 
-            {/* Display the form when isFormVisible is true */}
             {isFormVisible && (
                 <div className="card mt-4">
-                    <div className="card-header">
-                        <h5 className="mb-0">Add Role</h5>
-                    </div>
                     <div className="card-body">
                         <form onSubmit={handleSubmit}>
                             <div className="mb-3">
-                                <label className="form-label">Role Name</label>
                                 <input
                                     type="text"
+                                    placeholder="Enter Role Name (English)"
                                     className="form-control"
-                                    value={roleName}
-                                    onChange={(e) => setRoleName(e.target.value)}
+                                    value={roleNameEn}
+                                    onChange={(e) => setRoleNameEn(e.target.value)}
                                     required
                                 />
                             </div>
                             <div className="mb-3">
-                                <label className="form-label">Assign Modules</label>
+                                <input
+                                    type="text"
+                                    placeholder="የሮል ስም ያስገቡ (Amharic)"
+                                    className="form-control"
+                                    value={roleNameAm}
+                                    onChange={(e) => setRoleNameAm(e.target.value)}
+                                    required
+                                />
+                            </div>
+                            <div className="mb-3">
+                                <input
+                                    type="text"
+                                    placeholder="Enter Short Name"
+                                    className="form-control"
+                                    value={shortName}
+                                    onChange={(e) => setShortName(e.target.value)}
+                                    required
+                                />
+                            </div>
+                            <div className="mb-3">
+                                <label className="form-label"><b>Select the Corresponding Modules</b></label>
                                 <div style={moduleGridStyle}>
                                     {modules.map((module) => (
                                         <div key={module._id} className="form-check">
-                                            <input
-                                                className="form-check-input"
-                                                type="checkbox"
-                                                value={module._id}
-                                                onChange={() =>
-                                                    handleCheckboxChange(module._id)
-                                                }
-                                                checked={selectedModules.includes(module._id)}
-                                            />
+                                            <b>
+                                                <input
+                                                    className="form-check-input"
+                                                    type="checkbox"
+                                                    value={module._id}
+                                                    onChange={() => handleCheckboxChange(module._id)}
+                                                    checked={selectedModules.includes(module._id)}
+                                                />
+                                            </b>
                                             <label className="form-check-label">
-                                                {module.module_name}
+                                                {module.module_name.en}
                                             </label>
                                         </div>
                                     ))}
@@ -218,10 +173,10 @@ const AddRole = ({ onAdd }) => {
                                 <button type="submit" className="btn btn-primary">
                                     Submit
                                 </button>
-                                <button
+                                <button 
                                     type="button"
                                     className="btn btn-secondary"
-                                    onClick={handleCancel} // Reset and hide form when canceling
+                                    onClick={handleCancel}
                                 >
                                     Cancel
                                 </button>
@@ -235,19 +190,3 @@ const AddRole = ({ onAdd }) => {
 };
 
 export default AddRole;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

@@ -1,3 +1,4 @@
+require("dotenv").config();
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const User = require("../models/User"); // Assuming you have a User model
@@ -50,8 +51,7 @@ const User = require("../models/User"); // Assuming you have a User model
 //   }
 // };
 
-
-const validRoles = ['trainee', 'trainer', 'admin', 'user'];
+const validRoles = ["trainee", "trainer", "admin", "user"];
 
 exports.registerUser = async (req, res) => {
   try {
@@ -74,12 +74,13 @@ exports.registerUser = async (req, res) => {
     // Save to database
     await newUser.save();
 
-    res.status(201).json({ message: "User registered successfully", user: newUser });
+    res
+      .status(201)
+      .json({ message: "User registered successfully", user: newUser });
   } catch (error) {
     res.status(500).json({ message: "Server error", error: error.message });
   }
 };
-
 
 // User Login
 
@@ -105,7 +106,6 @@ exports.registerUser = async (req, res) => {
 //   }
 // };
 
-
 exports.loginUser = async (req, res) => {
   try {
     const { username, password } = req.body;
@@ -113,7 +113,6 @@ exports.loginUser = async (req, res) => {
     console.log("Login request received:", req.body); // Debugging
     //const user = await User.findOne({ username });
     const user = await User.findOne({ username: username.trim() });
-
 
     if (!user) {
       console.log("User not found in database.");
@@ -128,15 +127,22 @@ exports.loginUser = async (req, res) => {
     }
 
     // Generate token
-    const token = jwt.sign({ id: user._id, role: user.role }, "your_secret_key", { expiresIn: "1h" });
+    // const token = jwt.sign({ id: user._id, role: user.role }, "your_secret_key", { expiresIn: "1h" });
+    const jwtSecretKey = process.env.JWT_SECRET_KEY; // Assuming you've set this in your .env file
+    const token = jwt.sign({ id: user._id, role: user.role }, jwtSecretKey, {
+      expiresIn: "4h",
+    });
 
-    res.json({ message: "Login successful", token, user: { id: user._id, username: user.username, role: user.role } });
+    res.json({
+      message: "Login successful",
+      token,
+      user: { id: user._id, username: user.username, role: user.role },
+    });
   } catch (error) {
     console.error("Login error:", error);
     res.status(500).json({ message: "Server error", error: error.message });
   }
 };
-
 
 // Get all users
 exports.getAllUsers = async (req, res) => {
@@ -179,7 +185,7 @@ exports.getUserById = async (req, res) => {
 //   }
 // };
 
-// 
+//
 
 exports.updateUser = async (req, res) => {
   try {
@@ -196,7 +202,7 @@ exports.updateUser = async (req, res) => {
     // Find and update user
     const user = await User.findByIdAndUpdate(
       req.params.id,
-      { username, email, role },  
+      { username, email, role },
       { new: true, runValidators: true }
     ).select("-password");
 
@@ -207,8 +213,6 @@ exports.updateUser = async (req, res) => {
     res.status(500).json({ message: "Server error", error: error.message });
   }
 };
-
-
 
 // Delete user
 exports.deleteUser = async (req, res) => {
@@ -221,8 +225,6 @@ exports.deleteUser = async (req, res) => {
     res.status(500).json({ message: "Server error", error: error.message });
   }
 };
-
-
 
 // server/controllers/authController.js
 
@@ -246,5 +248,3 @@ exports.logoutUser = (req, res) => {
     return res.status(200).json({ message: "Logged out successfully" });
   }
 };
-
-

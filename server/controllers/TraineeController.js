@@ -1174,12 +1174,122 @@ const addJobDetailToTrainee = async (req, res) => {
   }
 };
 
+// const getTraineesdeatilBytraineeId = async (req, res) => {
+//   const { traineeId } = req.params; // Changed: now using traineeId
+//   console.log("Fetching schedule history for trainee:", traineeId);
+
+//   try {
+//     // Fetch trainee by ID
+//     const trainee = await Trainee.findById(traineeId);
+//     if (!trainee) {
+//       console.warn("Trainee not found for id:", traineeId);
+//       return res.status(404).json({
+//         success: false,
+//         message: "Trainee not found",
+//       });
+//     }
+
+//     console.log("Trainee found:", trainee._id);
+
+//     // Fetch requests associated with the trainee
+//     const requests = await Request.find({ "details.trainee_id": trainee._id })
+//       .populate(
+//         "details.trainee_id",
+//         "first_name middle_name last_name phone email job_detail"
+//       )
+//       .populate("details.role_id", "role_name");
+
+//     if (!requests.length) {
+//       console.warn("No requests found for trainee:", trainee._id);
+//       return res.status(404).json({
+//         success: false,
+//         message: "No requests found for this trainee",
+//       });
+//     }
+
+//     console.log(`Found ${requests.length} requests`);
+
+//     // Fetch enrollments related to the trainee's requests
+//     const enrollments = await Enrollment.find({
+//       "requests.request_id": { $in: requests.map((req) => req._id) },
+//     })
+//       .populate({
+//         path: "requests.request_id",
+//         populate: {
+//           path: "details.trainee_id",
+//           select: "first_name middle_name last_name phone email job_detail",
+//         },
+//       })
+//       .populate({
+//         path: "schedule_id",
+//         populate: [
+//           { path: "role_id", select: "role_name" },
+//           { path: "trainer_id", select: "first_name middle_name last_name" },
+//         ],
+//       });
+
+//     if (!enrollments.length) {
+//       console.warn("No enrollments found for trainee:", trainee._id);
+//       return res.status(404).json({
+//         success: false,
+//         message: "No enrollments found for this trainee",
+//       });
+//     }
+
+//     console.log(`Found ${enrollments.length} enrollments`);
+
+//     // Map enrollments to traineeHistory
+//     const traineeHistory = enrollments.map((enrollment) => {
+//       const schedule = enrollment.schedule_id || {};
+//       const role = schedule.role_id || {};
+//       const trainer = schedule.trainer_id || {};
+//       const jobDetails = trainee.job_detail || [];
+
+//       return {
+//         enrollmentId: enrollment._id,
+//         scheduleName: schedule.schedule_name || "N/A",
+//         trainingType: schedule.training_type || "N/A",
+//         startDate: schedule.start_date,
+//         endDate: schedule.end_date,
+//         scheduleStatus: schedule.schedule_status || "N/A",
+//         roleName: role.role_name || "N/A",
+//         trainer: `${trainer.first_name || ""} ${trainer.middle_name || ""} ${
+//           trainer.last_name || ""
+//         }`.trim(),
+//         trainee: {
+//           firstName: trainee.first_name.en,
+//           middleName: trainee.middle_name.en,
+//           lastName: trainee.last_name.en,
+//         },
+//         status: enrollment.status || "N/A",
+//         certificateStatus: enrollment.certificate_status || "N/A",
+//         jobDetails: jobDetails.map((job) => ({
+//           organization: job.organization?.name || "N/A",
+//           responsibility: job.responsibility || "N/A",
+//         })),
+//       };
+//     });
+
+//     res.status(200).json({
+//       success: true,
+//       message: "Trainee schedule history fetched successfully",
+//       traineeHistory,
+//     });
+//   } catch (error) {
+//     console.error("Error fetching trainee schedule history:", error);
+//     res.status(500).json({
+//       success: false,
+//       message: "An error occurred while fetching schedule history",
+//     });
+//   }
+// };
+
 const getTraineesdeatilBytraineeId = async (req, res) => {
-  const { traineeId } = req.params; // Changed: now using traineeId
+  const { traineeId } = req.params;
   console.log("Fetching schedule history for trainee:", traineeId);
 
   try {
-    // Fetch trainee by ID
+    // Fetch the trainee by ID
     const trainee = await Trainee.findById(traineeId);
     if (!trainee) {
       console.warn("Trainee not found for id:", traineeId);
@@ -1197,7 +1307,8 @@ const getTraineesdeatilBytraineeId = async (req, res) => {
         "details.trainee_id",
         "first_name middle_name last_name phone email job_detail"
       )
-      .populate("details.role_id", "role_name");
+      .populate("details.role_id", "role_name")
+      .populate("org_id", "org_name_eng");
 
     if (!requests.length) {
       console.warn("No requests found for trainee:", trainee._id);
@@ -1215,10 +1326,21 @@ const getTraineesdeatilBytraineeId = async (req, res) => {
     })
       .populate({
         path: "requests.request_id",
-        populate: {
-          path: "details.trainee_id",
-          select: "first_name middle_name last_name phone email job_detail",
-        },
+        select: "reference_number org_id details",
+        populate: [
+          {
+            path: "org_id",
+            select: "org_name_eng",
+          },
+          {
+            path: "details.trainee_id",
+            select: "first_name middle_name last_name phone email job_detail",
+          },
+          {
+            path: "details.role_id",
+            select: "role_name",
+          },
+        ],
       })
       .populate({
         path: "schedule_id",
@@ -1242,31 +1364,43 @@ const getTraineesdeatilBytraineeId = async (req, res) => {
     const traineeHistory = enrollments.map((enrollment) => {
       const schedule = enrollment.schedule_id || {};
       const role = schedule.role_id || {};
-      const trainer = schedule.trainer_id || {};
-      const jobDetails = trainee.job_detail || [];
+
+      // Handle multiple trainers
+      const trainers = schedule.trainer_id || [];
+      const trainerNames =
+        Array.isArray(trainers) && trainers.length > 0
+          ? trainers
+              .map((tr) =>
+                `${tr.first_name || ""} ${tr.middle_name || ""} ${
+                  tr.last_name || ""
+                }`.trim()
+              )
+              .join(", ")
+          : "N/A";
+
+      // Get requested organization name
+      const reqInfo = enrollment.requests?.[0]?.request_id;
+      const requestedOrganization = reqInfo?.org_id?.org_name_eng || "N/A";
 
       return {
         enrollmentId: enrollment._id,
         scheduleName: schedule.schedule_name || "N/A",
         trainingType: schedule.training_type || "N/A",
-        startDate: schedule.start_date,
-        endDate: schedule.end_date,
+        start_date_ec: schedule.start_date_ec || "N/A",
+        end_date_ec: schedule.end_date_ec || "N/A",
         scheduleStatus: schedule.schedule_status || "N/A",
         roleName: role.role_name || "N/A",
-        trainer: `${trainer.first_name || ""} ${trainer.middle_name || ""} ${
-          trainer.last_name || ""
-        }`.trim(),
+        trainer: trainerNames,
         trainee: {
-          firstName: trainee.first_name.en,
-          middleName: trainee.middle_name.en,
-          lastName: trainee.last_name.en,
+          firstName: trainee.first_name?.en || "N/A",
+          middleName: trainee.middle_name?.en || "N/A",
+          lastName: trainee.last_name?.en || "N/A",
         },
-        status: enrollment.status || "N/A",
-        certificateStatus: enrollment.certificate_status || "N/A",
-        jobDetails: jobDetails.map((job) => ({
-          organization: job.organization?.name || "N/A",
-          responsibility: job.responsibility || "N/A",
-        })),
+        requestedOrganization,
+        reference_number: reqInfo?.reference_number || "N/A",
+        status: enrollment.requests?.[0]?.trainees?.[0]?.status || "N/A",
+        certificateStatus:
+          enrollment.requests?.[0]?.trainees?.[0]?.certificate_status || "N/A",
       };
     });
 

@@ -1,50 +1,17 @@
-// // src/components/Building/AddBuilding.js
-// import React, { useState } from 'react';
-
-// const AddBuilding = ({ trainingCenterId, setBuildings }) => {
-//     const [buildingName, setBuildingName] = useState('');
-
-//     const handleAddBuilding = async () => {
-//         try {
-//             const response = await fetch(`/api/trainingCenters/${trainingCenterId}/buildings`, {
-//                 method: 'POST',
-//                 headers: { 'Content-Type': 'application/json' },
-//                 body: JSON.stringify({ buildingName }),
-//             });
-//             if (response.ok) {
-//                 const updatedTrainingCenter = await response.json();
-//                 console.log("Updated buildings after add:", updatedTrainingCenter.buildings);
-//                 setBuildings(updatedTrainingCenter.buildings); // Update buildings list
-//                 setBuildingName(''); // Clear input
-//             } else {
-//                 console.error('Failed to add building');
-//             }
-//         } catch (error) {
-//             console.error('Error adding building:', error);
-//         }
-//     };
-
-//     return (
-//         <div>
-//             <input
-//                 type="text"
-//                 value={buildingName}
-//                 onChange={(e) => setBuildingName(e.target.value)}
-//                 placeholder="Building Name"
-//             />
-//             <button onClick={handleAddBuilding}>Add Building</button>
-//         </div>
-//     );
-// };
-
-// export default AddBuilding;
-
 import React, { useState } from "react";
 
 const AddBuilding = ({ trainingCenterId, setBuildings }) => {
   const [buildingName, setBuildingName] = useState("");
 
-  const handleAddBuilding = async () => {
+  const handleSubmit = async (e) => {
+    e.preventDefault(); // Prevent default form submission behavior
+
+    // Ensure trainingCenterId is available
+    if (!trainingCenterId) {
+      console.error("Error: trainingCenterId is missing");
+      return;
+    }
+
     try {
       const response = await fetch(
         `/api/trainingCenters/${trainingCenterId}/buildings`,
@@ -54,16 +21,15 @@ const AddBuilding = ({ trainingCenterId, setBuildings }) => {
           body: JSON.stringify({ buildingName }),
         }
       );
+
       if (response.ok) {
         const updatedTrainingCenter = await response.json();
-        console.log(
-          "Updated buildings after add:",
-          updatedTrainingCenter.buildings
-        );
+        console.log("Updated buildings after add:", updatedTrainingCenter.buildings);
         setBuildings(updatedTrainingCenter.buildings); // Update buildings list
-        setBuildingName(""); // Clear input
+        setBuildingName(""); // Clear input after successful add
       } else {
-        console.error("Failed to add building");
+        const errorText = await response.text();
+        console.error("Failed to add building:", response.status, errorText);
       }
     } catch (error) {
       console.error("Error adding building:", error);
@@ -72,18 +38,22 @@ const AddBuilding = ({ trainingCenterId, setBuildings }) => {
 
   return (
     <div className="card p-3 shadow-sm mb-4">
-      <h7 className="card-title">Add Building</h7>
-      <div className="input-group mb-3">
-        <input
-          type="text"
-          className="form-control"
-          placeholder="Enter building name"
-          value={buildingName}
-          onChange={(e) => setBuildingName(e.target.value)}
-        />
-        <button className="btn btn-primary" onClick={handleAddBuilding}>
-          Add
-        </button>
+      <div className="card-body">
+        <form onSubmit={handleSubmit}>
+          <div className="input-group mb-3">
+            <input
+              type="text"
+              className="form-control"
+              placeholder="Enter building name"
+              value={buildingName}
+              onChange={(e) => setBuildingName(e.target.value)}
+              required
+            />
+          </div>
+          <button type="submit" className="btn btn-primary">
+            Add 
+          </button>
+        </form>
       </div>
     </div>
   );
