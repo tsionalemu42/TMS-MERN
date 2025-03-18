@@ -9,9 +9,13 @@ const ModuleList = ({ modules, onEditClick, onRefresh }) => {
   useEffect(() => {
     // Update filtered modules whenever modules or filter changes
     setFilteredModules(
-      modules.filter((module) =>
-        module.module_name.toLowerCase().includes(filter.toLowerCase())
-      )
+      modules.filter((module) => {
+        if (!module.module_name || !module.module_name.en || !module.module_name.am) return false;
+        return (
+          module.module_name.en.toLowerCase().includes(filter.toLowerCase()) ||
+          module.module_name.am.toLowerCase().includes(filter.toLowerCase())
+        );
+      })
     );
   }, [modules, filter]);
 
@@ -77,7 +81,7 @@ const ModuleList = ({ modules, onEditClick, onRefresh }) => {
             filteredModules.map((module, index) => (
               <tr key={module._id}>
                 <td>{index + 1}</td>
-                <td>{module.module_name}</td>
+                <td>{module.module_name ? `${module.module_name.en} (${module.module_name.am})` : "N/A"}</td>
                 <td>
                   <FaEdit
                     className="text-primary me-3"
