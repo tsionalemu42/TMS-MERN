@@ -2221,7 +2221,6 @@ const getEnrolledTraineesReport = async (req, res) => {
 };
 
 module.exports = {
-  generateTrainingLetter,
   getEnrollmentsBySchedule,
   getIssuedTraineesByApprover,
   getEnrollmentById,
