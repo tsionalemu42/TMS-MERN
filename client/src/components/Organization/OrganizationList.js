@@ -7,7 +7,7 @@ const OrganizationList = ({ organizations, onEditClick, onRefresh }) => {
 
   // Filtered organizations based on the input
   const filteredOrganizations = organizations.filter((org) =>
-    org.org_name_eng.toLowerCase().includes(filter.toLowerCase())
+    org.org_name_en.toLowerCase().includes(filter.toLowerCase())
   );
 
   // Handle delete action
@@ -60,7 +60,7 @@ const OrganizationList = ({ organizations, onEditClick, onRefresh }) => {
             filteredOrganizations.map((org, index) => (
               <tr key={org._id}>
                 <td>{index + 1}</td>
-                <td>{org.org_name_eng}</td>
+                <td>{org.org_name_en}</td>
                 <td>{org.org_name_am}</td>
                 <td>{org.segment}</td>
                 <td>{org.focal_person.fullname}</td>

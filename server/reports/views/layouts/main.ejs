@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title><%= headerInfo.reportName %> - <%= headerInfo.selectedYear %></title>
+  <link rel="stylesheet" href="http://localhost:5000/reports/css/style.css">
+  <style>
+    /* Include any common styles here */
+  </style>
+</head>
+<body>
+  
+  <!-- Reusable report heading -->
+  <% if (headerInfo.reportHeader) { %>
+    <%- include('../partials/report-heading', { headerInfo: headerInfo }) %>
+  <% } %>
+  
+  <!-- Reusable criteria table -->
+  <%- include('../partials/criteria-table', { headerInfo: headerInfo, headerLabels: headerLabels }) %>
+
+  <!-- Dynamic content injected from report template -->
+  <main>
+    <%- body %>
+  </main>
+
+
+  <!-- Reusable footer
+  <%- include('../partials/footer') %>
+   -->
+</body>
+</html>

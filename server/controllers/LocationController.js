@@ -1,64 +1,139 @@
-const Location = require('../models/Location');
+const Location = require('../models/Location'); // Assuming the model is in the models directory
 
-// Create a new location
+// Create a new Location
 exports.createLocation = async (req, res) => {
-    try {
-        const newLocation = new Location(req.body);
-        await newLocation.save();
-        res.status(201).json(newLocation);
-    } catch (error) {
-        res.status(500).json({ message: 'Error creating location', error: error.message });
-    }
+  try {
+    const newLocation = new Location(req.body);
+    await newLocation.save();
+    res.status(201).json(newLocation);
+  } catch (error) {
+    res.status(500).json({ message: "Error creating location", error });
+  }
 };
 
-// Get all locations
-exports.getAllLocations = async (req, res) => {
-    try {
-        const locations = await Location.find();
-        res.status(200).json(locations);
-    } catch (error) {
-        res.status(500).json({ message: 'Error fetching locations', error: error.message });
-    }
+// Add a Block to a Location
+exports.addBlock = async (req, res) => {
+  try {
+    const { locationId } = req.params;
+    const block = req.body;
+    const location = await Location.findById(locationId);
+
+    if (!location) return res.status(404).json({ message: "Location not found" });
+
+    location.blocks.push(block);
+    await location.save();
+    res.status(200).json(location);
+  } catch (error) {
+    res.status(500).json({ message: "Error adding block", error });
+  }
 };
 
-// Get a single location by ID
-exports.getLocationById = async (req, res) => {
-    try {
-        const { id } = req.params;
-        const location = await Location.findById(id);
-        if (!location) {
-            return res.status(404).json({ message: 'Location not found' });
-        }
-        res.status(200).json(location);
-    } catch (error) {
-        res.status(500).json({ message: 'Error fetching location', error: error.message });
-    }
+// Add a Floor to a Block
+exports.addFloor = async (req, res) => {
+  try {
+    const { locationId, blockNumber } = req.params;
+    const floor = req.body;
+    const location = await Location.findById(locationId);
+
+    if (!location) return res.status(404).json({ message: "Location not found" });
+
+    const block = location.blocks.find(b => b.blockNumber === parseInt(blockNumber));
+    if (!block) return res.status(404).json({ message: "Block not found" });
+
+    block.floors.push(floor);
+    await location.save();
+    res.status(200).json(location);
+  } catch (error) {
+    res.status(500).json({ message: "Error adding floor", error });
+  }
 };
 
-// Update a location
-exports.updateLocation = async (req, res) => {
-    try {
-        const { id } = req.params;
-        const updatedLocation = await Location.findByIdAndUpdate(id, req.body, { new: true, runValidators: true });
-        if (!updatedLocation) {
-            return res.status(404).json({ message: 'Location not found' });
-        }
-        res.status(200).json(updatedLocation);
-    } catch (error) {
-        res.status(500).json({ message: 'Error updating location', error: error.message });
-    }
+// Add a Room to a Floor
+exports.addRoom = async (req, res) => {
+  try {
+    const { locationId, blockNumber, floorNumber } = req.params;
+    const room = req.body;
+    const location = await Location.findById(locationId);
+
+    if (!location) return res.status(404).json({ message: "Location not found" });
+
+    const block = location.blocks.find(b => b.blockNumber === parseInt(blockNumber));
+    if (!block) return res.status(404).json({ message: "Block not found" });
+
+    const floor = block.floors.find(f => f.floorNumber === parseInt(floorNumber));
+    if (!floor) return res.status(404).json({ message: "Floor not found" });
+
+    floor.rooms.push(room);
+    await location.save();
+    res.status(200).json(location);
+  } catch (error) {
+    res.status(500).json({ message: "Error adding room", error });
+  }
 };
 
-// Delete a location
-exports.deleteLocation = async (req, res) => {
-    try {
-        const { id } = req.params;
-        const deletedLocation = await Location.findByIdAndDelete(id);
-        if (!deletedLocation) {
-            return res.status(404).json({ message: 'Location not found' });
-        }
-        res.status(200).json({ message: 'Location deleted' });
-    } catch (error) {
-        res.status(500).json({ message: 'Error deleting location', error: error.message });
-    }
+// Update Room details (capacity, availability, etc.)
+exports.updateRoom = async (req, res) => {
+  try {
+    const { locationId, blockNumber, floorNumber, roomName } = req.params;
+    const roomUpdates = req.body;
+    const location = await Location.findById(locationId);
+
+    if (!location) return res.status(404).json({ message: "Location not found" });
+
+    const block = location.blocks.find(b => b.blockNumber === parseInt(blockNumber));
+    if (!block) return res.status(404).json({ message: "Block not found" });
+
+    const floor = block.floors.find(f => f.floorNumber === parseInt(floorNumber));
+    if (!floor) return res.status(404).json({ message: "Floor not found" });
+
+    const room = floor.rooms.find(r => r.roomName === roomName);
+    if (!room) return res.status(404).json({ message: "Room not found" });
+
+    // Update room fields
+    Object.assign(room, roomUpdates);
+    await location.save();
+    res.status(200).json(location);
+  } catch (error) {
+    res.status(500).json({ message: "Error updating room", error });
+  }
+};
+
+// Delete a Room from a Floor
+exports.deleteRoom = async (req, res) => {
+  try {
+    const { locationId, blockNumber, floorNumber, roomName } = req.params;
+    const location = await Location.findById(locationId);
+
+    if (!location) return res.status(404).json({ message: "Location not found" });
+
+    const block = location.blocks.find(b => b.blockNumber === parseInt(blockNumber));
+    if (!block) return res.status(404).json({ message: "Block not found" });
+
+    const floor = block.floors.find(f => f.floorNumber === parseInt(floorNumber));
+    if (!floor) return res.status(404).json({ message: "Floor not found" });
+
+    const roomIndex = floor.rooms.findIndex(r => r.roomName === roomName);
+    if (roomIndex === -1) return res.status(404).json({ message: "Room not found" });
+
+    // Remove room
+    floor.rooms.splice(roomIndex, 1);
+    await location.save();
+    res.status(200).json({ message: "Room deleted successfully" });
+  } catch (error) {
+    res.status(500).json({ message: "Error deleting room", error });
+  }
+};
+
+// Get Location details
+exports.getLocationDetails = async (req, res) => {
+  try {
+    const { locationId } = req.params;
+    const location = await Location.findById(locationId);
+    
+    if (!location) return res.status(404).json({ message: "Location not found" });
+    
+    res.status(200).json(location);
+  } catch (error) {
+    res.status(500).json({ message: "Error retrieving location details", error });
+  }
 };

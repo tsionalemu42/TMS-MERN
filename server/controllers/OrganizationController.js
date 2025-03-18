@@ -4,18 +4,18 @@ const Organization = require('../models/Organization');
 
 exports.createOrganization = async (req, res) => {
   try {
-    const { segment, org_name_eng } = req.body;
+    const { segment, org_name_en } = req.body;
 
     // Check both organization name and segment in parallel
     const [existingOrg, existingSegment] = await Promise.all([
-      Organization.findOne({ org_name_eng }),
+      Organization.findOne({ org_name_en }),
       Organization.findOne({ segment }),
     ]);
 
     // Collect error messages
     const errors = {};
     if (existingOrg) {
-      errors.org_name_eng = "Organization name is already taken. Please choose a unique name.";
+      errors.org_name_en = "Organization name is already taken. Please choose a unique name.";
     }
     if (existingSegment) {
       errors.segment = "Segment value already exists. Please enter a unique segment.";
@@ -85,17 +85,17 @@ exports.getOrganizationById = async (req, res) => {
  exports.updateOrganization = async (req, res) => {
   try {
     const { id } = req.params;
-    const { segment, org_name_eng, focal_person } = req.body;
+    const { segment, org_name_en, focal_person } = req.body;
 
     // Check for existing organization name or segment conflicts
     const [existingOrg, existingSegment] = await Promise.all([
-      Organization.findOne({ org_name_eng, _id: { $ne: id } }), // Exclude the current organization
+      Organization.findOne({ org_name_en, _id: { $ne: id } }), // Exclude the current organization
       Organization.findOne({ segment, _id: { $ne: id } }),
     ]);
 
     const errors = {};
     if (existingOrg) {
-      errors.org_name_eng = "Organization name is already taken. Please choose a unique name.";
+      errors.org_name_en = "Organization name is already taken. Please choose a unique name.";
     }
     if (existingSegment) {
       errors.segment = "Segment value already exists. Please enter a unique segment.";
