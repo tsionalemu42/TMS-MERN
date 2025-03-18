@@ -9,7 +9,7 @@
 //     e.preventDefault();
 //     try {
 //       const response = await axios.post("http://localhost:5000/api/auth/login", form);
-      
+
 //       alert("Login successful!");
 //       console.log("User Data:", response.data.user); // Debugging line
 //       setUserData(response.data.user); // Save user data including role
@@ -21,8 +21,8 @@
 //   return (
 //     <div style={{ display: "flex", flexDirection: "column", alignItems: "center", height: "100vh", justifyContent: "center" }}>
 //       <h2>Login</h2>
-//       <form 
-//         onSubmit={handleSubmit} 
+//       <form
+//         onSubmit={handleSubmit}
 //         style={{ display: "flex", flexDirection: "column", width: "300px", gap: "10px" }} // Vertical alignment
 //       >
 //         <input
@@ -129,15 +129,24 @@ const Login = ({ setIsAuthenticated }) => {
     setError("");
 
     try {
-      const response = await axios.post("http://localhost:5000/api/auth/login", form);
+      const response = await axios.post(
+        "http://localhost:5000/api/auth/login",
+        form
+      );
+
+      // Store the actual token from the server in both storages
+      sessionStorage.setItem("token", response.data.token);
+      localStorage.setItem("token", response.data.token);
 
       sessionStorage.setItem("user", JSON.stringify(response.data.user));
       setIsAuthenticated(true);
 
-      // alert("Login successful!");
       navigate("/menu"); // Navigate to Menu
     } catch (error) {
-      setError("Login failed: " + (error.response?.data?.message || "Please try again."));
+      setError(
+        "Login failed: " +
+          (error.response?.data?.message || "Please try again.")
+      );
     }
   };
 
@@ -176,9 +185,6 @@ const Login = ({ setIsAuthenticated }) => {
 };
 
 export default Login;
-
-
-
 
 // import { useState } from "react";
 // import { useNavigate } from "react-router-dom";
@@ -233,7 +239,3 @@ export default Login;
 // };
 
 // export default Login;
-
-
-
-
