@@ -26,7 +26,7 @@ const enrollmentSchema = new mongoose.Schema({
           },
           status: {
             type: String,
-            enum: ["Enrolled", "Completed", "Incomplete", "Canceled"], // Added "Canceled"
+            enum: ["Enrolled", "Completed", "Incomplete", "Canceled"],  // Added "Canceled"
             required: true,
             default: "Enrolled",
           },

@@ -31,7 +31,7 @@
 //         <tbody>
 //           {requests.map((request) => (
 //             <tr key={request._id}>
-//               <td>{request.org_id?.org_name_eng || "N/A"}</td>
+//               <td>{request.org_id?.org_name_en || "N/A"}</td>
 //               <td>{request.request_date_ec}</td>
 //               <td>
 //                 {new Date(request.request_date_gc).toLocaleDateString("en-US", {
@@ -74,7 +74,7 @@
 //         <Modal.Body>
 //           {selectedRequest ? (
 //             <>
-//               <h5>Organization: {selectedRequest.org_id?.org_name_eng}</h5>
+//               <h5>Organization: {selectedRequest.org_id?.org_name_en}</h5>
 //               <h6>Request Date (EC): {selectedRequest.request_date_ec}</h6>
 //               <h6>
 //                 Request Date (GC):{" "}
@@ -211,7 +211,7 @@ const RequestList = ({ requests, onEdit, onView }) => {
         <tbody>
           {requestList.map((request) => (
             <tr key={request._id}>
-              <td>{request.org_id?.org_name_eng || "N/A"}</td>
+              <td>{request.org_id?.org_name_en || "N/A"}</td>
               <td>{request.request_date_ec}</td>
               <td>
                 {new Date(request.request_date_gc).toLocaleDateString("en-US", {
@@ -343,7 +343,7 @@ const RequestList = ({ requests, onEdit, onView }) => {
           {selectedRequest ? (
             <>
               <h5>
-                Organization: {selectedRequest.org_id?.org_name_eng || "N/A"}
+                Organization: {selectedRequest.org_id?.org_name_en || "N/A"}
               </h5>
               <h6>Request Date (EC): {selectedRequest.request_date_ec}</h6>
               <h6>
@@ -403,7 +403,7 @@ const RequestList = ({ requests, onEdit, onView }) => {
           {selectedRequest ? (
             <>
               <h5>
-                Organization: {selectedRequest.org_id?.org_name_eng || "N/A"}
+                Organization: {selectedRequest.org_id?.org_name_en || "N/A"}
               </h5>
               <h6>Request Date (EC): {selectedRequest.request_date_ec}</h6>
               <h6>

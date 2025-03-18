@@ -1,0 +1,141 @@
+
+<div class="data-table">
+
+    <% if (headerInfo.selectedTrainingGroup) { %>
+      <% data.forEach(function(group) { %>
+        <div class="group">
+          <div class="group-header">
+          </div>
+          <table>
+            <thead>
+              <!-- Spacer row: This row is hidden but forces a gap on each page -->
+              <!-- <tr style="height:47.4mm; visibility:hidden;">
+                <td colspan="6" style="border: none;"></td>
+              </tr> -->
+
+
+              <% 
+                const validEntries = Object.entries(headerInfo)
+                  .filter(([key, value]) => key !== 'reportName' && key !== 'reportHeader' && value != null && value !== ''); 
+
+                const rowCount = Math.ceil(validEntries.length / 2); // 2 entries per row
+                const dynamicHeight = rowCount * 16; // Adjust height per row dynamically
+              %>
+
+              <tr style="height:<%= dynamicHeight %>mm; visibility:hidden;">
+                <td colspan="6" style="border: none;"></td>
+              </tr>
+
+            <% 
+              // Compute the group type in lowercase (if provided)
+              const groupType = headerInfo.selectedTrainingGroup ? headerInfo.selectedTrainingGroup.toLowerCase() : "";
+            %>
+            <% if (headerInfo.selectedTrainingGroup) { %>
+              <tr>
+                <th colspan="6" style="text-align:left; background-color: #eaeaea; padding: 10px;">
+                  <% if (groupType === 'organization') { %>
+                    Organization Name: <%= group.groupName %>
+                  <% } else if (groupType === 'role') { %>
+                    Role: <%= group.groupName %>
+                  <% } else if (groupType === 'request') { %>
+                    Request Reference Number: <%= group.groupName %>
+                  <% } else if (groupType === 'status') { %>
+                    Enrollment Status: <%= group.groupName %>
+                  <% } else { %>
+                    <%= headerInfo.selectedTrainingGroup.charAt(0).toUpperCase() + headerInfo.selectedTrainingGroup.slice(1) %>: <%= group.groupName %>
+                  <% } %>
+                </th>
+              </tr>
+            <% } %>
+            <tr>
+              <th>Trainee Full Name</th>
+              <% if (groupType !== 'organization') { %>
+                <th>Organization</th>
+              <% } %>
+              <% if (groupType !== 'role') { %>
+                <th>Role</th>
+              <% } %>
+              <% if (groupType !== 'schedule') { %>
+                <th>Schedule Name</th>
+              <% } %>
+              <th>Training Date</th>
+              <% if (groupType !== 'status') { %>
+                <th>Status</th>
+              <% } %>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (group.data && group.data !== "None") { %>
+                <% group.data.forEach(function(entry) { %>
+              <tr>
+                <td><%= entry.traineeFullName %></td>
+                <% if (groupType !== 'organization') { %>
+                  <td><%= entry.organization %></td>
+                <% } %>
+                <% if (groupType !== 'role') { %>
+                  <td><%= entry.role %></td>
+                <% } %>
+                <% if (groupType !== 'schedule') { %>
+                  <td><%= entry.scheduleName %></td>
+                <% } %>
+                <td><%= entry.trainingDate %></td>
+                <% if (groupType !== 'status') { %>
+                  <td><%= entry.status %></td>
+                <% } %>
+              </tr>
+            <% }); %>
+            <% } %>
+          </tbody>
+          
+          </table>
+        </div>
+      <% }); %>
+    <% } else if (data && data.length) { %>
+      <table>
+        <thead>
+          <!-- Spacer row: This row is hidden but forces a gap on each page -->
+          <!-- <tr style="height:46.4mm; visibility:hidden;">
+            <td colspan="6"  style="border: none;"></td>
+          </tr> -->
+
+          <% 
+            const validEntries = Object.entries(headerInfo)
+              .filter(([key, value]) => key !== 'reportName' && key !== 'reportHeader' && value != null && value !== ''); 
+
+            const rowCount = Math.ceil(validEntries.length / 2); // 2 entries per row
+            const dynamicHeight = rowCount * 21.4; // Adjust height per row dynamically
+          %>
+
+          <tr style="height:<%= dynamicHeight %>mm; visibility:hidden;">
+            <td colspan="6" style="border: none;"></td>
+          </tr>
+
+          <tr>
+            <th>Trainee Full Name</th>
+            <th>Organization</th>
+            <th>Role</th>
+            <th>Schedule Name</th>
+            <th>Training Date</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% data.forEach(function(entry) { %>
+            <tr>
+              <td><%= entry.traineeFullName %></td>
+              <td><%= entry.organization %></td>
+              <td><%= entry.role %></td>
+              <td><%= entry.scheduleName %></td>
+              <td><%= entry.trainingDate %></td>
+              <td><%= entry.status %></td>
+            </tr>
+          <% }); %>
+        </tbody>
+        
+      </table>
+    <% } else { %>
+      <p>No data available</p>
+    <% } %>
+
+  </div>
+

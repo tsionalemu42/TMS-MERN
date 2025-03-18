@@ -12,7 +12,7 @@ const enrollmentRoutes = require("./enrollmentRoutes");
 const locationRoutes = require("./locationRoutes");
 const roomRoutes = require("./roomRoutes");
 const trainingCenterRoutes = require("./trainingCenterRoutes");
-const reports = require("./reportRoutes");
+const reports = require("../reports/reportRoutes");
 const authRoutes = require("./authRoutes");
 const certificateRoutes = require("./certificateRoutes");
 

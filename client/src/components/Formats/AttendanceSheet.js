@@ -23,7 +23,7 @@ const AttendanceSheet = ({ scheduleId, scheduleDetails }) => {
       try {
         const { data: organizations } = await axios.get("/api/organizations");
         const map = organizations.reduce((acc, org) => {
-          acc[org._id] = org.org_name_eng;
+          acc[org._id] = org.org_name_en;
           return acc;
         }, {});
         setOrganizationMap(map);

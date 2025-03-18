@@ -4,14 +4,14 @@
 // const AddOrganization = ({ onAdd }) => {
 //   const [orgData, setOrgData] = useState({
 //     segment: "",
-//     org_name_eng: "",
+//     org_name_en: "",
 //     org_name_am: "",
 //     focal_person: { fullname: "", phone: "" },
 //     location: "",
 //   });
   
 //   const [errors, setErrors] = useState({
-//     org_name_eng: "",
+//     org_name_en: "",
 //     segment: "",
 //     phone: "",
 //   });
@@ -33,8 +33,8 @@
 //       }
 //     } else {
 //       setOrgData((prev) => ({ ...prev, [name]: value }));
-//       if (name === "org_name_eng" && errors.org_name_eng) {
-//         setErrors((prev) => ({ ...prev, org_name_eng: "" })); // Clear name errors
+//       if (name === "org_name_en" && errors.org_name_en) {
+//         setErrors((prev) => ({ ...prev, org_name_en: "" })); // Clear name errors
 //       }
 //     }
 //   };
@@ -64,14 +64,14 @@
 //       onAdd(response.data); // Pass the newly added organization data to the parent
 //       setOrgData({
 //         segment: "",
-//         org_name_eng: "",
+//         org_name_en: "",
 //         org_name_am: "",
 //         focal_person: { fullname: "", phone: "" },
 //         location: "",
 //       });
 //       setErrors({
 //         phone: "",
-//         org_name_eng: "",
+//         org_name_en: "",
 //         segment: "",
 //       });
 //     } catch (error) {
@@ -80,7 +80,7 @@
 
 //         setErrors((prev) => ({
 //           ...prev,
-//           org_name_eng: errors.org_name_eng || "",
+//           org_name_en: errors.org_name_en || "",
 //           segment: errors.segment || "",
 //         }));
 //       } else {
@@ -93,19 +93,19 @@
 //     <form onSubmit={handleSubmit} className="p-3">
 //       <div className="row">
 //         <div className="col-md-6 form-group mb-3">
-//           <label htmlFor="org_name_eng">Organization Name</label>
+//           <label htmlFor="org_name_en">Organization Name</label>
 //           <input
 //             type="text"
-//             id="org_name_eng"
-//             name="org_name_eng"
-//             className={`form-control ${errors.org_name_eng ? "is-invalid" : ""}`}
+//             id="org_name_en"
+//             name="org_name_en"
+//             className={`form-control ${errors.org_name_en ? "is-invalid" : ""}`}
 //             placeholder="Enter Organization Name"
-//             value={orgData.org_name_eng}
+//             value={orgData.org_name_en}
 //             onChange={handleChange}
 //             required
 //           />
-//           {errors.org_name_eng && (
-//             <div className="invalid-feedback">{errors.org_name_eng}</div>
+//           {errors.org_name_en && (
+//             <div className="invalid-feedback">{errors.org_name_en}</div>
 //           )}
 //         </div>
 
@@ -209,14 +209,14 @@ import axios from "axios";
 const AddOrganization = ({ onAdd }) => {
   const [orgData, setOrgData] = useState({
     segment: "",
-    org_name_eng: "",
+    org_name_en: "",
     org_name_am: "",
     focal_person: { fullname: "", phone: "" },
     location: "",
   });
 
   const [errors, setErrors] = useState({
-    org_name_eng: "",
+    org_name_en: "",
     segment: "",
     phone: "",
   });
@@ -240,8 +240,8 @@ const AddOrganization = ({ onAdd }) => {
       }
     } else {
       setOrgData((prev) => ({ ...prev, [name]: value }));
-      if (name === "org_name_eng" && errors.org_name_eng) {
-        setErrors((prev) => ({ ...prev, org_name_eng: "" })); // Clear name errors
+      if (name === "org_name_en" && errors.org_name_en) {
+        setErrors((prev) => ({ ...prev, org_name_en: "" })); // Clear name errors
       }
     }
   };
@@ -271,14 +271,14 @@ const AddOrganization = ({ onAdd }) => {
       onAdd(response.data); // Pass the newly added organization data to the parent
       setOrgData({
         segment: "",
-        org_name_eng: "",
+        org_name_en: "",
         org_name_am: "",
         focal_person: { fullname: "", phone: "" },
         location: "",
       });
       setErrors({
         phone: "",
-        org_name_eng: "",
+        org_name_en: "",
         segment: "",
       });
       setShowForm(false); // Hide form after successful submission
@@ -288,7 +288,7 @@ const AddOrganization = ({ onAdd }) => {
 
         setErrors((prev) => ({
           ...prev,
-          org_name_eng: errors.org_name_eng || "",
+          org_name_en: errors.org_name_en || "",
           segment: errors.segment || "",
         }));
       } else {
@@ -301,14 +301,14 @@ const AddOrganization = ({ onAdd }) => {
     setShowForm(false); // Hide the form when cancel is clicked
     setOrgData({
       segment: "",
-      org_name_eng: "",
+      org_name_en: "",
       org_name_am: "",
       focal_person: { fullname: "", phone: "" },
       location: "",
     });
     setErrors({
       phone: "",
-      org_name_eng: "",
+      org_name_en: "",
       segment: "",
     });
   };
@@ -326,19 +326,19 @@ const AddOrganization = ({ onAdd }) => {
         <form onSubmit={handleSubmit} className="p-3">
           <div className="row">
             <div className="col-md-6 form-group mb-3">
-              <label htmlFor="org_name_eng">Organization Name</label>
+              <label htmlFor="org_name_en">Organization Name</label>
               <input
                 type="text"
-                id="org_name_eng"
-                name="org_name_eng"
-                className={`form-control ${errors.org_name_eng ? "is-invalid" : ""}`}
+                id="org_name_en"
+                name="org_name_en"
+                className={`form-control ${errors.org_name_en ? "is-invalid" : ""}`}
                 placeholder="Enter Organization Name"
-                value={orgData.org_name_eng}
+                value={orgData.org_name_en}
                 onChange={handleChange}
                 required
               />
-              {errors.org_name_eng && (
-                <div className="invalid-feedback">{errors.org_name_eng}</div>
+              {errors.org_name_en && (
+                <div className="invalid-feedback">{errors.org_name_en}</div>
               )}
             </div>
 

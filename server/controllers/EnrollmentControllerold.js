@@ -365,7 +365,7 @@ const getEligibleTraineesForEnrollment = async (req, res) => {
       "details.enroll_status": "Pending",
     })
       .populate("details.trainee_id", "first_name middle_name last_name phone")
-      .populate("org_id", "org_name_eng"); // Populate organization name
+      .populate("org_id", "org_name_en"); // Populate organization name
 
     // Extract eligible trainees
     const eligibleTrainees = matchingRequests.flatMap((request) =>
@@ -387,7 +387,7 @@ const getEligibleTraineesForEnrollment = async (req, res) => {
             }`.trim(),
             phone: phone || "N/A",
             request_date: request.request_date || null,
-            organization: request.org_id?.org_name_eng || "N/A",
+            organization: request.org_id?.org_name_en || "N/A",
             request_id: request._id,
           };
         })

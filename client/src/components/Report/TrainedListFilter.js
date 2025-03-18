@@ -63,7 +63,7 @@ const TrainedListFilter = ({ onFilter }) => {
               <option value="">All</option>
               {organizations.map((org) => (
                 <option key={org._id} value={org._id}>
-                  {org.org_name_eng}
+                  {org.org_name_en}
                 </option>
               ))}
             </Form.Control>
