@@ -4,6 +4,7 @@ import RoleSelector from "../../components/Report/selectors/RoleSelector";
 import YearSelector from "../../components/Report/selectors/YearSelector";
 import EnrollmentStatusSelector from "../../components/Report/selectors/EnrollmentStatusSelector";
 import TrainingGroupSelector from "../../components/Report/selectors/TrainingGroupSelector";
+import ReportHeaderSelector from "../../components/Report/selectors/reportHeaderSelector";
 
 import { Alert, Spinner } from "react-bootstrap";
 
@@ -15,6 +16,7 @@ const TrainingsReport = () => {
   const [selectedYear, setSelectedYear] = useState("");
   const [selectedEnrollmentStatus, setSelectedEnrollmentStatus] = useState("All");
   const [selectedTrainingGroup, setSelectedTrainingGroup] = useState("");
+  const [selectedReportHeader, setSelectedReportHeader] = useState(true);
 
   const [error, setError] = useState(null);
   const [fadeOut, setFadeOut] = useState(false);
@@ -73,6 +75,19 @@ const TrainingsReport = () => {
                   setSelectedTrainingGroup={setSelectedTrainingGroup}
                 />
               </div>
+
+              
+              {/* User Appealing Checkbox */}
+              <div className="form-check mb-3" style={{padding: "0 0 0 40px " }}>
+                
+                <ReportHeaderSelector 
+                  selectedReportHeader={selectedReportHeader} 
+                  setSelectedReportHeader={setSelectedReportHeader} 
+                />
+
+              </div>
+
+
               </div>
               <div align="center" style={{padding: "0px", gap: "40px", height: "60px"}}>
 
@@ -112,6 +127,7 @@ const TrainingsReport = () => {
                       selectedYear,
                       selectedEnrollmentStatus,
                       selectedTrainingGroup,
+                      selectedReportHeader,
                     };
                     // Post criteria directly to the PDF endpoint
                     try {

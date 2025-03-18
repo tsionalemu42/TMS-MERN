@@ -31,12 +31,14 @@ router.post("/trainings-report/pdf", async (req, res) => {
     const criteria = req.body;
     // if (!criteria || !criteria.selectedOrgs || !criteria.selectedRoles) {
     //   return { header: { reportName: "Trainings Report" }, data: [], message: "No organization or role has been selected." };
-    // }
-    const templatePath = path.join(__dirname, "templates", "report-template.ejs");
-    const headerImagePath = path.join(__dirname, 'logo-mof.png'); // Absolute path
+    // }    
+     
+    const templatePathOld = path.join(__dirname, "templates", "report-template.ejs");
+    const templatePath = path.join(__dirname, "views", "templates", "training-report.ejs");
+    // const headerImagePath = path.join(__dirname, 'logo-mof.png'); // Absolute path
 
     // Convert to file:// URL
-    const fileUrl = `file://${headerImagePath}`;
+    // const fileUrl = `file://${headerImagePath}`;
 
     try {
       // Fetch report data from MongoDB based on criteria
@@ -47,20 +49,33 @@ router.post("/trainings-report/pdf", async (req, res) => {
       }
       
       // Render the EJS template with dynamic report data
-      const htmlContent = await ejs.renderFile(templatePath, {
-        header: reportData.header,
+      const reportHtml = await ejs.renderFile(templatePath, {
+        // reportHeader: reportData.reportHeader,
+        headerInfo: reportData.headerInfo,
+        headerLabels: reportData.headerLabels,
         data: reportData.data,
         groups: reportData.groups,
         printTimestamp: new Date().toLocaleString(),
         reportUrl: req.headers.referer || "",
-        headerImageUrl: fileUrl // adjust path as needed
+        // headerImageUrl: fileUrl // adjust path as needed
       });
+
+
+      // Then, render the main layout with the reportHtml injected as the body
+      const layoutPath = path.join(__dirname, "views", "layouts", "main.ejs");
+      const fullHtml = await ejs.renderFile(layoutPath, {
+        // reportHeader: reportData.reportHeader,
+        headerInfo: reportData.headerInfo,
+        headerLabels: reportData.headerLabels,
+        body: reportHtml
+});
+
       // console.log(htmlContent); // Log the path to ensure it's correct
 
       // Launch Playwright to generate the PDF
       const browser = await chromium.launch();
       const page = await browser.newPage();
-      await page.setContent(htmlContent, { waitUntil: "networkidle" });
+      await page.setContent(fullHtml, { waitUntil: "networkidle" });
       const pdfBuffer = await page.pdf({
         format: "A4",
         printBackground: true,
