@@ -603,4 +603,52 @@ exports.get5YearSessionCount = async (req, res) => {
       error: error.message, 
     });
   }
+
 };
+
+exports.getStartedAndCompletedSchedules = async (req, res) => {
+  try {
+    const currentDate = new Date();
+
+    // Fetch schedules that have already started (exclude upcoming schedules)
+    const startedSchedules = await Schedule.find({
+      start_date_gc: { $lte: currentDate },
+    }).populate("role_id trainer_id room_id");
+
+    // Separate schedules into ongoing (in progress) and completed based on end_date_gc
+    const ongoingSchedules = startedSchedules.filter((schedule) => {
+      return currentDate <= schedule.end_date_gc;
+    });
+    const completedSchedules = startedSchedules.filter((schedule) => {
+      return currentDate > schedule.end_date_gc;
+    });
+
+    // For completed schedules, further filter those with enrollment that is NOT approved
+    const unapprovedCompletedSchedules = await Promise.all(
+      completedSchedules.map(async (schedule) => {
+        const enrollment = await Enrollment.findOne({
+          schedule_id: schedule._id,
+        });
+        if (enrollment && !enrollment.approved) {
+          return schedule;
+        }
+        return null;
+      })
+    );
+    const filteredCompletedSchedules = unapprovedCompletedSchedules.filter(
+      (schedule) => schedule !== null
+    );
+
+    // Combine ongoing schedules with the filtered completed schedules
+    const filteredSchedules = [
+      ...ongoingSchedules,
+      ...filteredCompletedSchedules,
+    ];
+
+    res.status(200).json(filteredSchedules);
+  } catch (error) {
+    console.error("Error fetching schedules:", error);
+    res.status(500).json({ message: "Error fetching schedules", error });
+  }
+};
+

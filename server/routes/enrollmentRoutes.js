@@ -2,6 +2,7 @@
 const express = require("express");
 const router = express.Router();
 const EnrollmentController = require("../controllers/EnrollmentController");
+const { authMiddleware } = require("../middleware/authMiddleware");
 
 // Routes
 //router.post("/", EnrollmentController.createEnrollment);
@@ -14,11 +15,42 @@ router.get(
   "/:schedule_id/eligible-trainees",
   EnrollmentController.getEligibleTraineesForEnrollment
 );
+
+router.get(
+  "/allcompleted-trainee",
+  EnrollmentController.getAllCompletedTrainees
+);
+router.get("/years", EnrollmentController.getUniqueYears);
+router.get(
+  "/allcompleted-trainee/:year",
+  EnrollmentController.getCompletedTraineesNotIssuedByYear
+);
+router.post(
+  "/issued-trainees",
+  authMiddleware,
+  EnrollmentController.issuedTrainee
+);
+router.get(
+  "/issued-trainees/:year",
+  authMiddleware,
+  EnrollmentController.getIssuedTraineesByApprover
+);
+router.post(
+  "/unissued-trainees",
+  authMiddleware,
+  EnrollmentController.unIssuedTrainee
+);
+
 router.get("/:schedule_id", EnrollmentController.getEnrollmentsBySchedule);
 router.get("/:id", EnrollmentController.getEnrollmentById);
 
 //router.get("/enrolled", EnrollmentController.getEnrolledTrainees); // Fetch enrolled trainees
 router.get("/enrolled/:scheduleId", EnrollmentController.getEnrolledTrainees);
+
+router.get(
+  "/enrolled-report/:scheduleId",
+  EnrollmentController.getEnrolledTraineesReport
+);
 
 router.post("/unenroll", EnrollmentController.unenrollTrainees); // Unenroll trainees
 //router.get('/unenrolled/:id', unenrollTrainees);
@@ -53,5 +85,14 @@ router.get(
 );
 
 router.get("/isApproved/:scheduleId", EnrollmentController.isApproved);
+
+// enrollmentRoutes.js
+router.get(
+  "/completed-trainee/:scheduleId",
+  EnrollmentController.getCompletedTrainees
+);
+
+// Route to generate training announcement letter for enrolled trainees
+router.get("/letter/:scheduleId", EnrollmentController.generateTrainingLetter);
 
 module.exports = router;

@@ -921,17 +921,20 @@ const RequestDetailForm = ({ detail, onChange, onRemove, selectedOrgId }) => {
           show={showTrainingHistoryModal}
           onHide={() => setShowTrainingHistoryModal(false)}
           centered
-          size="lg"
+          size="xl"
           aria-labelledby="training-history-modal"
           dialogClassName="custom-modal"
           container={document.body}
           style={{ zIndex: 99999 }}
         >
-          <Modal.Header closeButton>
-            <Modal.Title id="training-history-modal">
+          <Modal.Header closeButton className="py-2 px-3">
+            <Modal.Title
+              id="training-history-modal"
+              style={{ fontSize: "1.2rem", fontWeight: "bold" }}
+            >
               Training History for{" "}
               {trainingHistoryTrainee
-                ? `${trainingHistoryTrainee.first_name?.en} ${trainingHistoryTrainee.last_name?.en}`
+                ? `${trainingHistoryTrainee.first_name?.en} ${trainingHistoryTrainee.middle_name?.en} ${trainingHistoryTrainee.last_name?.en}`
                 : ""}
             </Modal.Title>
           </Modal.Header>
@@ -942,7 +945,7 @@ const RequestDetailForm = ({ detail, onChange, onRemove, selectedOrgId }) => {
               }
             />
           </Modal.Body>
-          <Modal.Footer>
+          <Modal.Footer className="py-1 px-3">
             <Button
               variant="secondary"
               onClick={() => setShowTrainingHistoryModal(false)}

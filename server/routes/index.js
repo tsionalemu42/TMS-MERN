@@ -14,7 +14,7 @@ const roomRoutes = require("./roomRoutes");
 const trainingCenterRoutes = require("./trainingCenterRoutes");
 const reports = require("./reportRoutes");
 const authRoutes = require("./authRoutes");
-
+const certificateRoutes = require("./certificateRoutes");
 
 // Using routes
 router.use("/organizations", organizationRoutes);
@@ -29,13 +29,10 @@ router.use("/locations", locationRoutes);
 router.use("/rooms", roomRoutes);
 router.use("/trainingCenters", trainingCenterRoutes);
 router.use("/reports", reports);
+router.use("/certificate", certificateRoutes);
 
 //router.use("/api", reports);
 
-router.use("/auth",authRoutes);
-
-
+router.use("/auth", authRoutes);
 
 module.exports = router;
-
-

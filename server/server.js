@@ -1,15 +1,15 @@
-// server.js
-const express = require('express');
-const dotenv = require('dotenv');
-const connectDB = require('./config/db');
-const routes = require('./routes/index');
-const cors = require('cors');
-const mongoose = require('mongoose');
-const Counter = require('./models/Counter');
-const session = require("express-session"); // ✅ Add session
-//const MongoStore = require("connect-mongo"); // ✅ Store sessions in MongoDB
+const express = require("express");
+const dotenv = require("dotenv");
+const connectDB = require("./config/db");
+const routes = require("./routes/index");
+const cors = require("cors");
+const { engine } = require("express-handlebars");
 
-//const authRoutes = require("./routes/authRoutes"); //tsion added
+const session = require("express-session");
+const Log = require("./models/Log");
+const path = require("path");
+
+// dotenv configuration
 dotenv.config();
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -17,57 +17,52 @@ const PORT = process.env.PORT || 5000;
 // Connect to MongoDB
 connectDB();
 
+// Set up Handlebars as the template engine
+app.engine("hbs", engine({ extname: "hbs" }));
+
+app.set("view engine", "hbs");
+
+// Set the views directory
+app.set("views", path.join(__dirname, "templates"));
+
+// Serve static files (for images, CSS, etc.)
+app.use(express.static(path.join(__dirname, "public")));
+
 // Middleware
 app.use(express.json()); // Parse JSON requests
-app.use(cors({
-  origin: "http://localhost:3000", // Adjust this to your frontend URL
-  credentials: true, // ✅ Allow credentials (cookies, sessions)
-}));
+app.use(
+  cors({
+    origin: "http://localhost:3000", // Adjust this to your frontend URL
+    credentials: true, // Allow credentials (cookies, sessions)
+  })
+);
 
-// ✅ Add session middleware (Added for Logout)
-// app.use(
-//   session({
-//     secret: "your_secret_key", // Change this to a secure key
-//     resave: false,
-//     saveUninitialized: false,
-//     store: MongoStore.create({ mongoUrl: process.env.MONGO_URI }), // Store sessions in MongoDB
-//     cookie: {
-//       httpOnly: true, // Prevent XSS attacks
-//       secure: false, // Set to true if using HTTPS
-//       maxAge: 24 * 60 * 60 * 1000, // 1 day
-//     },
-//   })
-// );
-
-app.use(session({
-  secret: 'your_secret_key', 
-  resave: false,
-  saveUninitialized: false,
-  cookie: { secure: false, httpOnly: true }
-}));
+app.use(
+  session({
+    secret: "your_secret_key",
+    resave: false,
+    saveUninitialized: false,
+    cookie: { secure: false, httpOnly: true },
+  })
+);
 
 // Routes
-app.use('/api', routes);
-//app.use('/api/auth',authRoutes)     //tsion added
+app.use("/api", routes);
 
+// Sample route for logs
+app.get("/api/logs", async (req, res) => {
+  try {
+    const logs = await Log.find().sort({ timestamp: -1 });
+    res.status(200).json({ logs });
+  } catch (error) {
+    console.error("Error fetching logs:", error);
+    res
+      .status(500)
+      .json({ message: "Error retrieving logs", error: error.message });
+  }
+});
 
 // Start the server
 app.listen(PORT, () => {
   console.log(`Server is running on http://localhost:${PORT}`);
 });
-
-
-// const initializeCounter = async () => {
-//   try {
-//     const counter = await Counter.findById("scheduleCounter");
-//     if (!counter) {
-//       // Create the counter if it doesn't exist
-//       await Counter.create({ _id: "scheduleCounter", value: 0 });
-//       console.log("Initialized scheduleCounter");
-//     }
-//   } catch (error) {
-//     console.error("Error initializing counter:", error);
-//   }
-// };
-
-
