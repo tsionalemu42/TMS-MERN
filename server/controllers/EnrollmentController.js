@@ -479,83 +479,84 @@ const getEligibleTraineesForEnrollment = async (req, res) => {
 };
 
 
-const getEnrolledTrainees = async (req, res) => {
-  try {
-    const { scheduleId } = req.params;
+// const getEnrolledTrainees = async (req, res) => {
+//   try {
+//     const { scheduleId } = req.params;
 
-    // Ensure scheduleId is present and valid
-    if (!scheduleId) {
-      return res.status(400).json({ message: "scheduleId is required." });
-    }
+//     // Ensure scheduleId is present and valid
+//     if (!scheduleId) {
+//       return res.status(400).json({ message: "scheduleId is required." });
+//     }
 
-    if (!mongoose.Types.ObjectId.isValid(scheduleId)) {
-      return res.status(400).json({ message: "Invalid scheduleId format." });
-    }
+//     if (!mongoose.Types.ObjectId.isValid(scheduleId)) {
+//       return res.status(400).json({ message: "Invalid scheduleId format." });
+//     }
 
-    // Fetch enrollment details for the scheduleId
-    const enrollment = await Enrollment.findOne({ schedule_id: scheduleId })
-      .populate("schedule_id", "name")
-      .populate({
-        path: "requests.request_id",
-        select: "org_id request_date details",
-        populate: {
-          path: "org_id",
+//     // Fetch enrollment details for the scheduleId
+//     const enrollment = await Enrollment.findOne({ schedule_id: scheduleId })
+//       .populate("schedule_id", "name")
+//       .populate({
+//         path: "requests.request_id",
+//         select: "org_id request_date details",
+//         populate: {
+//           path: "org_id",
 
-          select: "org_name_en", // Organization name
+//           select: "org_name_en", // Organization name
 
-        },
-      })
-      .populate({
-        path: "requests.trainees.trainee_id",
-        select: "first_name middle_name last_name phone",
-      });
+//         },
+//       })
+//       .populate({
+//         path: "requests.trainees.trainee_id",
+//         select: "first_name middle_name last_name phone",
+//       });
 
-    // If no enrollment found, return an empty list
-    if (!enrollment || enrollment.requests.length === 0) {
-      return res.status(200).json([]); // Empty list with a 200 OK status
-    }
+//     // If no enrollment found, return an empty list
+//     if (!enrollment || enrollment.requests.length === 0) {
+//       return res.status(200).json([]); // Empty list with a 200 OK status
+//     }
 
-    // Build the list of enrolled trainees based on the trainees array in each request
-    const enrolledTrainees = enrollment.requests.flatMap((request) => {
-      // Extract additional info from the populated Request document
-      const reqData = request.request_id || {};
-      const organization = reqData.org_id ? reqData.org_id.org_name_en : "N/A";
-      const request_date = reqData.request_date || null;
+//     // Build the list of enrolled trainees based on the trainees array in each request
+//     const enrolledTrainees = enrollment.requests.flatMap((request) => {
+//       // Extract additional info from the populated Request document
+//       const reqData = request.request_id || {};
+//       const organization = reqData.org_id ? reqData.org_id.org_name_en : "N/A";
+//       const request_date = reqData.request_date || null;
 
-      // Filter the trainees array for those with status "Enrolled"
-      return request.trainees
-        .filter((traineeRecord) => traineeRecord.status === "Enrolled")
-        .map((traineeRecord) => {
-          const trainee = traineeRecord.trainee_id;
-          const fullName = [
-            trainee.first_name?.en || "",
-            trainee.middle_name?.en || "",
-            trainee.last_name?.en || "",
-          ]
-            .filter((part) => part)
-            .join(" ");
-          return {
-            trainee_id: trainee._id,
-            full_name: fullName,
-            organization,
-            request_date,
-            status: traineeRecord.status,
-            certificate_status: traineeRecord.certificate_status,
-            phone: trainee.phone,
-          };
-=======
-    // Map the enrolled trainees
-    const enrolledTrainees = [];
+//       // Filter the trainees array for those with status "Enrolled"
+//       return request.trainees
+//         .filter((traineeRecord) => traineeRecord.status === "Enrolled")
+//         .map((traineeRecord) => {
+//           const trainee = traineeRecord.trainee_id;
+//           const fullName = [
+//             trainee.first_name?.en || "",
+//             trainee.middle_name?.en || "",
+//             trainee.last_name?.en || "",
+//           ]
+//             .filter((part) => part)
+//             .join(" ");
+//           return {
+//             trainee_id: trainee._id,
+//             full_name: fullName,
+//             organization,
+//             request_date,
+//             status: traineeRecord.status,
+//             certificate_status: traineeRecord.certificate_status,
+//             phone: trainee.phone,
+//           };
 
-    // Iterate through the requests in the enrollment and map the trainees
-    enrollment.requests.forEach((request) => {
-      const requestId = request.request_id;
+//     // Map the enrolled trainees
+//     const enrolledTrainees = [];
 
-      if (requestId) {
-        const { org_id, request_date, details } = requestId;
+//     // Iterate through the requests in the enrollment and map the trainees
+//     enrollment.requests.forEach((request) => {
+//       const requestId = request.request_id;
 
-        details.forEach((detail) => {
-const getEnrolledTrainees = async (req, res) => {
+//       if (requestId) {
+//         const { org_id, request_date, details } = requestId;
+
+//         details.forEach((detail) => {
+
+  const getEnrolledTrainees = async (req, res) => {
   try {
     const { scheduleId } = req.params;
 
@@ -2303,7 +2304,6 @@ const getEnrolledTraineesReport = async (req, res) => {
 };
 
 module.exports = {
-  generateTrainingLetter,
   getEnrollmentsBySchedule,
   getIssuedTraineesByApprover,
   getEnrollmentById,

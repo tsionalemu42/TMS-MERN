@@ -207,6 +207,7 @@ const OrganizationPage = () => {
   //     </section>
   //   </div>
   // );
+  
   return (
     <div className="content-wrapper">
       <section className="content">
