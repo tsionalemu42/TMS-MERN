@@ -310,65 +310,6 @@ const deleteEnrollment = async (req, res) => {
   }
 };
 
-// const getEligibleTraineesForEnrollment = async (req, res) => {
-//   try {
-//     const { schedule_id } = req.params;
-
-//     // Validate schedule ID format
-//     if (!mongoose.Types.ObjectId.isValid(schedule_id)) {
-//       return res.status(400).json({ message: "Invalid schedule ID format" });
-//     }
-
-//     // Fetch schedule details
-//     const schedule = await Schedule.findById(schedule_id);
-//     if (!schedule) {
-//       return res.status(404).json({ message: "Schedule not found" });
-//     }
-
-//     const { training_type, role_id } = schedule;
-
-//     // Fetch matching requests with trainee and organization populated
-//     const matchingRequests = await Request.find({
-//       "details.training_type": training_type,
-//       "details.role_id": role_id,
-//       "details.enroll_status": "Pending",
-//     })
-//       .populate("details.trainee_id", "first_name middle_name last_name phone")
-//       .populate("org_id", "org_name_en"); // Populate organization name
-
-//     // Extract eligible trainees
-//     const eligibleTrainees = matchingRequests.flatMap((request) =>
-//       request.details
-//         .filter(
-//           (detail) =>
-//             detail.training_type === training_type &&
-//             detail.role_id.equals(role_id) &&
-//             detail.enroll_status === "Pending"
-//         )
-//         .map((detail) => {
-//           const { first_name, middle_name, last_name, phone } =
-//             detail.trainee_id || {};
-
-//           return {
-//             trainee_id: detail.trainee_id?._id || null,
-//             full_name: `${first_name?.en || ""} ${middle_name?.en || ""} ${
-//               last_name?.en || ""
-//             }`.trim(),
-//             phone: phone || "N/A",
-//             request_date: request.request_date || null,
-//             organization: request.org_id?.org_name_en || "N/A",
-//             request_id: request._id,
-//           };
-//         })
-//     );
-
-//     res.status(200).json(eligibleTrainees);
-//   } catch (error) {
-//     console.error("Error fetching eligible trainees:", error);
-//     res.status(500).json({ message: "Internal server error" });
-//   }
-// };
-
 const getEligibleTraineesForEnrollment = async (req, res) => {
   try {
     const { schedule_id } = req.params;

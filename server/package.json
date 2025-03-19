@@ -21,6 +21,7 @@
     "express-ejs-layouts": "^2.5.1",
     "express-handlebars": "^8.0.1",
     "express-session": "^1.18.1",
+    "html-docx": "^1.2.0",
     "jsonwebtoken": "^9.0.2",
     "mongoose": "^8.9.5",
     "node-cron": "^3.0.3",

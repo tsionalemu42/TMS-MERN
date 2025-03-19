@@ -3,6 +3,12 @@
 
     <% if (headerInfo.selectedTrainingGroup) { %>
       <% data.forEach(function(group) { %>
+        <% 
+          // Ensure group name is valid; otherwise, default to "Ungrouped"
+          <!-- let groupName = group.groupName && group.groupName.trim() !== "" ? group.groupName : "Ungrouped"; -->
+    
+        %>
+
         <div class="group">
           <div class="group-header">
           </div>
@@ -62,10 +68,11 @@
               <% if (groupType !== 'status') { %>
                 <th>Status</th>
               <% } %>
+
             </tr>
           </thead>
           <tbody>
-            <% if (group.data && group.data !== "None") { %>
+            <% if (group.data && Array.isArray(group.data) && group.data.length > 0) { %>
                 <% group.data.forEach(function(entry) { %>
               <tr>
                 <td><%= entry.traineeFullName %></td>
@@ -82,6 +89,7 @@
                 <% if (groupType !== 'status') { %>
                   <td><%= entry.status %></td>
                 <% } %>
+
               </tr>
             <% }); %>
             <% } %>
