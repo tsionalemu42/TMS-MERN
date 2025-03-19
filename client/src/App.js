@@ -30,8 +30,8 @@ import SchedulePage from "./pages/SchedulePage";
 import EnrollmentPage from "./pages/EnrollmentPage";
 import FormatPage from "./pages/FormatPage";
 
-import ConsolidateYearPage from "./pages/Report/ConsolidateYearPage";
-import ScheduleReportPage from "./pages/Report/ScheduleReportPage";
+// import ConsolidateYearPage from "./pages/Report/ConsolidateYearPage";
+// import ScheduleReportPage from "./pages/Report/ScheduleReportPage";
 import CertificateViewPage from "./pages/CertificateViewPage";
 
 

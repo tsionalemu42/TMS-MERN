@@ -1,4 +1,3 @@
-
 // server.js
 const express = require('express');
 const dotenv = require('dotenv');
@@ -15,10 +14,7 @@ const path = require('path');
 const expressLayouts = require('express-ejs-layouts');
 const { engine } = require("express-handlebars");
 
-
-const session = require("express-session");
 const Log = require("./models/Log");
-const path = require("path");
 
 // dotenv configuration
 dotenv.config();

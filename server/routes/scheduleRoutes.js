@@ -12,7 +12,7 @@ router.get("/count", ScheduleController.getScheduleCount); // For the count endp
 // Fetch the next schedule number
 
 router.get("/nextNumber", ScheduleController.getNextScheduleNumber);
-router.get("/available-rooms", ScheduleController.getAvailableRooms);
+// router.get("/available-rooms", ScheduleController.getAvailableRooms);
 router.get(
   "/start-complete",
   ScheduleController.getStartedAndCompletedSchedules

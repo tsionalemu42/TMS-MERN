@@ -93,6 +93,6 @@ router.get(
 );
 
 // Route to generate training announcement letter for enrolled trainees
-router.get("/letter/:scheduleId", EnrollmentController.generateTrainingLetter);
+// router.get("/letter/:scheduleId", EnrollmentController.generateTrainingLetter);
 
 module.exports = router;

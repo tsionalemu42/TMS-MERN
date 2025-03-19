@@ -237,17 +237,39 @@ const getTrainingsReportData = async (criteria) => {
   // 4️⃣ **Apply Grouping If Needed**
   const groupFieldMapping = {
     organization: "$organization",
+    request: "$requestReferenceNumber",
     role: "$role",
     schedule: "$scheduleName",
     status: "$status",
   };
 
+  // if (selectedTrainingGroup && groupFieldMapping[selectedTrainingGroup]) {
+  //   aggregationPipeline.push({
+  //     $group: {
+  //       _id: groupFieldMapping[selectedTrainingGroup],
+  //       entries: { $push: "$$ROOT" },
+  //     },
+  //   });
+  // }
+
   if (selectedTrainingGroup && groupFieldMapping[selectedTrainingGroup]) {
     aggregationPipeline.push({
       $group: {
-        _id: groupFieldMapping[selectedTrainingGroup],
-        entries: { $push: "$$ROOT" },
-      },
+        _id: {
+          $cond: {
+            if: {
+              $or: [
+                { $eq: [ groupFieldMapping[selectedTrainingGroup], null ] },
+                { $eq: [ groupFieldMapping[selectedTrainingGroup], "" ] },
+                { $eq: [ groupFieldMapping[selectedTrainingGroup], "None" ] }
+              ]
+            },
+            then: "Ungrouped",
+            else: groupFieldMapping[selectedTrainingGroup]
+          }
+        },
+        entries: { $push: "$$ROOT" }
+      }
     });
   }
 
@@ -260,14 +282,40 @@ const getTrainingsReportData = async (criteria) => {
   // }
 
   let responseData;
+  // if (selectedTrainingGroup && groupFieldMapping[selectedTrainingGroup]) {
+  //   responseData = reportResult.map((group) => ({
+  //     groupName: group._id,
+  //     data: group.entries,
+  //   }));
+  // } else {
+  //   responseData = reportResult;
+  // }
+
   if (selectedTrainingGroup && groupFieldMapping[selectedTrainingGroup]) {
-    responseData = reportResult.map((group) => ({
-      groupName: group._id,
-      data: group.entries,
-    }));
+    responseData = reportResult.reduce((acc, group) => {
+      // Use the group key from _id, then verify its validity.
+      let groupName = group._id;
+      if (!groupName || (typeof groupName === 'string' && groupName.trim() === "") || groupName === "None") {
+        groupName = "Ungrouped";
+      }
+      
+      let existingGroup = acc.find((g) => g.groupName === groupName);
+    
+      if (existingGroup) {
+        existingGroup.data.push(...group.entries);
+      } else {
+        acc.push({
+          groupName: groupName,
+          data: group.entries,
+        });
+      }
+    
+      return acc;
+    }, []);
   } else {
     responseData = reportResult;
   }
+
 
   if (!responseData.length) {
     return { header: { reportName: "Trainings Report" }, data: [], message: "No data found for the given criteria." };
