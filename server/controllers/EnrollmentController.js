@@ -484,8 +484,6 @@ const getEligibleTraineesForEnrollment = async (req, res) => {
 //             certificate_status: traineeRecord.certificate_status,
 //             phone: trainee.phone,
 //           };
-        
-        
 
 //     // Map the enrolled trainees
 //     const enrolledTrainees = [];
@@ -498,7 +496,8 @@ const getEligibleTraineesForEnrollment = async (req, res) => {
 //         const { org_id, request_date, details } = requestId;
 
 //         details.forEach((detail) => {
-const getEnrolledTrainees = async (req, res) => {
+
+  const getEnrolledTrainees = async (req, res) => {
   try {
     const { scheduleId } = req.params;
 
@@ -2246,7 +2245,6 @@ const getEnrolledTraineesReport = async (req, res) => {
 };
 
 module.exports = {
- 
   getEnrollmentsBySchedule,
   getIssuedTraineesByApprover,
   getEnrollmentById,

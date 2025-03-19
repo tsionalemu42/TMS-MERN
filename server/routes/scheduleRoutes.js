@@ -3,7 +3,6 @@ const router = express.Router();
 
 const ScheduleController = require("../controllers/ScheduleController"); // Keep consistent import
 
-
 // Routes
 router.post("/", ScheduleController.createSchedule);
 router.get("/", ScheduleController.getAllSchedules);
@@ -12,7 +11,7 @@ router.get("/count", ScheduleController.getScheduleCount); // For the count endp
 // Fetch the next schedule number
 
 router.get("/nextNumber", ScheduleController.getNextScheduleNumber);
-// router.get("/available-rooms", ScheduleController.getAvailableRooms);
+//router.get("/available-rooms", ScheduleController.getAvailableRooms);
 router.get(
   "/start-complete",
   ScheduleController.getStartedAndCompletedSchedules
@@ -20,9 +19,7 @@ router.get(
 router.get("/:id", ScheduleController.getScheduleById);
 router.patch("/:id", ScheduleController.updateSchedule);
 
-
-router.patch('/:id/update-status', ScheduleController.updateScheduleStatus);
-
+router.patch("/:id/update-status", ScheduleController.updateScheduleStatus);
 
 router.delete("/:id", ScheduleController.deleteSchedule);
 router.get("/info/:id", ScheduleController.getScheduleInfo);
