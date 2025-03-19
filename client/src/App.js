@@ -1,4 +1,3 @@
-
 import {
   BrowserRouter as Router,
   Routes,
@@ -30,18 +29,17 @@ import SchedulePage from "./pages/SchedulePage";
 import EnrollmentPage from "./pages/EnrollmentPage";
 import FormatPage from "./pages/FormatPage";
 
-import ConsolidateYearPage from "./pages/Report/ConsolidateYearPage";
-import ScheduleReportPage from "./pages/Report/ScheduleReportPage";
+import ConsolidateYearPage from "./pages/reports/ConsolidateYearPage";
+import ScheduleReportPage from "./pages/reports/ScheduleReportPage";
 import CertificateViewPage from "./pages/CertificateViewPage";
-
 
 // import ConsolidateYearPage from "./pages/Report/ConsolidateYearPage";
 // import ScheduleReportPage from "./pages/Report/ScheduleReportPage";
 // import ConsolidateYearByPBPage from "./pages/Report/ConsolidateYearByPBPage";
-// import TrainedListPage from "./pages/Report/TrainedListPage"; 
+// import TrainedListPage from "./pages/Report/TrainedListPage";
 
-import TrainingsReport from "./pages/reports/TrainingsReport"
-import CheckSelector from "./pages/reports/CheckSelector"
+import TrainingsReport from "./pages/reports/TrainingsReport";
+import CheckSelector from "./pages/reports/CheckSelector";
 
 import HomePage from "./pages/HomePage";
 import CertificateApprovalPage from "./pages/CertificateApprovePage";
@@ -103,32 +101,140 @@ const App = () => {
               {/* Protected Routes */}
               {/* <Route path="/menu" element={isAuthenticated ? <Dashboard /> : <Navigate to="/login" />} /> */}
 
-              <Route path="/dashboard" element={isAuthenticated ? <Dashboard /> : <Navigate to="/login" />} />
-              <Route path="/modules" element={isAuthenticated ? <ModulePage /> : <Navigate to="/login" />} />
-              <Route path="/organizations" element={isAuthenticated ? <OrganizationPage /> : <Navigate to="/login" />} />
-              <Route path="/trainees" element={isAuthenticated ? <TraineeAllPage /> : <Navigate to="/login" />} />
-              <Route path="/roles" element={isAuthenticated ? <RolePage /> : <Navigate to="/login" />} />
-              <Route path="/trainers" element={isAuthenticated ? <TrainerPage /> : <Navigate to="/login" />} />
-              <Route path="/trainingCenters" element={isAuthenticated ? <TrainingCenterPage /> : <Navigate to="/login" />} />
-              <Route path="/requests" element={isAuthenticated ? <RequestPage /> : <Navigate to="/login" />} />
-              <Route path="/schedules" element={isAuthenticated ? <SchedulePage /> : <Navigate to="/login" />} />
-              <Route path="/enrollments/:scheduleId" element={isAuthenticated ? <EnrollmentPage /> : <Navigate to="/login" />} />
-              <Route path="/formats/:scheduleId" element={isAuthenticated ? <FormatPage /> : <Navigate to="/login" />} />
-              
+              <Route
+                path="/dashboard"
+                element={
+                  isAuthenticated ? <Dashboard /> : <Navigate to="/login" />
+                }
+              />
+              <Route
+                path="/modules"
+                element={
+                  isAuthenticated ? <ModulePage /> : <Navigate to="/login" />
+                }
+              />
+              <Route
+                path="/organizations"
+                element={
+                  isAuthenticated ? (
+                    <OrganizationPage />
+                  ) : (
+                    <Navigate to="/login" />
+                  )
+                }
+              />
+              <Route
+                path="/trainees"
+                element={
+                  isAuthenticated ? (
+                    <TraineeAllPage />
+                  ) : (
+                    <Navigate to="/login" />
+                  )
+                }
+              />
+              <Route
+                path="/roles"
+                element={
+                  isAuthenticated ? <RolePage /> : <Navigate to="/login" />
+                }
+              />
+              <Route
+                path="/trainers"
+                element={
+                  isAuthenticated ? <TrainerPage /> : <Navigate to="/login" />
+                }
+              />
+              <Route
+                path="/trainingCenters"
+                element={
+                  isAuthenticated ? (
+                    <TrainingCenterPage />
+                  ) : (
+                    <Navigate to="/login" />
+                  )
+                }
+              />
+              <Route
+                path="/requests"
+                element={
+                  isAuthenticated ? <RequestPage /> : <Navigate to="/login" />
+                }
+              />
+              <Route
+                path="/schedules"
+                element={
+                  isAuthenticated ? <SchedulePage /> : <Navigate to="/login" />
+                }
+              />
+              <Route
+                path="/enrollments/:scheduleId"
+                element={
+                  isAuthenticated ? (
+                    <EnrollmentPage />
+                  ) : (
+                    <Navigate to="/login" />
+                  )
+                }
+              />
+              <Route
+                path="/formats/:scheduleId"
+                element={
+                  isAuthenticated ? <FormatPage /> : <Navigate to="/login" />
+                }
+              />
+
               {/* <Route path="/reportconsolidate" element={isAuthenticated ? <ConsolidateYearPage /> : <Navigate to="/login" />} />
               <Route path="/reportschedule" element={isAuthenticated ? <ScheduleReportPage /> : <Navigate to="/login" />} /> 
               <Route path="/reporttrained" element={isAuthenticated ? <TrainedListPage /> : <Navigate to="/login" />} />
               <Route path="/ReportConsolidatePB" element={isAuthenticated ? <ConsolidateYearByPBPage /> : <Navigate to="/login" />} /> */}
-              
-              <Route path="/reports/trainingsReport" element={isAuthenticated ? <TrainingsReport /> : <Navigate to="/login" />} />
-              <Route path="/reports/checkSelector" element={isAuthenticated ? <CheckSelector /> : <Navigate to="/login" />} />
 
-              <Route path="/logout" element={<Logout setIsAuthenticated={setIsAuthenticated} />} />
+              <Route
+                path="/reports/trainingsReport"
+                element={
+                  isAuthenticated ? (
+                    <TrainingsReport />
+                  ) : (
+                    <Navigate to="/login" />
+                  )
+                }
+              />
+              <Route
+                path="/reports/checkSelector"
+                element={
+                  isAuthenticated ? <CheckSelector /> : <Navigate to="/login" />
+                }
+              />
+
+              <Route
+                path="/logout"
+                element={<Logout setIsAuthenticated={setIsAuthenticated} />}
+              />
 
               {/* Catch-all Route */}
               <Route
                 path="*"
                 element={<Navigate to={isAuthenticated ? "/" : "/login"} />}
+              />
+              <Route
+                path="/certificates"
+                element={
+                  isAuthenticated ? (
+                    <CertificateViewPage />
+                  ) : (
+                    <Navigate to="/login" />
+                  )
+                }
+              />
+              <Route
+                path="/certificatesapproval"
+                element={
+                  isAuthenticated ? (
+                    <CertificateApprovalPage />
+                  ) : (
+                    <Navigate to="/login" />
+                  )
+                }
               />
             </Routes>
           </div>
@@ -139,7 +245,6 @@ const App = () => {
       </div>
     </Router>
   );
-
 };
 
 export default App;
