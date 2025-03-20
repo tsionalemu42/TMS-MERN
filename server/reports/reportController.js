@@ -4,75 +4,71 @@ const Organization = require("../models/Organization");
 const Role = require("../models/Role");
 const Schedule = require("../models/Schedule");
 const Request = require("../models/Request");
-const Enrollment = require('../models/Enrollment');
-
+const Enrollment = require("../models/Enrollment");
 
 const getAllOrganizations = async (req, res) => {
-    try {
-        const organizations = await Organization.find({}, "_id org_name_en"); // org_name_am short_name_en short_name_am segment");
-        res.json(organizations);
-    } catch (error) {
-        console.error("Error fetching organizations:", error);
-        res.status(500).json({ error: "Internal Server Error" });
-    }
+  try {
+    const organizations = await Organization.find({}, "_id org_name_en"); // org_name_am short_name_en short_name_am segment");
+    res.json(organizations);
+  } catch (error) {
+    console.error("Error fetching organizations:", error);
+    res.status(500).json({ error: "Internal Server Error" });
+  }
 };
 
 const getAllRoles = async (req, res) => {
-    try {
-        const roles = await Role.find({}, "_id role_name"); 
-        res.json(roles);
-    } catch (error) {
-        console.error("Error fetching roles:", error);
-        res.status(500).json({ error: "Internal Server Error" });
-    }
+  try {
+    const roles = await Role.find({}, "_id role_name.en");
+    res.json(roles);
+  } catch (error) {
+    console.error("Error fetching roles:", error);
+    res.status(500).json({ error: "Internal Server Error" });
+  }
 };
 
 const getUniqueYears = async (req, res) => {
-    try {
-        // Fetch years from request_date_ec in Request model
-        const requestYears = await Request.distinct("request_date_ec");
+  try {
+    // Fetch years from request_date_ec in Request model
+    const requestYears = await Request.distinct("request_date_ec");
 
-        // Fetch years from start_date_ec and end_date_ec in Schedule model
-        const scheduleYears = await Schedule.distinct("start_date_ec");
-        const endYears = await Schedule.distinct("end_date_ec");
+    // Fetch years from start_date_ec and end_date_ec in Schedule model
+    const scheduleYears = await Schedule.distinct("start_date_ec");
+    const endYears = await Schedule.distinct("end_date_ec");
 
-        // Extract the year part (yyyy) from all date fields
-        const extractYear = (dateStr) => dateStr.split("/")[2]; // Assuming format is 'dd/mm/yyyy'
+    // Extract the year part (yyyy) from all date fields
+    const extractYear = (dateStr) => dateStr.split("/")[2]; // Assuming format is 'dd/mm/yyyy'
 
-        let allYears = [
-            ...requestYears.map(extractYear),
-            ...scheduleYears.map(extractYear),
-            ...endYears.map(extractYear)
-        ];
+    let allYears = [
+      ...requestYears.map(extractYear),
+      ...scheduleYears.map(extractYear),
+      ...endYears.map(extractYear),
+    ];
 
-        // Remove duplicates and sort in descending order
-        const uniqueYears = [...new Set(allYears)].sort((a, b) => b - a);
+    // Remove duplicates and sort in descending order
+    const uniqueYears = [...new Set(allYears)].sort((a, b) => b - a);
 
-        res.status(200).json({ years: uniqueYears });
-    } catch (error) {
-        console.error("Error fetching unique years:", error);
-        res.status(500).json({ error: "Internal Server Error" });
-    }
+    res.status(200).json({ years: uniqueYears });
+  } catch (error) {
+    console.error("Error fetching unique years:", error);
+    res.status(500).json({ error: "Internal Server Error" });
+  }
 };
 
 const getUpcomingSchedules = async (req, res) => {
-    try {
-        const currentDate = new Date(); 
+  try {
+    const currentDate = new Date();
 
-        const schedules = await Schedule.find(
-            { end_date_ec: {$gte: currentDate.toISOString() } }, 
-            { _id: 1, schedule_name: 1 }
-        );
+    const schedules = await Schedule.find(
+      { end_date_ec: { $gte: currentDate.toISOString() } },
+      { _id: 1, schedule_name: 1 }
+    );
 
-        return res.status(200).json(schedules);
-    } catch (error) {
-        console.log("Error fetching upcoming schedules:", error);
-        return res.status(500).json(
-            { error: "Internal Server Error" }
-        );
-    }
-}
-  
+    return res.status(200).json(schedules);
+  } catch (error) {
+    console.log("Error fetching upcoming schedules:", error);
+    return res.status(500).json({ error: "Internal Server Error" });
+  }
+};
 
 const getTrainingsReportData = async (criteria) => {
   const {
@@ -85,7 +81,11 @@ const getTrainingsReportData = async (criteria) => {
   } = criteria;
 
   if (!selectedOrgs.length || !selectedRoles.length) {
-    return { header: { reportName: "Trainings Report" }, data: [], message: "No organization or role has been selected." };
+    return {
+      header: { reportName: "Trainings Report" },
+      data: [],
+      message: "No organization or role has been selected.",
+    };
   }
 
   const headerInfo = {
@@ -105,16 +105,21 @@ const getTrainingsReportData = async (criteria) => {
     selectedEnrollmentStatus: "Enrollment Status",
     selectedTrainingGroup: "Grouped By",
   };
-  
 
-  const roleObjectIds = selectedRoles.map((id) => mongoose.Types.ObjectId.createFromHexString(id));
-  const orgObjectIds = selectedOrgs.map((id) => mongoose.Types.ObjectId.createFromHexString(id));
+  const roleObjectIds = selectedRoles.map((id) =>
+    mongoose.Types.ObjectId.createFromHexString(id)
+  );
+  const orgObjectIds = selectedOrgs.map((id) =>
+    mongoose.Types.ObjectId.createFromHexString(id)
+  );
 
   let matchConditions = [];
 
   // 1️⃣ **Filter by Enrollment Status**
   if (selectedEnrollmentStatus !== "All") {
-    matchConditions.push({ "requests.trainees.status": selectedEnrollmentStatus });
+    matchConditions.push({
+      "requests.trainees.status": selectedEnrollmentStatus,
+    });
   }
 
   // 2️⃣ **Filter Enrollments by Year (from Schedule)**
@@ -125,11 +130,25 @@ const getTrainingsReportData = async (criteria) => {
           $eq: [
             {
               $cond: {
-                if: { $gt: [{ $strLenCP: { $ifNull: ["$schedule.start_date_ec", ""] } }, 0] },
+                if: {
+                  $gt: [
+                    { $strLenCP: { $ifNull: ["$schedule.start_date_ec", ""] } },
+                    0,
+                  ],
+                },
                 then: {
                   $substrCP: [
                     { $ifNull: ["$schedule.start_date_ec", ""] },
-                    { $subtract: [{ $strLenCP: { $ifNull: ["$schedule.start_date_ec", ""] } }, 4] },
+                    {
+                      $subtract: [
+                        {
+                          $strLenCP: {
+                            $ifNull: ["$schedule.start_date_ec", ""],
+                          },
+                        },
+                        4,
+                      ],
+                    },
                     4,
                   ],
                 },
@@ -145,11 +164,23 @@ const getTrainingsReportData = async (criteria) => {
           $eq: [
             {
               $cond: {
-                if: { $gt: [{ $strLenCP: { $ifNull: ["$schedule.end_date_ec", ""] } }, 0] },
+                if: {
+                  $gt: [
+                    { $strLenCP: { $ifNull: ["$schedule.end_date_ec", ""] } },
+                    0,
+                  ],
+                },
                 then: {
                   $substrCP: [
                     { $ifNull: ["$schedule.end_date_ec", ""] },
-                    { $subtract: [{ $strLenCP: { $ifNull: ["$schedule.end_date_ec", ""] } }, 4] },
+                    {
+                      $subtract: [
+                        {
+                          $strLenCP: { $ifNull: ["$schedule.end_date_ec", ""] },
+                        },
+                        4,
+                      ],
+                    },
                     4,
                   ],
                 },
@@ -166,13 +197,23 @@ const getTrainingsReportData = async (criteria) => {
   // 3️⃣ **Filter by Organization & Role**
   matchConditions.push({
     "requests.request_id": {
-      $in: await Request.find({ org_id: { $in: orgObjectIds }, "details.role_id": { $in: roleObjectIds } }).distinct("_id"),
+      $in: await Request.find({
+        org_id: { $in: orgObjectIds },
+        "details.role_id": { $in: roleObjectIds },
+      }).distinct("_id"),
     },
   });
 
   // 🏗 **Aggregation Pipeline**
   let aggregationPipeline = [
-    { $lookup: { from: "schedules", localField: "schedule_id", foreignField: "_id", as: "schedule" } },
+    {
+      $lookup: {
+        from: "schedules",
+        localField: "schedule_id",
+        foreignField: "_id",
+        as: "schedule",
+      },
+    },
     { $unwind: "$schedule" },
     { $match: { $and: matchConditions } },
     { $unwind: { path: "$requests", preserveNullAndEmptyArrays: true } },
@@ -203,7 +244,9 @@ const getTrainingsReportData = async (criteria) => {
       },
     },
     { $unwind: { path: "$roleData", preserveNullAndEmptyArrays: true } },
-    { $unwind: { path: "$requests.trainees", preserveNullAndEmptyArrays: true } },
+    {
+      $unwind: { path: "$requests.trainees", preserveNullAndEmptyArrays: true },
+    },
     {
       $lookup: {
         from: "trainees",
@@ -226,9 +269,11 @@ const getTrainingsReportData = async (criteria) => {
         },
         organization: "$org.org_name_en",
         requestReferenceNumber: "$requestDetail.reference_number",
-        role: "$roleData.role_name",
+        role: "$roleData.role_name.en",
         scheduleName: "$schedule.schedule_name",
-        trainingDate: { $concat: ["$schedule.start_date_ec", " - ", "$schedule.end_date_ec"] },
+        trainingDate: {
+          $concat: ["$schedule.start_date_ec", " - ", "$schedule.end_date_ec"],
+        },
         status: "$requests.trainees.status",
       },
     },
@@ -270,18 +315,24 @@ const getTrainingsReportData = async (criteria) => {
   }
 
   if (!responseData.length) {
-    return { header: { reportName: "Trainings Report" }, data: [], message: "No data found for the given criteria." };
+    return {
+      header: { reportName: "Trainings Report" },
+      data: [],
+      message: "No data found for the given criteria.",
+    };
   }
-  
-  return { headerInfo: headerInfo, headerLabels: headerLabels, data: responseData };
+
+  return {
+    headerInfo: headerInfo,
+    headerLabels: headerLabels,
+    data: responseData,
+  };
 };
 
-
-module.exports = { 
-    getAllOrganizations, 
-    getAllRoles,
-    getUniqueYears,
-    getUpcomingSchedules,
-    getTrainingsReportData,
-
+module.exports = {
+  getAllOrganizations,
+  getAllRoles,
+  getUniqueYears,
+  getUpcomingSchedules,
+  getTrainingsReportData,
 };

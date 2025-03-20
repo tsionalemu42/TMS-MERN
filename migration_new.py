@@ -356,7 +356,7 @@ def migrate_training_data(training_df, role_ids):
         request_date_ec   = row["REQUEST DATE"]
         trainee_full_name = row["NAME OF TRAINEE"]
         trainer_full_name = row["NAME OF TRAINER"]
-        role_name         = row["ROLE"]
+        role_name.en         = row["ROLE"]
 
         start_date_gc    = convert_to_gregorian(start_date_ec)
         end_date_gc      = convert_to_gregorian(end_date_ec)
@@ -389,11 +389,11 @@ def migrate_training_data(training_df, role_ids):
 
         role_id = None
         for key, value in role_ids.items():
-            if key.strip().lower() == role_name.strip().lower():
+            if key.strip().lower() == role_name.en.strip().lower():
                 role_id = value
                 break
         if not role_id:
-            print(f"Role not found: {role_name}")
+            print(f"Role not found: {role_name.en}")
             continue
 
         org_id = None
@@ -441,21 +441,21 @@ def migrate():
     # Build role_ids mapping from LOV_ROLE sheet (keys lowercased)
     role_ids = {}
     for _, row in lov_role_df.iterrows():
-        role_name = row["ROLE NAME"]  # Adjust column name if needed
+        role_name.en = row["ROLE NAME"]  # Adjust column name if needed
         short_name = row["SHORT NAME"]
-        role_doc = db.roles.find_one({"role_name": {"$regex": f"^{role_name}$", "$options": "i"}})
+        role_doc = db.roles.find_one({"role_name.en": {"$regex": f"^{role_name.en}$", "$options": "i"}})
         if not role_doc:
             new_role = {
-                "role_name": role_name, 
+                "role_name.en": role_name.en, 
                 "short_name": short_name,
                 "module_ids": []
             }
             result = db.roles.insert_one(new_role)
-            role_ids[role_name.strip().lower()] = result.inserted_id
-            print(f"Inserted Role: {role_name}")
+            role_ids[role_name.en.strip().lower()] = result.inserted_id
+            print(f"Inserted Role: {role_name.en}")
         else:
-            role_ids[role_name.strip().lower()] = role_doc["_id"]
-            print(f"Role exists: {role_name}")
+            role_ids[role_name.en.strip().lower()] = role_doc["_id"]
+            print(f"Role exists: {role_name.en}")
     
     # Process Training Data to create/update Training Centers, Requests, Schedules, and Enrollments.
     migrate_training_data(training_df, role_ids)
