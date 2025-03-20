@@ -405,7 +405,7 @@ const getEligibleTraineesForEnrollment = async (req, res) => {
               last_name?.en || ""
             }`.trim(),
             phone: phone || "N/A",
-            request_date: request.request_date || null,
+            request_date: request.request_date_ec || null,
             organization: request.org_id?.org_name_en || "N/A",
             request_id: request._id,
           };
@@ -418,7 +418,6 @@ const getEligibleTraineesForEnrollment = async (req, res) => {
     res.status(500).json({ message: "Internal server error" });
   }
 };
-
 
 // const getEnrolledTrainees = async (req, res) => {
 //   try {
@@ -497,7 +496,7 @@ const getEligibleTraineesForEnrollment = async (req, res) => {
 
 //         details.forEach((detail) => {
 
-  const getEnrolledTrainees = async (req, res) => {
+const getEnrolledTrainees = async (req, res) => {
   try {
     const { scheduleId } = req.params;
 
@@ -515,10 +514,10 @@ const getEligibleTraineesForEnrollment = async (req, res) => {
       .populate("schedule_id", "name")
       .populate({
         path: "requests.request_id",
-        select: "org_id request_date details",
+        select: "org_id request_date_ec details",
         populate: {
           path: "org_id",
-          select: "org_name_eng", // Populate organization name
+          select: "org_name_en", // Populate organization name
         },
       })
       .populate({
@@ -539,7 +538,7 @@ const getEligibleTraineesForEnrollment = async (req, res) => {
       const requestId = request.request_id;
 
       if (requestId) {
-        const { org_id, request_date, details } = requestId;
+        const { org_id, request_date_ec, details } = requestId;
 
         details.forEach((detail) => {
           if (detail.enroll_status === "Enrolled") {
@@ -557,8 +556,8 @@ const getEligibleTraineesForEnrollment = async (req, res) => {
                 ]
                   .filter((namePart) => namePart) // Filter out empty parts
                   .join(" "), // Join non-empty parts with a space
-                organization: org_id?.org_name_eng || "N/A",
-                request_date: request_date || null,
+                organization: org_id?.org_name_en || "N/A",
+                request_date: request_date_ec || null,
                 status: trainee.status,
                 certificate_status: trainee.certificate_status,
               });
@@ -1070,12 +1069,11 @@ const getAttendanceSheet = async (req, res) => {
     const enrollment = await Enrollment.findOne({ schedule_id: scheduleId })
       .populate({
         path: "requests.request_id",
-        select: "org_id request_date",
+        select: "org_id request_date_ec",
         populate: {
           path: "org_id",
 
           select: "org_name_en", // Fetching organization name
-
         },
       })
       .populate({
@@ -1087,7 +1085,7 @@ const getAttendanceSheet = async (req, res) => {
         select:
           "schedule_name start_date_gc end_date_gc role_id trainer_id room_id training_type schedule_status",
         populate: [
-          { path: "role_id", select: "role_name short_name module_ids" },
+          { path: "role_id", select: "role_name.en short_name module_ids" },
           { path: "trainer_id", select: "first_name middle_name last_name" },
         ],
       });
@@ -1201,7 +1199,8 @@ const getAttendanceSheet = async (req, res) => {
       scheduleId,
       scheduleDetails: {
         title: schedule_name,
-        roleName: role_id && role_id.role_name ? role_id.role_name : "",
+        roleName:
+          role_id && role_id.role_name.en ? role_id.role_name.en.en : "",
         trainerNames: trainerFullNames,
         startDate: start_date_gc || "",
         endDate: end_date_gc || "",
@@ -1347,7 +1346,7 @@ const getAllTraineesByRole = async (req, res) => {
       { $unwind: "$requests.trainees" },
       // Match only trainees with status "Completed"
       { $match: { "requests.trainees.status": "Completed" } },
-      // Lookup to join the Role collection and fetch role_name
+      // Lookup to join the Role collection and fetch role_name.en.en
       {
         $lookup: {
           from: "requests", // Collection name for the Request model
@@ -1369,10 +1368,10 @@ const getAllTraineesByRole = async (req, res) => {
       },
       // Unwind the roleDetails array
       { $unwind: "$roleDetails" },
-      // Group by role_name and count the number of trainees
+      // Group by role_name.en.en and count the number of trainees
       {
         $group: {
-          _id: "$roleDetails.short_name", // Group by role_name
+          _id: "$roleDetails.short_name", // Group by role_name.en
           totalTrainees: { $sum: 1 }, // Count the number of trainees
         },
       },
@@ -1380,7 +1379,7 @@ const getAllTraineesByRole = async (req, res) => {
       {
         $project: {
           _id: 0, // Exclude the _id field from the output
-          short_name: "$_id", // Rename _id to role_name
+          short_name: "$_id", // Rename _id to role_name.en
           totalTrainees: 1, // Include totalTrainees in the output
         },
       },
@@ -1578,7 +1577,7 @@ const getCompletedTrainees = async (req, res) => {
         select:
           "schedule_name start_date end_date role_id room_id training_type",
         populate: [
-          { path: "role_id", select: "role_name" },
+          { path: "role_id", select: "role_name.en.en" },
           { path: "room_id", select: "room_name" },
         ],
       })
@@ -1587,7 +1586,7 @@ const getCompletedTrainees = async (req, res) => {
         path: "requests.request_id",
         populate: {
           path: "org_id",
-          select: "org_name_eng org_name_am",
+          select: "org_name_en org_name_am",
         },
       })
       .populate({
@@ -1608,7 +1607,7 @@ const getCompletedTrainees = async (req, res) => {
     const schedule = enrollment.schedule_id;
     const scheduleDetails = {
       title: schedule.schedule_name,
-      roleName: schedule.role_id?.role_name || "N/A",
+      roleName: schedule.role_id?.role_name.en || "N/A",
       startDate: schedule.start_date,
       endDate: schedule.end_date,
       room: schedule.room_id?.room_name || "N/A",
@@ -1619,7 +1618,7 @@ const getCompletedTrainees = async (req, res) => {
       // Extract organization name from the populated Request's org_id
       const orgName =
         request.request_id && request.request_id.org_id
-          ? request.request_id.org_id.org_name_eng ||
+          ? request.request_id.org_id.org_name_en ||
             request.request_id.org_id.org_name_am ||
             "N/A"
           : "N/A";
@@ -1667,7 +1666,7 @@ const getAllCompletedTrainees = async (req, res) => {
         select:
           "schedule_name start_date end_date role_id room_id training_type",
         populate: [
-          { path: "role_id", select: "role_name" },
+          { path: "role_id", select: "role_name.en" },
           { path: "room_id", select: "room_name" },
         ],
       })
@@ -1675,7 +1674,7 @@ const getAllCompletedTrainees = async (req, res) => {
         path: "requests.request_id",
         populate: {
           path: "org_id",
-          select: "org_name_eng org_name_am",
+          select: "org_name_en org_name_am",
         },
       })
       .populate({
@@ -1693,7 +1692,7 @@ const getAllCompletedTrainees = async (req, res) => {
       enrollment.requests.forEach((request) => {
         const orgName =
           request.request_id && request.request_id.org_id
-            ? request.request_id.org_id.org_name_eng ||
+            ? request.request_id.org_id.org_name_en ||
               request.request_id.org_id.org_name_am ||
               "N/A"
             : "N/A";
@@ -1776,7 +1775,7 @@ const getCompletedTraineesNotIssuedByYear = async (req, res) => {
         select:
           "schedule_name start_date_ec end_date_ec role_id room_id training_type",
         populate: [
-          { path: "role_id", select: "role_name" },
+          { path: "role_id", select: "role_name.en" },
           { path: "room_id", select: "room_name" },
         ],
       })
@@ -1784,7 +1783,7 @@ const getCompletedTraineesNotIssuedByYear = async (req, res) => {
         path: "requests.request_id",
         populate: {
           path: "org_id",
-          select: "org_name_eng org_name_am",
+          select: "org_name_en org_name_am",
         },
       })
       .populate({
@@ -1810,7 +1809,7 @@ const getCompletedTraineesNotIssuedByYear = async (req, res) => {
         enrollment.requests.forEach((request) => {
           const orgName =
             request.request_id && request.request_id.org_id
-              ? request.request_id.org_id.org_name_eng ||
+              ? request.request_id.org_id.org_name_en ||
                 request.request_id.org_id.org_name_am ||
                 "N/A"
               : "N/A";
@@ -1959,7 +1958,7 @@ const getIssuedTraineesByApprover = async (req, res) => {
         select:
           "schedule_name start_date_ec end_date_ec role_id room_id training_type",
         populate: [
-          { path: "role_id", select: "role_name" },
+          { path: "role_id", select: "role_name.en" },
           { path: "room_id", select: "room_name" },
         ],
       })
@@ -1967,7 +1966,7 @@ const getIssuedTraineesByApprover = async (req, res) => {
         path: "requests.request_id",
         populate: {
           path: "org_id",
-          select: "org_name_eng org_name_am",
+          select: "org_name_en org_name_am",
         },
       })
       .populate({
@@ -1993,7 +1992,7 @@ const getIssuedTraineesByApprover = async (req, res) => {
         enrollment.requests.forEach((request) => {
           const orgName =
             request.request_id && request.request_id.org_id
-              ? request.request_id.org_id.org_name_eng ||
+              ? request.request_id.org_id.org_name_en ||
                 request.request_id.org_id.org_name_am ||
                 "N/A"
               : "N/A";
@@ -2141,15 +2140,15 @@ const getEnrolledTraineesReport = async (req, res) => {
         select: "role_id",
         populate: {
           path: "role_id",
-          select: "role_name",
+          select: "role_name.en",
         },
       })
       .populate({
         path: "requests.request_id",
-        select: "reference_number request_date org_id",
+        select: "reference_number request_date_ec org_id",
         populate: {
           path: "org_id",
-          select: "org_name_eng org_name_am focal_person location",
+          select: "org_name_en org_name_am focal_person location",
         },
       })
       .populate({
@@ -2182,8 +2181,8 @@ const getEnrolledTraineesReport = async (req, res) => {
       const scheduleRole =
         enrollment.schedule_id &&
         enrollment.schedule_id.role_id &&
-        enrollment.schedule_id.role_id.role_name
-          ? enrollment.schedule_id.role_id.role_name
+        enrollment.schedule_id.role_id.role_name.en
+          ? enrollment.schedule_id.role_id.role_name.en
           : "N/A";
 
       enrollment.requests.forEach((request) => {
@@ -2222,7 +2221,7 @@ const getEnrolledTraineesReport = async (req, res) => {
                 ? traineeObj.trainee_id.email
                 : "N/A",
               organization: {
-                name_eng: org.org_name_eng || "Unknown",
+                name_eng: org.org_name_en || "Unknown",
                 name_am: org.org_name_am || "Unknown",
                 focal_person: org.focal_person || "N/A",
                 focal_phone: org.focal_phone || "N/A",

@@ -242,7 +242,7 @@ const EnrolledList = ({
                   </td>
                   <td>{trainee.full_name}</td>
                   <td>{trainee.organization}</td>
-                  <td>{new Date(trainee.request_date).toLocaleDateString()}</td>
+                  <td>{trainee.request_date || ""}</td>
                   <td>{trainee.status}</td>
                 </tr>
               ))}

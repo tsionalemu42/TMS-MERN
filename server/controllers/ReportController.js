@@ -132,9 +132,9 @@ exports.generateReport2 = async (req, res) => {
           });
         });
 
-        //console.log(Role: {role.role_name}, Male: {maleCount}, Female: {femaleCount});
+        //console.log(Role: {role.role_name.en}, Male: {maleCount}, Female: {femaleCount});
 
-        orgData[role.role_name] = {
+        orgData[role.role_name.en] = {
           Male: maleCount,
           Female: femaleCount,
           Total: maleCount + femaleCount,
@@ -146,7 +146,7 @@ exports.generateReport2 = async (req, res) => {
 
     res.json({
       data: reportData,
-      roles: roleList.map((role) => role.role_name),
+      roles: roleList.map((role) => role.role_name.en),
     });
   } catch (error) {
     console.error("Error generating report:", error);
@@ -227,7 +227,7 @@ exports.generateReport = async (req, res) => {
           end_date: { $first: "$end_date" },
           schedule_status: { $first: "$schedule_status" },
           training_type: { $first: "$training_type" },
-          role_name: { $first: "$role.role_name" },
+          role_name: { $first: "$role.role_name.en" },
           trainees: {
             $push: {
               trainee_id: "$trainee_details._id",
@@ -310,7 +310,7 @@ exports.generateConsolidatedReport = async (req, res) => {
         $group: {
           _id: {
             budgetYear: { $year: "$schedule.start_date" },
-            role: "$role.role_name",
+            role: "$role.role_name.en",
             gender: "$trainee.gender.en",
           },
           count: { $sum: 1 },
@@ -433,7 +433,7 @@ exports.getTrainedListReport = async (req, res) => {
         select: "schedule_name start_date end_date role_id training_type",
         populate: {
           path: "role_id",
-          select: "role_name",
+          select: "role_name.en",
         },
       })
       .populate({
@@ -457,7 +457,7 @@ exports.getTrainedListReport = async (req, res) => {
         Responsibility:
           enrollment.requests[0]?.trainees[0]?.trainee_id?.job_detail?.[0]
             ?.responsibility || "N/A",
-        Role: enrollment.schedule_id?.role_id?.role_name || "N/A",
+        Role: enrollment.schedule_id?.role_id?.role_name.en || "N/A",
         TraineeFullName: `${
           enrollment.requests[0]?.trainees[0]?.trainee_id?.first_name.en || ""
         } 
@@ -488,9 +488,6 @@ exports.getTrainedListReport = async (req, res) => {
   }
 };
 
-
-
-
 exports.getEnrolledTraineesReport = async (req, res) => {
   try {
     const { schedule_id } = req.params;
@@ -503,7 +500,7 @@ exports.getEnrolledTraineesReport = async (req, res) => {
         select: "role_id",
         populate: {
           path: "role_id",
-          select: "role_name",
+          select: "role_name.en",
         },
       })
       .populate({
@@ -527,7 +524,11 @@ exports.getEnrolledTraineesReport = async (req, res) => {
       enrollments.forEach((enrollment, eIndex) => {
         console.log(`Enrollment ${eIndex}: _id=${enrollment._id}`);
         enrollment.requests.forEach((request, rIndex) => {
-          console.log(`  Request ${rIndex}: request_id=${JSON.stringify(request.request_id)}`);
+          console.log(
+            `  Request ${rIndex}: request_id=${JSON.stringify(
+              request.request_id
+            )}`
+          );
           request.trainees.forEach((tObj, tIndex) => {
             console.log(`    Trainee ${tIndex}: status=${tObj.status}`);
           });
@@ -542,8 +543,8 @@ exports.getEnrolledTraineesReport = async (req, res) => {
       const scheduleRole =
         enrollment.schedule_id &&
         enrollment.schedule_id.role_id &&
-        enrollment.schedule_id.role_id.role_name
-          ? enrollment.schedule_id.role_id.role_name
+        enrollment.schedule_id.role_id.role_name.en
+          ? enrollment.schedule_id.role_id.role_name.en
           : "N/A";
 
       enrollment.requests.forEach((request) => {
@@ -556,7 +557,19 @@ exports.getEnrolledTraineesReport = async (req, res) => {
               request.request_id.org_id.org_name_en
                 ? request.request_id.org_id.org_name_en
                 : "Unknown";
-            const fullName = `${traineeObj.trainee_id && traineeObj.trainee_id.first_name ? traineeObj.trainee_id.first_name.en : ""} ${traineeObj.trainee_id && traineeObj.trainee_id.middle_name ? traineeObj.trainee_id.middle_name.en : ""} ${traineeObj.trainee_id && traineeObj.trainee_id.last_name ? traineeObj.trainee_id.last_name.en : ""}`.trim();
+            const fullName = `${
+              traineeObj.trainee_id && traineeObj.trainee_id.first_name
+                ? traineeObj.trainee_id.first_name.en
+                : ""
+            } ${
+              traineeObj.trainee_id && traineeObj.trainee_id.middle_name
+                ? traineeObj.trainee_id.middle_name.en
+                : ""
+            } ${
+              traineeObj.trainee_id && traineeObj.trainee_id.last_name
+                ? traineeObj.trainee_id.last_name.en
+                : ""
+            }`.trim();
 
             reportData.push({
               role: scheduleRole,
@@ -575,6 +588,3 @@ exports.getEnrolledTraineesReport = async (req, res) => {
     res.status(500).json({ success: false, message: "Server error" });
   }
 };
-
-
-

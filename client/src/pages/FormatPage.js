@@ -70,7 +70,7 @@
 //                           title: selectedSchedule?.schedule_name,
 //                           startDate: scheduleStartDate,
 //                           endDate: scheduleEndDate,
-//                           roleName: selectedSchedule?.role_id?.role_name,
+//                           roleName: selectedSchedule?.role_id?.role_name.en,
 //                           room: selectedSchedule?.room_id, // This will be used in your backend aggregation
 //                           trainerName:
 //                             selectedSchedule?.trainer_id &&
@@ -173,7 +173,7 @@ const FormatPage = () => {
                         title: selectedSchedule?.schedule_name,
                         startDate: scheduleStartDate,
                         endDate: scheduleEndDate,
-                        roleName: selectedSchedule?.role_id?.role_name,
+                        roleName: selectedSchedule?.role_id?.role_name.en,
                         room: selectedSchedule?.room_id, // Used in backend aggregation
                         trainerName:
                           selectedSchedule?.trainer_id &&
@@ -195,7 +195,7 @@ const FormatPage = () => {
                         title: selectedSchedule?.schedule_name,
                         startDate: scheduleStartDate,
                         endDate: scheduleEndDate,
-                        roleName: selectedSchedule?.role_id?.role_name,
+                        roleName: selectedSchedule?.role_id?.role_name.en,
                         room: selectedSchedule?.room_id, // Used in backend aggregation
                         trainerName:
                           selectedSchedule?.trainer_id &&
