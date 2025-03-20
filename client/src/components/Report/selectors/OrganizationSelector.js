@@ -36,6 +36,8 @@ const OrganizationSelector = ({ selectedOrgs, setSelectedOrgs, setTotalOrgs }) =
             <label style={{ display: 'flex', alignItems: 'center', fontWeight: 'bold', marginBottom: '5px', paddingLeft: '6px' }}>
                 <input
                     type="checkbox"
+                    className="form-check-input"
+
                     checked={selectedOrgs.length === organizations.length}
                     onChange={handleSelectAll}
                     style={{ marginRight: '8px', transform: 'scale(1.2)' }}
@@ -47,7 +49,9 @@ const OrganizationSelector = ({ selectedOrgs, setSelectedOrgs, setTotalOrgs }) =
                 {organizations.map((org) => (
                     <label key={org._id} style={{ display: 'block', padding: '1px' }}>
                         <input
-                            type="checkbox"
+                            type="checkbox"        
+                            className="form-check-input"
+
                             value={org._id}
                             checked={selectedOrgs.includes(org._id)}
                             onChange={() => handleCheckboxChange(org._id)}

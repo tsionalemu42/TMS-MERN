@@ -7,7 +7,7 @@ const ReportHeaderSelector = ({ selectedReportHeader, setSelectedReportHeader })
         type="checkbox" 
         id="useReportHeader" 
         className="form-check-input"
-        checked={selectedReportHeader}  // Controlled component
+        checked={selectedReportHeader}  // Controlled component 
         onChange={(e) => setSelectedReportHeader(e.target.checked)} // Update state on change
       />
       <label className="form-check-label" htmlFor="useReportHeader">

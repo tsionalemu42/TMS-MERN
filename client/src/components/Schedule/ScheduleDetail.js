@@ -87,7 +87,7 @@ const ScheduleDetail = ({ onScheduleSelect }) => {
                 </div>
                 <div>
                   <strong>Role:</strong>{" "}
-                  {selectedSchedule.role_id?.role_name || "N/A"}
+                  {selectedSchedule.role_id?.role_name.en || "N/A"}
                 </div>
                 <div>
                   <strong>Type:</strong> {selectedSchedule.training_type}

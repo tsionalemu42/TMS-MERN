@@ -107,7 +107,7 @@
 //                           ? `${detail.trainee_id.first_name.en} ${detail.trainee_id.middle_name.en} ${detail.trainee_id.last_name.en}`
 //                           : "N/A"}
 //                       </td>
-//                       <td>{detail.role_id?.role_name || "N/A"}</td>
+//                       <td>{detail.role_id?.role_name.en || "N/A"}</td>
 //                       <td>{detail.training_type}</td>
 //                       <td>{detail.enroll_status}</td>
 //                     </tr>
@@ -377,7 +377,7 @@ const RequestList = ({ requests, onEdit, onView }) => {
                           ? `${detail.trainee_id.first_name.en} ${detail.trainee_id.middle_name.en} ${detail.trainee_id.last_name.en}`
                           : "N/A"}
                       </td>
-                      <td>{detail.role_id?.role_name || "N/A"}</td>
+                      <td>{detail.role_id?.role_name.en || "N/A"}</td>
                       <td>{detail.training_type}</td>
                       <td>{detail.enroll_status}</td>
                     </tr>
@@ -443,7 +443,7 @@ const RequestList = ({ requests, onEdit, onView }) => {
                           ? `${detail.trainee_id.first_name.en} ${detail.trainee_id.middle_name.en} ${detail.trainee_id.last_name.en}`
                           : "N/A"}
                       </td>
-                      <td>{detail.role_id?.role_name || "N/A"}</td>
+                      <td>{detail.role_id?.role_name.en || "N/A"}</td>
                       <td>{detail.training_type}</td>
                       <td>{detail.enroll_status}</td>
                     </tr>

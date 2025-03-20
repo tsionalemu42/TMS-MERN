@@ -163,7 +163,7 @@ const [isDeleting, setIsDeleting] = useState(false);
     const filteredSchedules = schedules.filter((schedule) => {
       const values = [
         schedule.schedule_name,
-        schedule.role_id?.role_name,
+        schedule.role_id?.role_name.en,
         formatTrainerNames(schedule.trainer_id),
         getRoomDetails(schedule.room_id),
         schedule.training_type,
@@ -232,7 +232,7 @@ const [isDeleting, setIsDeleting] = useState(false);
                   <td>{index + 1}</td>
                   <td>{schedule.schedule_name}</td>
                   <td>{schedule.start_date_ec}-{schedule.end_date_ec}</td>
-                  <td>{schedule.role_id?.role_name || "N/A"}</td>
+                  <td>{schedule.role_id?.role_name.en || "N/A"}</td>
                   <td>{formatTrainerNames(schedule.trainer_id)}</td>
                   <td>{getRoomDetails(schedule.room_id)}</td>
                   <td>{schedule.training_type}</td>

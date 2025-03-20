@@ -443,10 +443,13 @@ def migrate():
     for _, row in lov_role_df.iterrows():
         role_name = row["ROLE NAME"]  # Adjust column name if needed
         short_name = row["SHORT NAME"]
-        role_doc = db.roles.find_one({"role_name": {"$regex": f"^{role_name}$", "$options": "i"}})
+        role_doc = db.roles.find_one({"role_name.en": {"$regex": f"^{role_name}$", "$options": "i"}})
         if not role_doc:
             new_role = {
-                "role_name": role_name, 
+                "role_name": {
+                    "en": role_name, 
+                    "am": role_name,
+                },
                 "short_name": short_name,
                 "module_ids": []
             }

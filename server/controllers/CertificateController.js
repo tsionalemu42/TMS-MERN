@@ -57,7 +57,7 @@ exports.getCertificatesBySchedule = async (req, res) => {
         issued_date: requestInfo.trainees?.[0]?.issued_date || null,
         scheduleName: schedule.schedule_name || "N/A",
         trainingType: schedule.training_type || "N/A",
-        roleName: schedule.role_id?.role_name || "N/A",
+        roleName: schedule.role_id?.role_name.en || "N/A",
         trainer: schedule.trainer_id
           ? schedule.trainer_id
               .map((trainer) => `${trainer.first_name} ${trainer.last_name}`)
@@ -220,7 +220,7 @@ exports.getCertificateByTrainee = async (req, res) => {
 //       start_date_gc: enrollment.schedule_id.start_date_gc,
 //       end_date_gc: enrollment.schedule_id.end_date_gc,
 //       // role: enrollment.schedule_id.role_id
-//       //   ? enrollment.schedule_id.role_id.role_name
+//       //   ? enrollment.schedule_id.role_id.role_name.en
 //       //   : "N/A",
 
 //       modules:
@@ -783,7 +783,7 @@ exports.generateCertificate = async (req, res) => {
       start_date_gc: enrollment.schedule_id.start_date_gc,
       end_date_gc: enrollment.schedule_id.end_date_gc,
       role: enrollment.schedule_id.role_id
-        ? enrollment.schedule_id.role_id.role_name
+        ? enrollment.schedule_id.role_id.role_name.en
         : "N/A",
       issue_date: new Date().toLocaleDateString(),
     };

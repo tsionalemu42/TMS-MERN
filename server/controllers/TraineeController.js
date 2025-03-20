@@ -431,7 +431,7 @@ const getTraineeByPhone = async (req, res) => {
 //         startDate: relatedSchedule.start_date,
 //         endDate: relatedSchedule.end_date,
 //         scheduleStatus: relatedSchedule.schedule_status,
-//         roleName: relatedRole?.role_name, // Include role name from the populated role
+//         roleName: relatedRole?.role_name.en, // Include role name from the populated role
 //         trainer: `${relatedTrainer?.first_name?.en} ${relatedTrainer?.middle_name?.en} ${relatedTrainer?.last_name?.en}`, // Full trainer name in English
 //         trainee: {
 //           firstName: trainee.first_name.en,

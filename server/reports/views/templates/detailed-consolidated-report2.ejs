@@ -1,0 +1,94 @@
+<div class="data-table">
+  <% if (headerInfo.genderSpecific === "Yes") { %>
+    <!-- Gender-Specific Layout -->
+    <div class="group">
+      <table>
+        <thead>
+          <% 
+            const validEntries = Object.entries(headerInfo)
+              .filter(([key]) => !['reportName', 'reportHeader', 'genderSpecific'].includes(key));
+            const rowCount = Math.ceil(validEntries.length / 2);
+            const dynamicHeight = rowCount * 16;
+            const totalColumns = 1 + (roles.length * 3) + 3;
+          %>
+          <tr style="height:<%= dynamicHeight %>mm; visibility:hidden;">
+            <td colspan="<%= totalColumns %>"></td>
+          </tr>
+          <tr>
+            <th rowspan="2">Organization Name</th>
+            <% roles.forEach(role => { %>
+              <th class="rotate" colspan="3"><%= role.name %></th>
+            <% }); %>
+            <th class="rotate" colspan="3"><strong>Total</strong></th>
+          </tr>
+          <tr>
+            <% roles.forEach(() => { %>
+              <th class="rotate">Male</th>
+              <th class="rotate">Female</th>
+              <th class="rotate"><strong>Total</strong></th>
+            <% }); %>
+            <th class="rotate">Male</th>
+            <th class="rotate">Female</th>
+            <th class="rotate"><strong>Total</strong></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% data.forEach((row, index) => { %>
+            <tr <%= index === data.length - 1 ? 'style="font-weight: bold; background-color: #f0f0f0;"' : '' %>>
+              <td><%= row.organization %></td>
+              <% roles.forEach(role => { 
+                const roleData = row[role._id] || { male: 0, female: 0, total: 0 };
+              %>
+                <td><%= roleData.male %></td>
+                <td><%= roleData.female %></td>
+                <td><strong><%= roleData.total %></strong></td>
+              <% }); %>
+              <% 
+                const totalData = typeof row.allRoles === 'object' ? row.allRoles : { male: 0, female: 0, total: row.allRoles || 0 };
+              %>
+              <td><%= totalData.male %></td>
+              <td><%= totalData.female %></td>
+              <td><strong><%= totalData.total %></strong></td>
+            </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    </div>
+  <% } else { %>
+    <!-- Non-Gender-Specific Layout -->
+    <div class="group">
+      <table>
+        <thead>
+          <% 
+            const validEntries = Object.entries(headerInfo)
+              .filter(([key]) => !['reportName', 'reportHeader', 'genderSpecific'].includes(key));
+            const rowCount = Math.ceil(validEntries.length / 2);
+            const dynamicHeight = rowCount * 16;
+            const totalColumns = roles.length + 2;
+          %>
+          <tr style="height:<%= dynamicHeight %>mm; visibility:hidden;">
+            <td colspan="<%= totalColumns %>"></td>
+          </tr>
+          <tr>
+            <th>Organization Name</th>
+            <% roles.forEach(role => { %>
+              <th class="rotate"><%= role.name %></th>
+            <% }); %>
+            <th class="rotate"><strong>Total</strong></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% data.forEach((row, index) => { %>
+            <tr <%= index === data.length - 1 ? 'style="font-weight: bold; background-color: #f0f0f0;"' : '' %>>
+              <td><%= row.organization %></td>
+              <% roles.forEach(role => { %>
+                <td><%= row[role._id] || 0 %></td>
+              <% }); %>
+              <td><strong><%= row.allRoles || 0 %></strong></td>
+            </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    </div>
+  <% } %>
+</div>

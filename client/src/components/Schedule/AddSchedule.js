@@ -366,7 +366,7 @@ const AddSchedule = ({ onAdd }) => {
 //     const batchNumber = response.data.nextNumber;
 
 //     // Use Ethiopian Year for batch naming
-//     const generatedName = `${startYear}-B${batchNumber}-${selectedRole.role_name}`;
+//     const generatedName = `${startYear}-B${batchNumber}-${selectedrole.role_name.en}`;
 
 //     const updatedScheduleData = {
 //       ...scheduleData,
@@ -471,7 +471,7 @@ const AddSchedule = ({ onAdd }) => {
     //       const batchNumber = response.data.nextNumber;
     
     //       // Generate the schedule name
-    //       const generatedName = `${year}${month}-B${batchNumber}-${selectedRole.role_name}`;
+    //       const generatedName = `${year}${month}-B${batchNumber}-${selectedrole.role_name.en}`;
     //       console.log (generatedName)
     //       setScheduleData((prev) => ({ ...prev, schedule_name: generatedName }));
     //     } catch (error) {
@@ -721,7 +721,7 @@ const AddSchedule = ({ onAdd }) => {
 
             {roles.map((role) => (
               <option key={role._id} value={role._id}>
-                {role.role_name}
+                {role.role_name.en}
               </option>
             ))}
           </select>

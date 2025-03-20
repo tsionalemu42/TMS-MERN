@@ -36,6 +36,8 @@ const RoleSelector = ({ selectedRoles, setSelectedRoles, setTotalRoles }) => {
             <label style={{ display: 'flex', alignItems: 'center', fontWeight: 'bold', marginBottom: '5px', paddingLeft: '6px' }}>
                 <input
                     type="checkbox"
+                    className="form-check-input"
+
                     checked={selectedRoles.length === roles.length}
                     onChange={handleSelectAll}
                     style={{ marginRight: '8px', transform: 'scale(1.2)' }}
@@ -48,12 +50,14 @@ const RoleSelector = ({ selectedRoles, setSelectedRoles, setTotalRoles }) => {
                     <label key={role._id} style={{ display: 'block', padding: '1px' }}>
                         <input
                             type="checkbox"
+                            className="form-check-input"
+
                             value={role._id}
                             checked={selectedRoles.includes(role._id)}
                             onChange={() => handleCheckboxChange(role._id)}
                             style={{ marginRight: '8px' }}
                         />
-                        {role.role_name}
+                        {role.role_name.en}
                     </label>
                 ))}
             </div>

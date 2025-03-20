@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
 
-const YearSelector = ({ selectedYear, setSelectedYear }) => {
+const YearSelector = ({ selectedYear, setSelectedYear, yearLabel = "Fiscal Year:" }) => {
     const [years, setYears] = useState([]);
 
     useEffect(() => {
@@ -23,7 +23,7 @@ const YearSelector = ({ selectedYear, setSelectedYear }) => {
 
     return (
         <div style={{ marginBottom: "15px" }}>
-            <label style={{ fontWeight: "bold", marginRight: "10px" }}>Select Fiscal Year:</label>
+            <label style={{ fontWeight: "bold", marginRight: "10px", padding: "0 0 10px 0" }}>{yearLabel}</label>
             <select
                 value={selectedYear}
                 onChange={(e) => setSelectedYear(e.target.value)}

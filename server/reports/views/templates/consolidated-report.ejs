@@ -1,0 +1,86 @@
+<div class="data-table">
+  <table class="consolidated-report">
+    <thead>
+      <!-- Main header row -->
+      <tr style="height:42.6mm; visibility:hidden;">
+        <td colspan="6" style="border: none;"></td>
+      </tr>
+      <tr>
+        <th class="rotate" rowspan="2">Fiscal Year</th>
+        <% roles.forEach(function(role) { %>
+          <% if (headerInfo.genderSpecific === "Yes") { %>
+            <th class="rotate" colspan="3">
+              <%= role.name %>
+            </th>
+          <% } else { %>
+            <th class="rotate"><%= role.name %></th>
+          <% } %>
+        <% }); %>
+        <% if (headerInfo.genderSpecific === "Yes") { %>
+          <th class="rotate" colspan="3"><strong>Total</strong></th>
+        <% } else { %>
+          <th class="rotate"><strong>Total</strong></th>
+        <% } %>
+      </tr>
+  
+      <% if (headerInfo.genderSpecific === "Yes") { %>
+        <!-- Subheader row for gender-specific columns -->
+        <tr>
+          <% roles.forEach(function(role) { %>
+            <th class="rotate">Male</th>
+            <th class="rotate">Female</th>
+            <th class="rotate"><strong>Total</strong></th>
+          <% }); %>
+          <th class="rotate">Male</th>
+          <th class="rotate">Female</th>
+          <th class="rotate"><strong>Total</strong></th>
+        </tr>
+      <% } %>
+    </thead>
+    <tbody>
+      <% data.forEach(function(row, rowIndex) { %>
+        <tr <% if (rowIndex === data.length - 1) { %>style="font-weight: bold;"<% } %>>
+          <td><%= row.fiscalYear %></td>
+          <% roles.forEach(function(role, colIndex) { %>
+            <% if (headerInfo.genderSpecific === "Yes") { %>
+
+              <% if (rowIndex !== data.length - 1) { %>                
+                <td><%= row[role._id] && row[role._id].male ? row[role._id].male : 0 %></td>
+                <td><%= row[role._id] && row[role._id].female ? row[role._id].female : 0 %></td>
+              <% } else { %>
+                <td><strong><%= row[role._id] && row[role._id].male ? row[role._id].male : 0 %></strong></td>
+                <td><strong><%= row[role._id] && row[role._id].female ? row[role._id].female : 0 %></strong></td>
+              <% } %>
+
+              <td><strong><%= row[role._id] && row[role._id].total ? row[role._id].total : 0 %></strong></td>
+            <% } else { %>
+              <% if (rowIndex !== data.length - 1 && colIndex !== roles.length) { %>
+                <td><%= row[role._id] != null ? row[role._id] : 0 %></td>
+              <% } else { %>
+                <td><strong><%= row[role._id] != null ? row[role._id] : 0 %></strong></td>
+              <% } %>
+            <% } %>
+          <% }); %>
+          <% if (headerInfo.genderSpecific === "Yes") { %>
+
+            <% if (rowIndex !== data.length - 1) { %>
+              <td><%= row.allRoles && row.allRoles.male ? row.allRoles.male : 0 %></td>
+              <td><%= row.allRoles && row.allRoles.female ? row.allRoles.female : 0 %></td>
+            <% } else { %>
+              <td><strong><%= row.allRoles && row.allRoles.male ? row.allRoles.male : 0 %></strong></td>
+              <td><strong><%= row.allRoles && row.allRoles.female ? row.allRoles.female : 0 %></strong></td>
+            <% } %>
+
+            <td><strong><%= row.allRoles && row.allRoles.total ? row.allRoles.total : 0 %></strong></td>
+          <% } else { %>
+            <% if (rowIndex !== data.length - 1) { %>
+              <td><strong><%= row.allRoles != null ? row.allRoles : 0 %></td>
+            <% } else { %>
+              <td><strong><%= row.allRoles != null ? row.allRoles : 0 %></strong></td>
+            <% } %>
+          <% } %>
+        </tr>
+      <% }); %>
+    </tbody>
+  </table>
+</div>

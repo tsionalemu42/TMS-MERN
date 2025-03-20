@@ -132,7 +132,7 @@ exports.generateReport2 = async (req, res) => {
           });
         });
 
-        //console.log(Role: {role.role_name}, Male: {maleCount}, Female: {femaleCount});
+        //console.log(Role: {role.role_name.en}, Male: {maleCount}, Female: {femaleCount});
 
         orgData[role.role_name] = {
           Male: maleCount,
@@ -309,8 +309,8 @@ exports.generateConsolidatedReport = async (req, res) => {
       {
         $group: {
           _id: {
-            budgetYear: { $year: "$schedule.start_date" },
-            role: "$role.role_name",
+            budgetYear: { $year: "$schedule.start_date_gc" },
+            role: "$role.role_name.en",
             gender: "$trainee.gender.en",
           },
           count: { $sum: 1 },
@@ -457,7 +457,7 @@ exports.getTrainedListReport = async (req, res) => {
         Responsibility:
           enrollment.requests[0]?.trainees[0]?.trainee_id?.job_detail?.[0]
             ?.responsibility || "N/A",
-        Role: enrollment.schedule_id?.role_id?.role_name || "N/A",
+        Role: enrollment.schedule_id?.role_id?.role_name.en || "N/A",
         TraineeFullName: `${
           enrollment.requests[0]?.trainees[0]?.trainee_id?.first_name.en || ""
         } 
@@ -542,8 +542,8 @@ exports.getEnrolledTraineesReport = async (req, res) => {
       const scheduleRole =
         enrollment.schedule_id &&
         enrollment.schedule_id.role_id &&
-        enrollment.schedule_id.role_id.role_name
-          ? enrollment.schedule_id.role_id.role_name
+        enrollment.schedule_id.role_id.role_name.en
+          ? enrollment.schedule_id.role_id.role_name.en
           : "N/A";
 
       enrollment.requests.forEach((request) => {

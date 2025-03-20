@@ -29,6 +29,8 @@ const ConsolidationGroupSelector = ({ selectedConsolidationGroup, setSelectedCon
                             id={option.id}
                             checked={selectedConsolidationGroup === option.id} // Only the selected one will be checked
                             onChange={() => handleRadioChange(option.id)} // Update state with selected option
+                            style={{ accentColor: "#0044ff" }} // Only changes selection color
+
                         />
                         {option.label}
                     </label>

@@ -1201,7 +1201,7 @@ const getAttendanceSheet = async (req, res) => {
       scheduleId,
       scheduleDetails: {
         title: schedule_name,
-        roleName: role_id && role_id.role_name ? role_id.role_name : "",
+        roleName: role_id && role_id.role_name.en ? role_id.role_name.en : "",
         trainerNames: trainerFullNames,
         startDate: start_date_gc || "",
         endDate: end_date_gc || "",
@@ -1608,7 +1608,7 @@ const getCompletedTrainees = async (req, res) => {
     const schedule = enrollment.schedule_id;
     const scheduleDetails = {
       title: schedule.schedule_name,
-      roleName: schedule.role_id?.role_name || "N/A",
+      roleName: schedule.role_id?.role_name.en || "N/A",
       startDate: schedule.start_date,
       endDate: schedule.end_date,
       room: schedule.room_id?.room_name || "N/A",
@@ -2182,8 +2182,8 @@ const getEnrolledTraineesReport = async (req, res) => {
       const scheduleRole =
         enrollment.schedule_id &&
         enrollment.schedule_id.role_id &&
-        enrollment.schedule_id.role_id.role_name
-          ? enrollment.schedule_id.role_id.role_name
+        enrollment.schedule_id.role_id.role_name.en
+          ? enrollment.schedule_id.role_id.role_name.en
           : "N/A";
 
       enrollment.requests.forEach((request) => {
