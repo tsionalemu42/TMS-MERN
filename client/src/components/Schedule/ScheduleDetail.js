@@ -61,13 +61,13 @@ const ScheduleDetail = ({ onScheduleSelect }) => {
                   {selectedSchedule.schedule_name}
                 </div>
                 <div>
-                  <strong>Start Date (EC):</strong>{" "}
+                  <strong>Start Date:</strong>{" "}
                   {selectedSchedule.start_date_ec}
                 </div>
                 <div>
-                  <strong>End Date (EC):</strong> {selectedSchedule.end_date_ec}
+                  <strong>End Date:</strong> {selectedSchedule.end_date_ec}
                 </div>
-                <div>
+                {/* <div>
                   <strong>Start Date (GC):</strong>{" "}
                   {new Date(selectedSchedule.start_date_gc).toLocaleDateString(
                     "en-US"
@@ -78,7 +78,7 @@ const ScheduleDetail = ({ onScheduleSelect }) => {
                   {new Date(selectedSchedule.end_date_gc).toLocaleDateString(
                     "en-US"
                   )}
-                </div>
+                </div> */}
               </div>
 
               <div className="col-4">
