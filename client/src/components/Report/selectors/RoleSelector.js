@@ -1,23 +1,23 @@
-import React, { useEffect, useState } from 'react';
-import axios from 'axios';
+import React, { useEffect, useState } from "react";
+import axios from "axios";
 
 const RoleSelector = ({ selectedRoles, setSelectedRoles, setTotalRoles }) => {
-    const [roles, setRoles] = useState([]);
+  const [roles, setRoles] = useState([]);
 
-    useEffect(() => {
-        const fetchRoles = async () => {
-            try {
-                const response = await axios.get('/api/reports/roles');
-                setRoles(response.data);
-                setTotalRoles(response.data.length); // Send total role count
-                setSelectedRoles(response.data.map(role => role._id)); // Select all by default
-            } catch (error) {
-                console.error('Error fetching roles:', error);
-            }
-        };
+  useEffect(() => {
+    const fetchRoles = async () => {
+      try {
+        const response = await axios.get("/api/reports/roles");
+        setRoles(response.data);
+        setTotalRoles(response.data.length); // Send total role count
+        setSelectedRoles(response.data.map((role) => role._id)); // Select all by default
+      } catch (error) {
+        console.error("Error fetching roles:", error);
+      }
+    };
 
-        fetchRoles();
-    }, [setSelectedRoles, setTotalRoles]);
+    fetchRoles();
+  }, [setSelectedRoles, setTotalRoles]);
 
     const handleCheckboxChange = (roleId) => {
         setSelectedRoles((prevSelected) =>

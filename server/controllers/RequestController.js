@@ -352,6 +352,5 @@ module.exports = {
   updateRequestDetail,
   deleteRequestDetail,
   getFilteredRequests,
-
   countPendedTrainees,
 };

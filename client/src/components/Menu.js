@@ -221,17 +221,7 @@ const Menu = () => {
       label: "Enrollments",
       icon: <CardChecklist className="me-2" />,
     },
-    {
-      path: "/certificates",
-      label: "Certifications",
-      icon: <FontAwesomeIcon icon={faCertificate} className="me-2" />,
-    },
-
-    {
-      path: "/certificatesapproval",
-      label: "Certificate Approval",
-      icon: <FontAwesomeIcon icon={faCertificate} className="me-2" />,
-    },
+    
     {
       path: "/formats/:scheduleId",
       label: "Formats",
@@ -323,6 +313,17 @@ const Menu = () => {
           icon: <Calendar className="me-2" />,
         },
       ],
+    },
+    {
+      path: "/certificates",
+      label: "Certifications",
+      icon: <FontAwesomeIcon icon={faCertificate} className="me-2" />,
+    },
+
+    {
+      path: "/certificatesapproval",
+      label: "Certificate Approval",
+      icon: <FontAwesomeIcon icon={faCertificate} className="me-2" />,
     },
   ];
 

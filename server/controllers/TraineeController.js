@@ -377,9 +377,9 @@ const getTraineeByPhone = async (req, res) => {
 //         select: "first_name middle_name last_name phone email job_detail", // Fetch relevant trainee fields including job details
 //       })
 //       .populate({
-//         path: "details.role_id", // Populate role_id with role_name from the Role model
+//         path: "details.role_id", // Populate role_id with role_name.en from the Role model
 //         model: "Role",
-//         select: "role_name", // Only select role_name from Role model
+//         select: "role_name.en", // Only select role_name.en from Role model
 //       });
 
 //     if (!requests.length) {
@@ -405,7 +405,7 @@ const getTraineeByPhone = async (req, res) => {
 //         populate: [
 //           {
 //             path: "role_id",
-//             select: "role_name",
+//             select: "role_name.en",
 //           },
 //           {
 //             path: "trainer_id",
@@ -497,7 +497,7 @@ const getTraineeByPhone = async (req, res) => {
 //         "details.trainee_id",
 //         "first_name middle_name last_name phone email job_detail"
 //       )
-//       .populate("details.role_id", "role_name");
+//       .populate("details.role_id", "role_name.en");
 
 //     if (!requests.length) {
 //       console.warn("No requests found for trainee:", trainee._id);
@@ -523,7 +523,7 @@ const getTraineeByPhone = async (req, res) => {
 //       .populate({
 //         path: "schedule_id",
 //         populate: [
-//           { path: "role_id", select: "role_name" },
+//           { path: "role_id", select: "role_name.en" },
 //           { path: "trainer_id", select: "first_name middle_name last_name" },
 //         ],
 //       });
@@ -552,7 +552,7 @@ const getTraineeByPhone = async (req, res) => {
 //         startDate: schedule.start_date,
 //         endDate: schedule.end_date,
 //         scheduleStatus: schedule.schedule_status || "N/A",
-//         roleName: role.role_name || "N/A",
+//         roleName: role.role_name.en || "N/A",
 //         trainer: `${trainer.first_name || ""} ${trainer.middle_name || ""} ${
 //           trainer.last_name || ""
 //         }`.trim(),
@@ -622,7 +622,7 @@ const getTraineesBySchedule = async (req, res) => {
         "details.trainee_id",
         "first_name middle_name last_name phone email job_detail"
       )
-      .populate("details.role_id", "role_name");
+      .populate("details.role_id", "role_name.en");
 
     if (!requests.length) {
       console.warn("No requests found for trainee:", trainee._id);
@@ -648,7 +648,7 @@ const getTraineesBySchedule = async (req, res) => {
       .populate({
         path: "schedule_id",
         populate: [
-          { path: "role_id", select: "role_name" },
+          { path: "role_id", select: "role_name.en" },
           { path: "trainer_id", select: "first_name middle_name last_name" },
         ],
       });
@@ -677,7 +677,7 @@ const getTraineesBySchedule = async (req, res) => {
         startDate: schedule.start_date,
         endDate: schedule.end_date,
         scheduleStatus: schedule.schedule_status || "N/A",
-        roleName: role.role_name || "N/A",
+        roleName: role.role_name.en || "N/A",
         trainer: `${trainer.first_name || ""} ${trainer.middle_name || ""} ${
           trainer.last_name || ""
         }`.trim(),
@@ -1197,7 +1197,7 @@ const addJobDetailToTrainee = async (req, res) => {
 //         "details.trainee_id",
 //         "first_name middle_name last_name phone email job_detail"
 //       )
-//       .populate("details.role_id", "role_name");
+//       .populate("details.role_id", "role_name.en");
 
 //     if (!requests.length) {
 //       console.warn("No requests found for trainee:", trainee._id);
@@ -1223,7 +1223,7 @@ const addJobDetailToTrainee = async (req, res) => {
 //       .populate({
 //         path: "schedule_id",
 //         populate: [
-//           { path: "role_id", select: "role_name" },
+//           { path: "role_id", select: "role_name.en" },
 //           { path: "trainer_id", select: "first_name middle_name last_name" },
 //         ],
 //       });
@@ -1252,7 +1252,7 @@ const addJobDetailToTrainee = async (req, res) => {
 //         startDate: schedule.start_date,
 //         endDate: schedule.end_date,
 //         scheduleStatus: schedule.schedule_status || "N/A",
-//         roleName: role.role_name || "N/A",
+//         roleName: role.role_name.en || "N/A",
 //         trainer: `${trainer.first_name || ""} ${trainer.middle_name || ""} ${
 //           trainer.last_name || ""
 //         }`.trim(),
@@ -1307,8 +1307,8 @@ const getTraineesdeatilBytraineeId = async (req, res) => {
         "details.trainee_id",
         "first_name middle_name last_name phone email job_detail"
       )
-      .populate("details.role_id", "role_name")
-      .populate("org_id", "org_name_eng");
+      .populate("details.role_id", "role_name.en")
+      .populate("org_id", "org_name_en");
 
     if (!requests.length) {
       console.warn("No requests found for trainee:", trainee._id);
@@ -1330,7 +1330,7 @@ const getTraineesdeatilBytraineeId = async (req, res) => {
         populate: [
           {
             path: "org_id",
-            select: "org_name_eng",
+            select: "org_name_en",
           },
           {
             path: "details.trainee_id",
@@ -1338,14 +1338,14 @@ const getTraineesdeatilBytraineeId = async (req, res) => {
           },
           {
             path: "details.role_id",
-            select: "role_name",
+            select: "role_name.en",
           },
         ],
       })
       .populate({
         path: "schedule_id",
         populate: [
-          { path: "role_id", select: "role_name" },
+          { path: "role_id", select: "role_name.en" },
           { path: "trainer_id", select: "first_name middle_name last_name" },
         ],
       });
@@ -1380,7 +1380,7 @@ const getTraineesdeatilBytraineeId = async (req, res) => {
 
       // Get requested organization name
       const reqInfo = enrollment.requests?.[0]?.request_id;
-      const requestedOrganization = reqInfo?.org_id?.org_name_eng || "N/A";
+      const requestedOrganization = reqInfo?.org_id?.org_name_en || "N/A";
 
       return {
         enrollmentId: enrollment._id,
@@ -1389,7 +1389,7 @@ const getTraineesdeatilBytraineeId = async (req, res) => {
         start_date_ec: schedule.start_date_ec || "N/A",
         end_date_ec: schedule.end_date_ec || "N/A",
         scheduleStatus: schedule.schedule_status || "N/A",
-        roleName: role.role_name || "N/A",
+        roleName: role.role_name.en || "N/A",
         trainer: trainerNames,
         trainee: {
           firstName: trainee.first_name?.en || "N/A",

@@ -4,7 +4,7 @@ const Role = require('../models/Role');
 // Create a new role
 exports.createRole = async (req, res) => {
     try {
-        const { role_name,short_name, module_ids } = req.body;
+        const { role_name, short_name, module_ids } = req.body;
 
         // Ensure module_ids is an array; if not, split it into an array
         const modulesArray = Array.isArray(module_ids) ? module_ids : module_ids.split(',').map(id => id.trim());
@@ -54,8 +54,8 @@ exports.updateRole = async (req, res) => {
     try {
         const { id } = req.params;
 
-        // Destructure role_name and module_ids from the request body
-        const { role_name,short_name, module_ids } = req.body;
+        // Destructure role_name.en and module_ids from the request body
+        const { role_name, short_name, module_ids } = req.body;
 
         // Prepare module_ids for updating
         const modulesArray = Array.isArray(module_ids) ? module_ids : module_ids.split(',').map(id => id.trim());
@@ -63,7 +63,7 @@ exports.updateRole = async (req, res) => {
         // Update the role with the new data
         const updatedRole = await Role.findByIdAndUpdate(
             id,
-            { role_name,short_name, module_ids: modulesArray }, // Ensure modules are stored as an array
+            { role_name, short_name, module_ids: modulesArray }, // Ensure modules are stored as an array
             { new: true, runValidators: true }
         );
 
