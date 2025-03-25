@@ -7,10 +7,10 @@
         <% for (let i = 0; i < entries.length; i += 2) { %>
         <tr>
             <th><%= headerLabels[entries[i][0]] %>:</th> 
-            <td><%= entries[i][1].charAt(0).toUpperCase() + entries[i][1].slice(1) %></td>
+            <td><%= /^[a-zA-Z]/.test(entries[i][1]) ? entries[i][1].charAt(0).toUpperCase() + entries[i][1].slice(1) : entries[i][1] %></td>
             <% if (i + 1 < entries.length) { %>
             <th><%= headerLabels[entries[i + 1][0]] %>:</th>
-            <td><%= entries[i + 1][1].charAt(0).toUpperCase() + entries[i + 1][1].slice(1) %></td>
+            <td><%= /^[a-zA-Z]/.test(entries[i + 1][1]) ? entries[i + 1][1].charAt(0).toUpperCase() + entries[i + 1][1].slice(1) : entries[i + 1][1] %></td>
             <% } else { %>
             <td></td>
             <td></td>
