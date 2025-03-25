@@ -2,17 +2,17 @@ import React from "react";
 import { Navbar, Nav, NavDropdown, Container } from "react-bootstrap";
 import { useNavigate } from "react-router-dom"; // Import useNavigate
 //import axios from "axios";
-import logout from "../services/authService";  // added for the logout
+import logout from "../services/authService"; // added for the logout
 
 //import logout from "../services/authService"; // Import the logout function
 
-const Header = ({setIsAuthenticated}) => {
-
+const Header = ({ setIsAuthenticated }) => {
   const navigate = useNavigate(); // Hook for navigation
 
   const handleLogout = async (e) => {
     e.preventDefault();
-    await logout(setIsAuthenticated, navigate);  };
+    await logout(setIsAuthenticated, navigate);
+  };
   //   try {
   //     await axios.post("http://localhost:5000/api/auth/logout"); // Call backend logout
   //     sessionStorage.clear(); // Clear session storage
@@ -23,17 +23,17 @@ const Header = ({setIsAuthenticated}) => {
   // };
 
   //the second option
-//   try {
-//     const response = await axios.post("http://localhost:5000/api/auth/logout", {}, { withCredentials: true });
-//     console.log("Logout response:", response.data); // Debugging
-//     sessionStorage.removeItem("user");
-//     sessionStorage.clear(); 
-//     setIsAuthenticated(false); 
-//     navigate("/login"); 
-//   } catch (error) {
-//     console.error("Logout failed", error);
-//   }
-// };
+  //   try {
+  //     const response = await axios.post("http://localhost:5000/api/auth/logout", {}, { withCredentials: true });
+  //     console.log("Logout response:", response.data); // Debugging
+  //     sessionStorage.removeItem("user");
+  //     sessionStorage.clear();
+  //     setIsAuthenticated(false);
+  //     navigate("/login");
+  //   } catch (error) {
+  //     console.error("Logout failed", error);
+  //   }
+  // };
 
   return (
     <Navbar bg="light" expand="lg" sticky="top">
@@ -55,26 +55,14 @@ const Header = ({setIsAuthenticated}) => {
         <Navbar.Toggle aria-controls="basic-navbar-nav" />
         <Navbar.Collapse id="basic-navbar-nav">
           <Nav className="ms-auto">
-            <Nav.Link
-              href="/home"
-              style={{ color: "#333", fontSize: "1rem", fontWeight: "500" }}
-            >
-              Home
-            </Nav.Link>
-            <Nav.Link
-              href="/reports"
-              style={{ color: "#333", fontSize: "1rem", fontWeight: "500" }}
-            >
-              Reports
-            </Nav.Link>
+         
+
             <NavDropdown
               title="Settings"
               id="basic-nav-dropdown"
               style={{ fontSize: "1rem", fontWeight: "500" }}
             >
-              <NavDropdown.Item href="/profile" style={{ color: "#333" }}>
-                Profile
-              </NavDropdown.Item>
+             
               <NavDropdown.Item href="/settings" style={{ color: "#333" }}>
                 Account Settings
               </NavDropdown.Item>
@@ -82,7 +70,11 @@ const Header = ({setIsAuthenticated}) => {
               {/* <NavDropdown.Item href="/logout" style={{ color: "#333" }}>
                 Logout
               </NavDropdown.Item> */}
-              <NavDropdown.Item as="button" onClick={handleLogout} style={{ color: "#333", background: "none", border: "none" }}>
+              <NavDropdown.Item
+                as="button"
+                onClick={handleLogout}
+                style={{ color: "#333", background: "none", border: "none" }}
+              >
                 Logout
               </NavDropdown.Item>
             </NavDropdown>

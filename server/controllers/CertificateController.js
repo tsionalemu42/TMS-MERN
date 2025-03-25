@@ -566,12 +566,20 @@ exports.generateCertificatePDF = async (req, res) => {
       end_date_ec: enrollment.schedule_id.end_date_ec,
       start_date_gc: enrollment.schedule_id.start_date_gc,
       end_date_gc: enrollment.schedule_id.end_date_gc,
-      modules:
+      modules_am:
         enrollment.schedule_id.role_id &&
         enrollment.schedule_id.role_id.module_ids &&
         enrollment.schedule_id.role_id.module_ids.length > 0
           ? enrollment.schedule_id.role_id.module_ids
-              .map((mod) => mod.module_name)
+              .map((mod) => mod.module_name.am)
+              .join(", ")
+          : "N/A",
+      modules_en:
+        enrollment.schedule_id.role_id &&
+        enrollment.schedule_id.role_id.module_ids &&
+        enrollment.schedule_id.role_id.module_ids.length > 0
+          ? enrollment.schedule_id.role_id.module_ids
+              .map((mod) => mod.module_name.en)
               .join(", ")
           : "N/A",
       issue_date: new Date().toLocaleDateString(),
@@ -635,7 +643,7 @@ exports.generateCertificatePDF = async (req, res) => {
       color: rgb(0, 0, 0),
     });
 
-    page.drawText(certificateData.modules, {
+    page.drawText(certificateData.modules_am, {
       x: inchToPoint(0.9),
       y: pageHeight - inchToPoint(6.9),
       size: 20,
@@ -660,7 +668,7 @@ exports.generateCertificatePDF = async (req, res) => {
       color: rgb(0, 0, 0),
     });
 
-    page.drawText(certificateData.modules, {
+    page.drawText(certificateData.modules_en, {
       x: inchToPoint(11.5),
       y: pageHeight - inchToPoint(7.0),
       size: 20,

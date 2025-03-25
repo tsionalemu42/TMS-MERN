@@ -427,8 +427,8 @@ const RequestList = ({ requests, onEdit, onView }) => {
         <thead>
           <tr>
             <th>Organization</th>
-            <th>Request Date (EC)</th>
-            <th>Request Date (GC)</th>
+            <th>Request Date</th>
+
             <th>Reference Number</th>
             <th>Actions</th>
           </tr>
@@ -438,13 +438,7 @@ const RequestList = ({ requests, onEdit, onView }) => {
             <tr key={request._id}>
               <td>{request.org_id?.org_name_en || "N/A"}</td>
               <td>{request.request_date_ec}</td>
-              <td>
-                {new Date(request.request_date_gc).toLocaleDateString("en-US", {
-                  month: "2-digit",
-                  day: "2-digit",
-                  year: "numeric",
-                })}
-              </td>
+
               <td>{request.reference_number}</td>
               <td>
                 <FaEdit
