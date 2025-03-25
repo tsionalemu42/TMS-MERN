@@ -34,6 +34,9 @@
         </thead>
         <tbody>
           <% data.forEach((row, index) => { %>
+
+            <tr class="<%= (index + 1) % 10 === 0 ? 'page-break' : '' %>" <%= index === data.length - 1 ? 'style="font-weight: bold; background-color: #f0f0f0;"' : '' %>>
+
             <tr <%= index === data.length - 1 ? 'style="font-weight: bold; background-color: #f0f0f0;"' : '' %>>
               <td><%= row.organization %></td>
               <% roles.forEach(role => { 
@@ -79,6 +82,9 @@
         </thead>
         <tbody>
           <% data.forEach((row, index) => { %>
+            
+            <tr class="<%= (index + 1) % 10 === 0 ? 'page-break' : '' %>" <%= index === data.length - 1 ? 'style="font-weight: bold; background-color: #f0f0f0;"' : '' %>>
+
             <tr <%= index === data.length - 1 ? 'style="font-weight: bold; background-color: #f0f0f0;"' : '' %>>
               <td><%= row.organization %></td>
               <% roles.forEach(role => { %>

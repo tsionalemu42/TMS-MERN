@@ -163,7 +163,7 @@ router.post("/consolidated-report/pdf", async (req, res) => {
 router.post("/detailed-consolidated-report/pdf", async (req, res) => {
   // Expect criteria in the request body (e.g., selectedOrgs, selectedRoles, etc.)
   const criteria = req.body;
-  const templatePath = path.join(__dirname, "views", "templates", "detailed-consolidated-report2.ejs");
+  const templatePath = path.join(__dirname, "views", "templates", "detailed-consolidated-report.ejs");
 
   try {
     // Fetch report data from MongoDB based on criteria

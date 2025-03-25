@@ -121,7 +121,7 @@ background-color: #eaeaea;
 
 .data-table th {
     background-color: #eaeaea;    
-    border: 1px solid #aaa;
+    border: 1px solid #888;
 
 }
 
@@ -155,6 +155,18 @@ footer {
     margin: 2px 0;
 }
 
+/* table {
+    width: 99.9%;
+    border-collapse: collapse;
+    border-spacing: 0;
+    
+}
+
+thead tr {
+    background-color: #bc0fcc; /* Set your desired background color 
+    border-width: 3px;
+} */
+
 th.rotate {
     writing-mode: vertical-rl; /* Rotates text vertically */
     transform: rotate(180deg); /* Rotates text upside down */
@@ -162,11 +174,21 @@ th.rotate {
     white-space: normal; /* Prevents text wrapping */
     text-align: left; /* Centers text */
     vertical-align: middle; /* Aligns text in the middle */
-    padding: 3px 0 3px 0;
+    padding: 5px 0 5px 0;
     font-weight: bold;
-    /*height: 80px; /* Adjust height as needed */
-    border: 2px solid #999;
+    /*height: 75px; /* Adjust height as needed */
+    border: 1px solid #888;
+    /* background: none; */
+    /* box-shadow: none; */
+    /* background-color: #bc0fcc; */
   }
+
+.consolidated-report thead tr:first-child th {
+    height: 75px;
+}
+.consolidated-report thead tr:nth-child(2) th {
+    height: 50px;
+}
 
 .page-bottom-spacer {
     height: 15mm; /* Adjust the height as needed */
@@ -176,6 +198,11 @@ th.rotate {
 
 .consolidated-report thead {
     display: table-header-group;
+  }
+
+  tr.last-row td {
+    font-weight: bold !important;
+    background-color: #f0f0f0 !important;
   }
 
 @page {
@@ -206,14 +233,24 @@ th.rotate {
         page-break-inside: auto;
     }
 
-    thead {
-        display: table-header-group;
-    }
+    thead { display: table-header-group; }
+    tfoot { display: table-footer-group; }
+    tbody { display: table-row-group; }
 
-    tr {
+    thead {
         page-break-inside: avoid;
         page-break-after: auto;
     }
+
+    thead.page-break {
+        page-break-after: always;
+        break-after: always;
+        height: 0;
+        border: none;
+        margin: 0;
+        padding: 0;
+
+      }
 
     .page-break, .group-header {
         page-break-before: always;
@@ -254,18 +291,6 @@ th.rotate {
     .page-bottom-spacer {
         display: block;
     }
-
-    /* Adjust header positioning */
-    .consolidated-report thead {
-        position: relative;
-        top: 167px; /* Fine-tune vertical position */
-    }
-    
-    /* Adjust header positioning */
-    .consolidated-report tbody {
-        position: relative;
-        top: 180px; /* Fine-tune vertical position */
-    }
     
     /* Adjust fixed header positioning */
     .report-heading {
@@ -273,32 +298,65 @@ th.rotate {
     height: 115px; /* Match logo height */
     }
     
-
-    /* Add specific styling for rotated headers */
-    /*.consolidated-report th.rotate {
-    height: 150px; /* Fixed height for consistent printing */
-    /* white-space: nowrap; */
-    /* padding: 5px 0;
-
-    } */
-
     /* Add margin to entire table */
     .consolidated-report {
         margin-top: 0; /* Match spacer height calculation */
     }
-
-
-
-    /* Add spacer for fixed headers */
-    .consolidated-report thead tr:first-child {
-    height: calc(115px + 50px + 20px); /* Heading height + criteria height */
-    visibility: hidden;
+    .consolidated-report thead .spacer {
+        display: none;
+      }
+      
+    /* Adjust header positioning */
+    .consolidated-report thead {
+        position: relative;
+        top: 180px; /* Fine-tune vertical position */
+    }
+    
+    /* Adjust header positioning */
+    .consolidated-report tbody {
+        position: relative;
+        top: 181px; /* Fine-tune vertical position */
     }
 
-  /* Add margin to the actual header row */
-  .consolidated-report thead tr:nth-child(2) {
-    position: static;
-    top: auto; /* Adjust this value to move headers down */
+    /* Adjust header positioning */
+    .year-basis thead {
+        position: relative;
+        top: 160px; /* Fine-tune vertical position */
+    }
+    
+    /* Adjust header positioning */
+    .year-basis tbody {
+        position: relative;
+        top: 161px; /* Fine-tune vertical position */
+    }
+
+    .spacer {
+        height: 1px;
+        opacity: 0;
+    }
+    
+    /* Adjust header positioning */
+    .gender-specific thead {
+        position: relative;
+        top: 180px; /* Fine-tune vertical position */
+    }
+    .gender-specific thead {
+        display: table-header-group;
+      }
+    
+    /* Adjust header positioning */
+    .gender-specific tbody {
+        position: relative;
+        top: 181px; /* Fine-tune vertical position */
+    }
+    
+
+  /* Force a page break after every 13th row in the table body */
+  /* .consolidated-report tbody tr:nth-child(14n) {
+    page-break-after: always;
+    break-after: always;
+  
   }
+   */
 
 }

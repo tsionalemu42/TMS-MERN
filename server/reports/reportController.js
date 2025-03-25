@@ -45,9 +45,16 @@ const getUniqueYears = async (req, res) => {
             ...endYears.map(extractYear)
         ];
 
-        // Remove duplicates and sort in descending order
-        const uniqueYears = [...new Set(allYears)].sort((a, b) => b - a);
+        // Remove duplicates and sort in descending order (highest year first)
+        let uniqueYears = [...new Set(allYears)].sort((a, b) => b - a);
 
+        // Calculate the new year: highest year + 1, then add it to the top
+        if (uniqueYears.length > 0) {
+            const highestYear = parseInt(uniqueYears[0], 10);
+            const newYear = (highestYear + 1).toString();
+            uniqueYears.unshift(newYear);
+        }
+        
         res.status(200).json({ years: uniqueYears });
     } catch (error) {
         console.error("Error fetching unique years:", error);
@@ -694,113 +701,42 @@ const getConsolidatedReportData = async (criteria) => {
     // Filter based on the role from schedule
     { $match: { "schedule.role_id": { $in: roleObjectIds } } },
     // Date range filtering using schedule dates
-    {
-      $match: {
-        $or: [
-          {
-            $expr: {
-              $let: {
-                vars: { 
-                  startDate: { $ifNull: ["$schedule.start_date_ec", "0000"] }
-                },
-                in: {
-                  $and: [
-                    {
-                      $gte: [
-                        {
-                          $convert: {
-                            input: {
-                              $substrCP: [
-                                "$$startDate",
-                                { $max: [ { $subtract: [ { $strLenCP: "$$startDate" }, 4 ] }, 0 ] },
-                                4
-                              ]
-                            },
-                            to: "int",
-                            onError: 0,
-                            onNull: 0
-                          }
-                        },
-                        parseInt(selectedYearFrom, 10)
-                      ]
-                    },
-                    {
-                      $lte: [
-                        {
-                          $convert: {
-                            input: {
-                              $substrCP: [
-                                "$$startDate",
-                                { $max: [ { $subtract: [ { $strLenCP: "$$startDate" }, 4 ] }, 0 ] },
-                                4
-                              ]
-                            },
-                            to: "int",
-                            onError: 0,
-                            onNull: 0
-                          }
-                        },
-                        parseInt(selectedYearTo, 10)
-                      ]
-                    }
-                  ]
-                }
-              }
-            }
+    {$match: {
+      $expr: {
+        $let: {
+          vars: {
+            endYear: { $toInt: { $substrCP: [ "$schedule.end_date_ec", 6, 4 ] } },
+            endMonth: { $toInt: { $substrCP: [ "$schedule.end_date_ec", 3, 2 ] } }
           },
-          {
-            $expr: {
-              $let: {
-                vars: { 
-                  endDate: { $ifNull: ["$schedule.end_date_ec", "0000"] }
-                },
-                in: {
-                  $and: [
-                    {
-                      $gte: [
-                        {
-                          $convert: {
-                            input: {
-                              $substrCP: [
-                                "$$endDate",
-                                { $max: [ { $subtract: [ { $strLenCP: "$$endDate" }, 4 ] }, 0 ] },
-                                4
-                              ]
-                            },
-                            to: "int",
-                            onError: 0,
-                            onNull: 0
-                          }
-                        },
-                        parseInt(selectedYearFrom, 10)
-                      ]
-                    },
-                    {
-                      $lte: [
-                        {
-                          $convert: {
-                            input: {
-                              $substrCP: [
-                                "$$endDate",
-                                { $max: [ { $subtract: [ { $strLenCP: "$$endDate" }, 4 ] }, 0 ] },
-                                4
-                              ]
-                            },
-                            to: "int",
-                            onError: 0,
-                            onNull: 0
-                          }
-                        },
-                        parseInt(selectedYearTo, 10)
-                      ]
-                    }
-                  ]
-                }
+          in: {
+            $or: [
+              // For the starting period: November/December of selectedYearFrom - 1
+              {
+                $and: [
+                  { $eq: [ "$$endYear", { $subtract: [ parseInt(selectedYearFrom, 10), 1 ] } ] },
+                  { $gte: [ "$$endMonth", 11 ] }
+                ]
+              },
+              // For the ending period: January to October of selectedYearTo
+              {
+                $and: [
+                  { $eq: [ "$$endYear", parseInt(selectedYearTo, 10) ] },
+                  { $lte: [ "$$endMonth", 10 ] }
+                ]
+              },
+              // For any full years in between
+              {
+                $and: [
+                  { $gt: [ "$$endYear", { $subtract: [ parseInt(selectedYearFrom, 10), 1 ] } ] },
+                  { $lt: [ "$$endYear", parseInt(selectedYearTo, 10) ] }
+                ]
               }
-            }
+            ]
           }
-        ]
+        }
       }
+    }
+    
     },
     // Add fiscalYear using schedule dates
     {
