@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
 
-const YearSelector = ({ selectedYear, setSelectedYear }) => {
+const YearSelector = ({ selectedYear, setSelectedYear, yearLabel = "Fiscal Year:" }) => {
     const [years, setYears] = useState([]);
 
     useEffect(() => {
@@ -10,8 +10,10 @@ const YearSelector = ({ selectedYear, setSelectedYear }) => {
                 const response = await axios.get("/api/reports/years");
                 setYears(response.data.years);
 
-                if (response.data.years.length > 0) {
-                    setSelectedYear(response.data.years[0]); // Set the top year as default
+                if (response.data.years.length > 1) {
+                    setSelectedYear(response.data.years[1]); // Set the second year as default if available
+                } else if (response.data.years.length > 0) {
+                    setSelectedYear(response.data.years[0]); // Fallback to the first year if only one exists
                 }
             } catch (error) {
                 console.error("Error fetching years:", error);
@@ -23,7 +25,7 @@ const YearSelector = ({ selectedYear, setSelectedYear }) => {
 
     return (
         <div style={{ marginBottom: "15px" }}>
-            <label style={{ fontWeight: "bold", marginRight: "10px" }}>Select Fiscal Year:</label>
+            <label style={{ fontWeight: "bold", marginRight: "10px", padding: "0 0 10px 0" }}>{yearLabel}</label>
             <select
                 value={selectedYear}
                 onChange={(e) => setSelectedYear(e.target.value)}

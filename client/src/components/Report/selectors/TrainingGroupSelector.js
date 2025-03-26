@@ -29,8 +29,9 @@ const TrainingGroupSelector = ({ selectedTrainingGroup, setSelectedTrainingGroup
                             type="radio"
                             name="reportBasis"
                             id={option.id}
-                            checked={selectedTrainingGroup === option.id} // Only the selected one will be checked
-                            onChange={() => handleRadioChange(option.id)} // Update state with selected option
+                            checked={selectedTrainingGroup === option.id}
+                            onChange={() => handleRadioChange(option.id)}
+                            style={{ accentColor: "#0044ff" }} // Only changes selection color
                         />
                         {option.label}
                     </label>
