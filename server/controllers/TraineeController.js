@@ -82,15 +82,30 @@ const createTrainee = async (req, res) => {
   }
 };
 
+// const getAllTrainees = async (req, res) => {
+//   try {
+//     const trainees = await Trainee.find();
+//     res.status(200).json(trainees);
+//   } catch (error) {
+//     console.error("Error fetching trainees:", error);
+//     res.status(500).json({ message: "Failed to fetch trainees" });
+//   }
+// };
 const getAllTrainees = async (req, res) => {
   try {
-    const trainees = await Trainee.find();
-    res.status(200).json(trainees);
+    const trainees = await Trainee.find()
+      .populate({
+        path: "job_detail.organization_id",
+        select: "org_name_en org_name_am"
+      });
+
+    res.json(trainees);
   } catch (error) {
     console.error("Error fetching trainees:", error);
-    res.status(500).json({ message: "Failed to fetch trainees" });
+    res.status(500).json({ message: "Server error" });
   }
 };
+
 
 // Controller to get a single trainee by ID
 const getTraineeById = async (req, res) => {
@@ -109,6 +124,44 @@ const getTraineeById = async (req, res) => {
 };
 
 // Controller to update trainee details (PATCH)
+// const updateTrainee = async (req, res) => {
+//   const { traineeId } = req.params;
+//   const {
+//     first_name,
+//     middle_name,
+//     last_name,
+//     gender,
+//     phone,
+//     email,
+//     national_id,
+//   } = req.body;
+
+//   try {
+//     const trainee = await Trainee.findById(traineeId);
+//     if (!trainee) {
+//       return res.status(404).json({ message: "Trainee not found" });
+//     }
+
+//     // Update trainee details
+//     trainee.first_name.en = first_name.en || trainee.first_name.en;
+//     trainee.first_name.am = first_name.am || trainee.first_name.am;
+//     trainee.middle_name.en = middle_name.en || trainee.middle_name.en;
+//     trainee.middle_name.am = middle_name.am || trainee.middle_name.am;
+//     trainee.last_name.en = last_name.en || trainee.last_name.en;
+//     trainee.last_name.am = last_name.am || trainee.last_name.am;
+//     trainee.gender.en = gender.en || trainee.gender.en;
+//     trainee.gender.am = gender.am || trainee.gender.am;
+//     trainee.phone = phone || trainee.phone;
+//     trainee.email = email || trainee.email;
+//     trainee.national_id = national_id || trainee.national_id;
+
+//     await trainee.save();
+//     res.status(200).json({ message: "Trainee updated successfully", trainee });
+//   } catch (error) {
+//     console.error("Error updating trainee:", error);
+//     res.status(500).json({ message: "Failed to update trainee" });
+//   }
+// };
 const updateTrainee = async (req, res) => {
   const { traineeId } = req.params;
   const {
@@ -119,52 +172,119 @@ const updateTrainee = async (req, res) => {
     phone,
     email,
     national_id,
+    job_detail,
   } = req.body;
 
   try {
-    const trainee = await Trainee.findById(traineeId);
-    if (!trainee) {
+    const updatedTrainee = await Trainee.findByIdAndUpdate(
+      traineeId,
+      {
+        $set: {
+          "first_name.en": first_name?.en,
+          "first_name.am": first_name?.am,
+          "middle_name.en": middle_name?.en,
+          "middle_name.am": middle_name?.am,
+          "last_name.en": last_name?.en,
+          "last_name.am": last_name?.am,
+          "gender.en": gender?.en,
+          "gender.am": gender?.am,
+          phone,
+          email,
+          national_id,
+          "job_detail.0.organization_id": job_detail?.[0]?.organization_id,
+          "job_detail.0.responsibility": job_detail?.[0]?.responsibility,
+          "job_detail.0.description": job_detail?.[0]?.description,
+        },
+      },
+      { new: true, runValidators: true }
+    );
+
+    if (!updatedTrainee) {
       return res.status(404).json({ message: "Trainee not found" });
     }
 
-    // Update trainee details
-    trainee.first_name.en = first_name.en || trainee.first_name.en;
-    trainee.first_name.am = first_name.am || trainee.first_name.am;
-    trainee.middle_name.en = middle_name.en || trainee.middle_name.en;
-    trainee.middle_name.am = middle_name.am || trainee.middle_name.am;
-    trainee.last_name.en = last_name.en || trainee.last_name.en;
-    trainee.last_name.am = last_name.am || trainee.last_name.am;
-    trainee.gender.en = gender.en || trainee.gender.en;
-    trainee.gender.am = gender.am || trainee.gender.am;
-    trainee.phone = phone || trainee.phone;
-    trainee.email = email || trainee.email;
-    trainee.national_id = national_id || trainee.national_id;
-
-    await trainee.save();
-    res.status(200).json({ message: "Trainee updated successfully", trainee });
+    res.status(200).json({ message: "Trainee updated successfully", trainee: updatedTrainee });
   } catch (error) {
     console.error("Error updating trainee:", error);
     res.status(500).json({ message: "Failed to update trainee" });
   }
 };
 
+
 // Controller to delete a trainee
+// const deleteTrainee = async (req, res) => {
+//   const { traineeId } = req.params;
+
+//   try {
+//     const trainee = await Trainee.findById(traineeId);
+//     if (!trainee) {
+//       return res.status(404).json({ message: "Trainee not found" });
+//     }
+
+//     await trainee.remove();
+//     res.status(200).json({ message: "Trainee deleted successfully" });
+//   } catch (error) {
+//     console.error("Error deleting trainee:", error);
+//     res.status(500).json({ message: "Failed to delete trainee" });
+//   }
+// };
+
+// const deleteTrainee = async (req, res) => {
+//   const { traineeId } = req.params;
+
+//   try {
+//     const trainee = await Trainee.findByIdAndDelete(traineeId);
+//     if (!trainee) {
+//       return res.status(404).json({ message: "Trainee not found" });
+//     }
+
+//     res.status(200).json({ message: "Trainee deleted successfully" });
+//   } catch (error) {
+//     console.error("Error deleting trainee:", error);
+//     res.status(500).json({ message: "Failed to delete trainee" });
+//   }
+// };
+
+
 const deleteTrainee = async (req, res) => {
-  const { traineeId } = req.params;
+  const traineeId = req.params.id;
 
   try {
-    const trainee = await Trainee.findById(traineeId);
-    if (!trainee) {
-      return res.status(404).json({ message: "Trainee not found" });
+    // Check if the trainee is enrolled in any course
+    const enrollment = await Enrollment.findOne({
+      "requests.trainees.trainee_id": traineeId,
+    });
+
+    if (enrollment) {
+      return res.status(400).json({
+        message: "This trainee is already enrolled in a course and cannot be deleted.",
+      });
     }
 
-    await trainee.remove();
-    res.status(200).json({ message: "Trainee deleted successfully" });
+    // Check if the trainee exists in any request
+    const request = await Request.findOne({
+      "details.trainee_id": traineeId,
+    });
+
+    if (request) {
+      return res.status(400).json({
+        message: "This trainee is part of an active request and cannot be deleted.",
+      });
+    }
+
+    // Proceed with deletion if no enrollment or request is found
+    await Trainee.findByIdAndDelete(traineeId);
+
+    res.status(200).json({ message: "Trainee deleted successfully." });
   } catch (error) {
     console.error("Error deleting trainee:", error);
-    res.status(500).json({ message: "Failed to delete trainee" });
+    res.status(500).json({ message: "Failed to delete trainee." });
   }
 };
+
+
+
+
 
 // Controller to add responsibility to a trainee (POST)
 const addResponsibilityToTrainee = async (req, res) => {
