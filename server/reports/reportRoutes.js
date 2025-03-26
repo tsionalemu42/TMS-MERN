@@ -1,9 +1,18 @@
 const express = require("express");
 const path = require("path");
 const ejs = require("ejs");
-const { chromium } = require("playwright");
+const generatePDF = require("../utils/pdfGenerator")
 
-const { getAllOrganizations, getAllRoles, getUniqueYears, getUpcomingSchedules, getTrainingsReportData } = require("./reportController");
+const { 
+  getAllOrganizations, 
+  getAllRoles, 
+  getUniqueYears, 
+  getUpcomingSchedules, 
+  getTrainingsReportData, 
+  getConsolidatedReportData,
+  getDetailedConsolidatedReportData,
+
+} = require("./reportController");
 
 const router = express.Router();
 
@@ -20,87 +29,193 @@ router.post('/trainings-report', async (req, res) => {
     }
   });
 
-// Optionally, you can remove or update the static template endpoint if it's not needed.
-// router.get("/report-template", (req, res) => {
-//   res.sendFile(path.join(__dirname, "templates", "report-template.ejs"));
-// });
-
-// PDF Generation Endpoint using EJS
-router.post("/trainings-report/pdf", async (req, res) => {
-    // Expect criteria in the request body (e.g., selectedOrgs, selectedRoles, etc.)
-    const criteria = req.body;
-    // if (!criteria || !criteria.selectedOrgs || !criteria.selectedRoles) {
-    //   return { header: { reportName: "Trainings Report" }, data: [], message: "No organization or role has been selected." };
-    // }    
-     
-    const templatePathOld = path.join(__dirname, "templates", "report-template.ejs");
-    const templatePath = path.join(__dirname, "views", "templates", "training-report.ejs");
-    // const headerImagePath = path.join(__dirname, 'logo-mof.png'); // Absolute path
-
-    // Convert to file:// URL
-    // const fileUrl = `file://${headerImagePath}`;
-
-    try {
-      // Fetch report data from MongoDB based on criteria
-      const reportData = await getTrainingsReportData(criteria);
-
-      if (reportData.message) {
-        return res.json({ message: reportData.message });
-      }
-      
-      // Render the EJS template with dynamic report data
-      const reportHtml = await ejs.renderFile(templatePath, {
-        // reportHeader: reportData.reportHeader,
-        headerInfo: reportData.headerInfo,
-        headerLabels: reportData.headerLabels,
-        data: reportData.data,
-        groups: reportData.groups,
-        printTimestamp: new Date().toLocaleString(),
-        reportUrl: req.headers.referer || "",
-        // headerImageUrl: fileUrl // adjust path as needed
-      });
-
-
-      // Then, render the main layout with the reportHtml injected as the body
-      const layoutPath = path.join(__dirname, "views", "layouts", "main.ejs");
-      const fullHtml = await ejs.renderFile(layoutPath, {
-        // reportHeader: reportData.reportHeader,
-        headerInfo: reportData.headerInfo,
-        headerLabels: reportData.headerLabels,
-        body: reportHtml
+router.post('/consolidated-report', async (req, res) => {
+  try {
+    const reportData = await getConsolidatedReportData(req.body);
+    res.json(reportData);
+  } catch (error) {
+    res.status(400).json({ error: error.message });
+  }
 });
 
-      // console.log(htmlContent); // Log the path to ensure it's correct
+router.post('/detailed-consolidated-report', async (req, res) => {
+  try {
+    const reportData = await getDetailedConsolidatedReportData(req.body);
+    res.json(reportData);
+  } catch (error) {
+    res.status(400).json({ error: error.message });
+  }
+});
+    
+// PDF Generation Endpoint using EJS
+router.post("/trainings-report/pdf", async (req, res) => {
+  // Expect criteria in the request body (e.g., selectedOrgs, selectedRoles, etc.)
+  const criteria = req.body;
+  const templatePathOld = path.join(__dirname, "templates", "report-template.ejs");
+  const templatePath = path.join(__dirname, "views", "templates", "training-report.ejs");
 
-      // Launch Playwright to generate the PDF
-      const browser = await chromium.launch();
-      const page = await browser.newPage();
-      await page.setContent(fullHtml, { waitUntil: "networkidle" });
-      const pdfBuffer = await page.pdf({
-        format: "A4",
-        printBackground: true,
-        displayHeaderFooter: true,
-        // headerTemplate: `<div></div>`, // Empty header template (or customize as needed)
-        footerTemplate: `
-            <div style="font-size:10px; width:100%; display:flex; justify-content:space-between; padding: 10px 20px; ">
-                <span style="text-align:left;">Printed on: ${new Date().toLocaleString()} • Source: ${req.headers.referer || ""}</span>
-                <span style="text-align:right; margin-right:20px;">Page <span class="pageNumber">{{pageNumber}}</span> of <span class="totalPages">{{totalPages}}</span></span>
-            </div>`,
-        margin: { top: "5mm", right: "10mm", bottom: "25mm", left: "10mm" }
-      });
-      await browser.close();
-  
-      res.set({
-        "Content-Type": "application/pdf",
-        "Content-Disposition": 'attachment; filename="report.pdf"',
-        "Content-Length": pdfBuffer.length,
-      });
-      res.send(pdfBuffer);
-    } catch (error) {
-      console.error("Error generating PDF:", error);
-      res.status(500).send("Error generating PDF");
+  try {
+    // Fetch report data from MongoDB based on criteria
+    const reportData = await getTrainingsReportData(criteria);
+    // console.log(reportData);
+    if (reportData.message) {
+      return res.json({ message: reportData.message });
     }
-  });
-  
+    
+    // Render the EJS template with dynamic report data
+    const reportHtml = await ejs.renderFile(templatePath, {
+      // reportHeader: reportData.reportHeader,
+      headerInfo: reportData.headerInfo,
+      headerLabels: reportData.headerLabels,
+      data: reportData.data,
+      groups: reportData.groups,
+      printTimestamp: new Date().toLocaleString(),
+      reportUrl: req.headers.referer || "",
+    });
+
+
+    // Then, render the main layout with the reportHtml injected as the body
+    const layoutPath = path.join(__dirname, "views", "layouts", "main.ejs");
+    const fullHtml = await ejs.renderFile(layoutPath, {
+      // reportHeader: reportData.reportHeader,
+      headerInfo: reportData.headerInfo,
+      headerLabels: reportData.headerLabels,
+      body: reportHtml
+    });
+
+    // console.log(htmlContent); // Log the path to ensure it's correct
+
+    // Call the reusable function
+    const pdfBuffer = await generatePDF(fullHtml, req);
+
+    // Send the generated PDF as response
+    res.set({
+      "Content-Type": "application/pdf",
+      "Content-Disposition": 'attachment; filename="report.pdf"',
+      "Content-Length": pdfBuffer.length,
+    });
+    res.send(pdfBuffer);
+  } catch (error) {
+    console.error("Error generating PDF:", error);
+    res.status(500).send("Error generating PDF");
+  }
+});
+
+// PDF Generation Endpoint using EJS
+router.post("/consolidated-report/pdf", async (req, res) => {
+  // Expect criteria in the request body (e.g., selectedOrgs, selectedRoles, etc.)
+  const criteria = req.body;
+  const templatePath = path.join(__dirname, "views", "templates", "consolidated-report.ejs");
+
+  try {
+    // Fetch report data from MongoDB based on criteria
+    const reportData = await getConsolidatedReportData(criteria);
+
+    console.log("reportData");
+    console.log(reportData);
+
+    if (reportData.message) {
+      return res.json({ message: reportData.message });
+    }
+    
+    // Render the EJS template with dynamic report data
+    const reportHtml = await ejs.renderFile(templatePath, {
+      // reportHeader: reportData.reportHeader,
+      headerInfo: reportData.headerInfo,
+      headerLabels: reportData.headerLabels,
+      data: reportData.data,
+      roles: reportData.roles,
+      printTimestamp: new Date().toLocaleString(),
+      reportUrl: req.headers.referer || "",
+    });
+
+
+    // Then, render the main layout with the reportHtml injected as the body
+    const layoutPath = path.join(__dirname, "views", "layouts", "main.ejs");
+    const fullHtml = await ejs.renderFile(layoutPath, {
+      // reportHeader: reportData.reportHeader,
+      headerInfo: reportData.headerInfo,
+      headerLabels: reportData.headerLabels,
+      body: reportHtml,
+      roles: reportData.roles,
+    });
+
+    // console.log(reportData); // Log the path to ensure it's correct
+
+    // Call the reusable function
+    const pdfBuffer = await generatePDF(fullHtml, req, { landscape: true });
+
+    // Send the generated PDF as response
+    res.set({
+      "Content-Type": "application/pdf",
+      "Content-Disposition": 'attachment; filename="report.pdf"',
+      "Content-Length": pdfBuffer.length,
+    });
+    res.send(pdfBuffer);
+  } catch (error) {
+    console.error("Error generating PDF:", error);
+    res.status(500).send("Error generating PDF");
+  }
+});
+
+
+// PDF Generation Endpoint using EJS
+router.post("/detailed-consolidated-report/pdf", async (req, res) => {
+  // Expect criteria in the request body (e.g., selectedOrgs, selectedRoles, etc.)
+  const criteria = req.body;
+  const templatePath = path.join(__dirname, "views", "templates", "detailed-consolidated-report.ejs");
+
+  try {
+    // Fetch report data from MongoDB based on criteria
+    const reportData = await getDetailedConsolidatedReportData(criteria);
+
+    console.log("reportData");
+    console.log(reportData);
+
+    if (reportData.message) {
+      return res.json({ message: reportData.message });
+    }
+    
+    // Render the EJS template with dynamic report data
+    const reportHtml = await ejs.renderFile(templatePath, {
+      // reportHeader: reportData.reportHeader,
+      headerInfo: reportData.headerInfo,
+      headerLabels: reportData.headerLabels,
+      data: reportData.data,
+      roles: reportData.roles,
+      printTimestamp: new Date().toLocaleString(),
+      reportUrl: req.headers.referer || "",
+    });
+
+
+    // Then, render the main layout with the reportHtml injected as the body
+    const layoutPath = path.join(__dirname, "views", "layouts", "main.ejs");
+    const fullHtml = await ejs.renderFile(layoutPath, {
+      // reportHeader: reportData.reportHeader,
+      headerInfo: reportData.headerInfo,
+      headerLabels: reportData.headerLabels,
+      body: reportHtml,
+      roles: reportData.roles,
+    });
+
+    // console.log(reportData); // Log the path to ensure it's correct
+
+    // Call the reusable function
+    const pdfBuffer = await generatePDF(fullHtml, req, { landscape: true });
+
+    // Send the generated PDF as response
+    res.set({
+      "Content-Type": "application/pdf",
+      "Content-Disposition": 'attachment; filename="report.pdf"',
+      "Content-Length": pdfBuffer.length,
+    });
+    res.send(pdfBuffer);
+  } catch (error) {
+    console.error("Error generating PDF:", error);
+    res.status(500).send("Error generating PDF");
+  }
+});
+
+
 
 module.exports = router;

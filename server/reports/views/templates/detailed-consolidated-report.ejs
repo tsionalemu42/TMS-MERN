@@ -1,0 +1,107 @@
+<div class="data-table">
+  <% if (headerInfo.genderSpecific === "Yes") { %>
+    <!-- Gender-Specific Layout -->
+    <div class="group">
+      <table class="consolidated-report gender-specific">
+        <thead>
+          <!-- Spacer row for fixed header space (hidden in print) -->
+          <!-- <tr class="spacer" style="height:0; visibility:hidden;">
+            <th colspan="<%= (roles.length * 3) + 4 %>"></th>
+          </tr> -->
+          <!-- Main header row -->
+          <tr>
+            <th rowspan="2" style="text-align: center;">Organization Name</th>
+            <% roles.forEach(function(role) { %>
+              <th class="rotate" colspan="3"><%= role.name %></th>
+            <% }); %>
+            <th class="rotate" colspan="3"><strong>Total</strong></th>
+          </tr>
+          <!-- Subheader row -->
+          <tr>
+            <% roles.forEach(function() { %>
+              <th class="rotate">Male</th>
+              <th class="rotate">Female</th>
+              <th class="rotate"><strong>Total</strong></th>
+            <% }); %>
+            <th class="rotate">Male</th>
+            <th class="rotate">Female</th>
+            <th class="rotate"><strong>Total</strong></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% data.forEach((row, rowIndex) => { %>
+            <tr class="<%= rowIndex === data.length - 1 ? 'last-row' : '' %>">
+              <td><%= row.organization %></td>
+              <% roles.forEach(function(role) { 
+                   const roleData = row[role._id] || { male: 0, female: 0, total: 0 };
+              %>
+                <td><%= roleData.male %></td>
+                <td><%= roleData.female %></td>
+                <td><strong><%= roleData.total %></strong></td>
+              <% }); %>
+              <% 
+                const totalData = typeof row.allRoles === 'object' 
+                                  ? row.allRoles 
+                                  : { male: 0, female: 0, total: row.allRoles || 0 };
+              %>
+              <td><%= totalData.male %></td>
+              <td><%= totalData.female %></td>
+              <td><strong><%= totalData.total %></strong></td>
+            </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    </div>
+  <% } else { %>
+    <!-- Non-Gender-Specific Layout -->
+    <div class="group">
+      <table class="consolidated-report">
+        <thead>
+          <!-- Spacer row for fixed header space (hidden in print) -->
+          <!-- <tr class="spacer" style="height:0; visibility:hidden;">
+            <td colspan="<%= roles.length + 2 %>"></td>
+          </tr> -->
+          <!-- Header row -->
+          <tr>
+            <th style="text-align: center;">Organization Name</th>
+            <% roles.forEach(function(role) { %>
+              <th class="rotate"><%= role.name %></th>
+            <% }); %>
+            <th class="rotate"><strong>Total</strong></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% data.forEach((row, rowIndex) => { %>
+            <tr class="<%= rowIndex === data.length - 1 ? 'last-row' : '' %>">
+              <td><%= row.organization %></td>
+              <% roles.forEach(function(role) { %>
+                <td><%= row[role._id] != null ? row[role._id] : 0 %></td>
+              <% }); %>
+              <td><strong><%= row.allRoles != null ? row.allRoles : 0 %></strong></td>
+            </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    </div>
+  <% } %>
+</div>
+
+<script>
+  window.addEventListener("load", function() {
+    const rows = document.querySelectorAll('.data-table tbody tr');
+    // Adjust this pageHeight value as needed based on your target PDF page height (in pixels)
+    const pageHeight = <%= headerInfo.genderSpecific === "Yes" ? 320 : 420 %>; 
+    let cumulativeHeight = 0;
+    rows.forEach((row, index) => {
+      const rowHeight = row.getBoundingClientRect().height;
+      cumulativeHeight += rowHeight;
+      if (cumulativeHeight > pageHeight) {
+        // Set an inline style to force a page break after this row
+        row.style.pageBreakAfter = "always";
+        // Reset cumulative height for next page's rows
+        cumulativeHeight = rowHeight;
+      }
+    });
+  });
+</script>
+

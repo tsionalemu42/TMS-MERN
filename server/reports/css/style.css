@@ -7,13 +7,23 @@ body {
         /*padding-top: 176px; Reserve space for the fixed header */
 
 }
+
+/* Light gray background for cells containing <strong> */
+/* .consolidated-report th:has(strong), */
+.consolidated-report td:has(strong) {
+  background-color: #f8f8f8; /* Light gray color */
+}
+
 /* Report heading styles */
 .report-heading {
     background-color: #003064; /* Blue background */
     /*background-color: #640000;  Blue background */
     color: white;
     display: flex;
-    align-items: center;
+
+    /* align-items: center; */
+    /* justify-content: center; */
+    text-align: center;
     padding: 5px;
     border-radius: 15px 15px 0px 0px;
     width: 99%;
@@ -23,12 +33,18 @@ body {
     height: 115px; /* Adjust as needed */
     margin: -5px;
     padding: 0px;
-    padding-right: 60px;
+    /* padding-right: 0px; */
+    /* margin: -30px; */
 }
 /* Text container to stack text elements */
 .heading-text {
     display: flex;
-    flex-direction: column;
+    flex-direction: column;    
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    width: 100%;
+    margin-left: -30px;
 }
 .main-name, .org-name, .report-title {
     display: block;
@@ -48,10 +64,10 @@ body {
 /* Criteria table styles */
 .criteria-table {
     background-color: #f8f8f8;
-    /* border: 1px solid #ccc; */
+    border: 1px solid #ccc;
     margin-top: 0px;
     padding-bottom: 3.5px;
-    width: 100%;
+    width: 99.87%;
     font-size: 12px;
 }
 .criteria-table table {
@@ -64,7 +80,7 @@ body {
     text-align: left;
 }
 .criteria-table th {
-    padding: 0px 10px 0px 0px;
+    padding: 0px 15px 0px 0px;
     /* border: 1px solid #ddd; */
     text-align: right;
 }
@@ -97,14 +113,16 @@ background-color: #eaeaea;
 
 .data-table th, .data-table td {
     padding: 5px;
-    border: 1px solid #ccc;
+    border: 1px solid #bbb;
     text-align: left;
     font-size: 12px;
     margin-bottom: 100px;
 }
 
 .data-table th {
-    background-color: #eaeaea;
+    background-color: #eaeaea;    
+    border: 1px solid #888;
+
 }
 
 .data-table tfoot {
@@ -137,11 +155,55 @@ footer {
     margin: 2px 0;
 }
 
+/* table {
+    width: 99.9%;
+    border-collapse: collapse;
+    border-spacing: 0;
+    
+}
+
+thead tr {
+    background-color: #bc0fcc; /* Set your desired background color 
+    border-width: 3px;
+} */
+
+th.rotate {
+    writing-mode: vertical-rl; /* Rotates text vertically */
+    transform: rotate(180deg); /* Rotates text upside down */
+    word-wrap: break-word;
+    white-space: normal; /* Prevents text wrapping */
+    text-align: left; /* Centers text */
+    vertical-align: middle; /* Aligns text in the middle */
+    padding: 5px 0 5px 0;
+    font-weight: bold;
+    /*height: 75px; /* Adjust height as needed */
+    border: 1px solid #888;
+    /* background: none; */
+    /* box-shadow: none; */
+    /* background-color: #bc0fcc; */
+  }
+
+.consolidated-report thead tr:first-child th {
+    height: 75px;
+}
+.consolidated-report thead tr:nth-child(2) th {
+    height: 50px;
+}
+
 .page-bottom-spacer {
     height: 15mm; /* Adjust the height as needed */
     /* Optional: ensure it doesn't display on screen */
     display: block;
 }
+
+.consolidated-report thead {
+    display: table-header-group;
+  }
+
+  tr.last-row td {
+    font-weight: bold !important;
+    background-color: #f0f0f0 !important;
+  }
 
 @page {
     margin-top: 20px;  /* Adjust to match the height of your report heading + criteria */
@@ -161,14 +223,34 @@ footer {
         margin-top: 0px;
     }
     
-
-    thead {
-        display: table-header-group;
-    }
-
-    tr {
+    .group {
         page-break-inside: avoid;
     }
+    
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        page-break-inside: auto;
+    }
+
+    thead { display: table-header-group; }
+    tfoot { display: table-footer-group; }
+    tbody { display: table-row-group; }
+
+    thead {
+        page-break-inside: avoid;
+        page-break-after: auto;
+    }
+
+    thead.page-break {
+        page-break-after: always;
+        break-after: always;
+        height: 0;
+        border: none;
+        margin: 0;
+        padding: 0;
+
+      }
 
     .page-break, .group-header {
         page-break-before: always;
@@ -209,5 +291,72 @@ footer {
     .page-bottom-spacer {
         display: block;
     }
+    
+    /* Adjust fixed header positioning */
+    .report-heading {
+    top: 0;
+    height: 115px; /* Match logo height */
+    }
+    
+    /* Add margin to entire table */
+    .consolidated-report {
+        margin-top: 0; /* Match spacer height calculation */
+    }
+    .consolidated-report thead .spacer {
+        display: none;
+      }
+      
+    /* Adjust header positioning */
+    .consolidated-report thead {
+        position: relative;
+        top: 180px; /* Fine-tune vertical position */
+    }
+    
+    /* Adjust header positioning */
+    .consolidated-report tbody {
+        position: relative;
+        top: 181px; /* Fine-tune vertical position */
+    }
+
+    /* Adjust header positioning */
+    .year-basis thead {
+        position: relative;
+        top: 160px; /* Fine-tune vertical position */
+    }
+    
+    /* Adjust header positioning */
+    .year-basis tbody {
+        position: relative;
+        top: 161px; /* Fine-tune vertical position */
+    }
+
+    .spacer {
+        height: 1px;
+        opacity: 0;
+    }
+    
+    /* Adjust header positioning */
+    .gender-specific thead {
+        position: relative;
+        top: 180px; /* Fine-tune vertical position */
+    }
+    .gender-specific thead {
+        display: table-header-group;
+      }
+    
+    /* Adjust header positioning */
+    .gender-specific tbody {
+        position: relative;
+        top: 181px; /* Fine-tune vertical position */
+    }
+    
+
+  /* Force a page break after every 13th row in the table body */
+  /* .consolidated-report tbody tr:nth-child(14n) {
+    page-break-after: always;
+    break-after: always;
+  
+  }
+   */
 
 }

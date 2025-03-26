@@ -181,16 +181,16 @@ const AddSchedule = ({ onAdd }) => {
       !end_date_gc ||
       trainer_id.length === 0
     ) {
-      alert(
-        "role " +
-          selectedRole +
-          " start " +
-          start_date_ec +
-          " end " +
-          end_date_gc +
-          " trainer_id " +
-          trainer_id
-      );
+      // alert(
+      //   "role " +
+      //     selectedRole +
+      //     " start " +
+      //     start_date_ec +
+      //     " end " +
+      //     end_date_gc +
+      //     " trainer_id " +
+      //     trainer_id
+      // );
       setErrorMessage(
         "Please fill in all required fields before adding a schedule."
       );

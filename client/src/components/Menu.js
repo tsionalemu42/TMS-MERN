@@ -283,6 +283,16 @@ const Menu = () => {
           icon: <PersonBadge className="me-2" />,
         },
         {
+          path: "/reports/consolidatedReport",
+          label: "Consolidated Report",
+          icon: <PersonBadge className="me-2" />,
+        },
+        {
+          path: "/reports/detailedConsolidatedReport",
+          label: "Detailed Consolidated Report",
+          icon: <PersonBadge className="me-2" />,
+        },
+        {
           path: "/reportconsolidate",
           label: "Consolidate Year",
           icon: <PersonBadge className="me-2" />,

@@ -1,25 +1,12 @@
 
 <div class="data-table">
-
     <% if (headerInfo.selectedTrainingGroup) { %>
       <% data.forEach(function(group) { %>
-        <% 
-          // Ensure group name is valid; otherwise, default to "Ungrouped"
-          <!-- let groupName = group.groupName && group.groupName.trim() !== "" ? group.groupName : "Ungrouped"; -->
-    
-        %>
-
         <div class="group">
           <div class="group-header">
           </div>
           <table>
             <thead>
-              <!-- Spacer row: This row is hidden but forces a gap on each page -->
-              <!-- <tr style="height:47.4mm; visibility:hidden;">
-                <td colspan="6" style="border: none;"></td>
-              </tr> -->
-
-
               <% 
                 const validEntries = Object.entries(headerInfo)
                   .filter(([key, value]) => key !== 'reportName' && key !== 'reportHeader' && value != null && value !== ''); 
@@ -96,7 +83,7 @@
           </tbody>
           
           </table>
-        </div>
+        <!-- </div> -->
       <% }); %>
     <% } else if (data && data.length) { %>
       <table>
@@ -111,7 +98,7 @@
               .filter(([key, value]) => key !== 'reportName' && key !== 'reportHeader' && value != null && value !== ''); 
 
             const rowCount = Math.ceil(validEntries.length / 2); // 2 entries per row
-            const dynamicHeight = rowCount * 21.4; // Adjust height per row dynamically
+            const dynamicHeight = rowCount * 16; // Adjust height per row dynamically
           %>
 
           <tr style="height:<%= dynamicHeight %>mm; visibility:hidden;">
@@ -141,6 +128,7 @@
         </tbody>
         
       </table>
+      </div>
     <% } else { %>
       <p>No data available</p>
     <% } %>

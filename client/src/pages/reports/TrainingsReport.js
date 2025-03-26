@@ -4,9 +4,10 @@ import RoleSelector from "../../components/Report/selectors/RoleSelector";
 import YearSelector from "../../components/Report/selectors/YearSelector";
 import EnrollmentStatusSelector from "../../components/Report/selectors/EnrollmentStatusSelector";
 import TrainingGroupSelector from "../../components/Report/selectors/TrainingGroupSelector";
-import ReportHeaderSelector from "../../components/Report/selectors/reportHeaderSelector";
+import ReportHeaderSelector from "../../components/Report/selectors/ReportHeaderSelector";
 
 import { Alert, Spinner } from "react-bootstrap";
+import MonthSelector from "../../components/Report/selectors/MonthSelector";
 
 const TrainingsReport = () => {
   const [selectedOrgs, setSelectedOrgs] = useState([]);
@@ -17,6 +18,8 @@ const TrainingsReport = () => {
   const [selectedEnrollmentStatus, setSelectedEnrollmentStatus] = useState("All");
   const [selectedTrainingGroup, setSelectedTrainingGroup] = useState("");
   const [selectedReportHeader, setSelectedReportHeader] = useState(true);
+  const [selectedMonthFrom, setSelectedMonthFrom] = useState(11);
+  const [selectedMonthTo, setSelectedMonthTo] = useState(10);
 
   const [error, setError] = useState(null);
   const [fadeOut, setFadeOut] = useState(false);
@@ -46,11 +49,25 @@ const TrainingsReport = () => {
             <div className="card-header"><h5><b>Trainings Report</b></h5></div>
             <div className="card-body">
       
-              <div style={{padding: "20px 0 0 30px", display: "flex", gap: "20px" }}>
+              <div style={{padding: "20px 0 0 20px", display: "flex", gap: "20px" }}>
                 <YearSelector
                   selectedYear={selectedYear}
                   setSelectedYear={setSelectedYear}
                 />
+               
+               <div style={{display: "flex", padding: "0 0 0 150px", gap: "40px" }}>
+                  <MonthSelector
+                      selectedMonth={selectedMonthFrom}
+                      setSelectedMonth={setSelectedMonthFrom}
+                      monthLabel="Month From:"
+                  />
+
+                  <MonthSelector
+                      selectedMonth={selectedMonthTo}
+                      setSelectedMonth={setSelectedMonthTo}
+                      monthLabel="Month To:"
+                  />
+                </div>
               </div>
 
               <div style={{padding: "0 0 0 20px", display: "flex", gap: "40px" }}>
@@ -125,6 +142,8 @@ const TrainingsReport = () => {
                       selectedOrgs,
                       selectedRoles,
                       selectedYear,
+                      selectedMonthFrom,
+                      selectedMonthTo,
                       selectedEnrollmentStatus,
                       selectedTrainingGroup,
                       selectedReportHeader,
