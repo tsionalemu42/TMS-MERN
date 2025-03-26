@@ -154,9 +154,10 @@ const getTrainingsReportData = async (criteria) => {
   let matchConditions = [];
 
   // 1️⃣ Filter by Enrollment Status
+  let enrollmentStatusMatch = {};
   if (selectedEnrollmentStatus !== "All") {
-    matchConditions.push({
-      "requests.trainees.status": selectedEnrollmentStatus,
+    enrollmentStatusMatch = ({
+      "requests.trainees.status": { $regex: `^${selectedEnrollmentStatus}$`, $options: "i" }
     });
   }
 
@@ -204,7 +205,9 @@ const getTrainingsReportData = async (criteria) => {
     },
     { $unwind: "$schedule" },
     { $match: { $and: matchConditions } },
-    { $unwind: { path: "$requests", preserveNullAndEmptyArrays: true } },
+    { $unwind: "$requests"  },
+    { $unwind: "$requests.trainees" },
+    { $match: enrollmentStatusMatch, },
     {
       $lookup: {
         from: "requests",
@@ -232,9 +235,6 @@ const getTrainingsReportData = async (criteria) => {
       }
     },
     { $unwind: { path: "$roleData", preserveNullAndEmptyArrays: true } },
-    {
-      $unwind: { path: "$requests.trainees", preserveNullAndEmptyArrays: true },
-    },
     {
       $lookup: {
         from: "trainees",
