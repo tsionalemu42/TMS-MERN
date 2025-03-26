@@ -88,9 +88,49 @@ const getRequestById = async (req, res) => {
 };
 
 // Partially update a request by ID
+// const updateRequest = async (req, res) => {
+//   try {
+//     const { requestId } = req.params;
+//     const {
+//       org_id,
+//       request_date_ec,
+//       request_date_gc,
+//       reference_number,
+//       details,
+//     } = req.body;
+
+//     // Find the request by ID
+//     const existingRequest = await Request.findById(requestId);
+//     if (!existingRequest) {
+//       return res.status(404).json({ message: "Request not found" });
+//     }
+
+//     // Update request fields
+//     existingRequest.org_id = org_id || existingRequest.org_id;
+//     existingRequest.request_date_ec =
+//       request_date_ec || existingRequest.request_date_ec;
+//     existingRequest.request_date_gc =
+//       request_date_gc || existingRequest.request_date_gc;
+//     existingRequest.reference_number =
+//       reference_number || existingRequest.reference_number;
+
+//     // Update request details
+//     if (details && Array.isArray(details)) {
+//       existingRequest.details = details;
+//     }
+
+//     // Save updated request
+//     const updatedRequest = await existingRequest.save();
+//     res.status(200).json(updatedRequest);
+//   } catch (error) {
+//     console.error("Error updating request:", error);
+//     res.status(500).json({ message: "Internal Server Error" });
+//   }
+// };
+
 const updateRequest = async (req, res) => {
   try {
-    const { requestId } = req.params;
+    const { requestId } = req.params; // Ensure your route uses :requestId
     const {
       org_id,
       request_date_ec,
@@ -105,7 +145,7 @@ const updateRequest = async (req, res) => {
       return res.status(404).json({ message: "Request not found" });
     }
 
-    // Update request fields
+    // Update top-level fields (retain old values if new ones are not provided)
     existingRequest.org_id = org_id || existingRequest.org_id;
     existingRequest.request_date_ec =
       request_date_ec || existingRequest.request_date_ec;
@@ -114,31 +154,20 @@ const updateRequest = async (req, res) => {
     existingRequest.reference_number =
       reference_number || existingRequest.reference_number;
 
-    // Update request details
+    // Update details array if provided (this replaces the entire array)
     if (details && Array.isArray(details)) {
       existingRequest.details = details;
     }
 
-    // Save updated request
     const updatedRequest = await existingRequest.save();
     res.status(200).json(updatedRequest);
   } catch (error) {
     console.error("Error updating request:", error);
-    res.status(500).json({ message: "Internal Server Error" });
+    res
+      .status(500)
+      .json({ message: "Internal Server Error", error: error.message });
   }
 };
-
-// Delete a request by ID
-// const deleteRequest = async (req, res) => {
-//   try {
-//     const deletedRequest = await Request.findByIdAndDelete(req.params.id);
-//     if (!deletedRequest)
-//       return res.status(404).json({ message: "Request not found" });
-//     res.status(200).json({ message: "Request deleted successfully" });
-//   } catch (error) {
-//     res.status(500).json({ message: "Error deleting request", error });
-//   }
-// };
 
 const deleteRequest = async (req, res) => {
   try {
