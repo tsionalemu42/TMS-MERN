@@ -434,9 +434,6 @@ const determineScheduleStatus = async (schedule) => {
   }
 };
 
-
-
-
 const fetchSchedules = async () => {
   try {
     const response = await axios.get("/api/schedules");
