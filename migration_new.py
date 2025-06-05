@@ -445,7 +445,7 @@ def migrate():
     start = time()
     print("Process started...")
 
-    XLSX_PATH = "resource/TMS_TEMPLATE_V2.xlsx"
+    XLSX_PATH = "resource/TMS_TEMPLATE_V3.xlsx"
     organizations_df = pd.read_excel(XLSX_PATH, sheet_name="ORGANIZATION")
     trainers_df      = pd.read_excel(XLSX_PATH, sheet_name="TRAINER")
     trainees_df      = pd.read_excel(XLSX_PATH, sheet_name="TRAINEE")

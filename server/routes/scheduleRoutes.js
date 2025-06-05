@@ -17,6 +17,8 @@ router.get(
   ScheduleController.getStartedAndCompletedSchedules
 );
 router.get("/:id", ScheduleController.getScheduleById);
+router.get("/", ScheduleController.getAllSchedulesWithStatus);
+
 router.patch("/:id", ScheduleController.updateSchedule);
 
 router.patch("/:id/update-status", ScheduleController.updateScheduleStatus);

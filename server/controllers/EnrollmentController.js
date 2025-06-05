@@ -177,6 +177,18 @@ const getEnrollmentsBySchedule = async (req, res) => {
   }
 };
 
+const getEnrollmentsBySchedule2 = async (req, res) => {
+  try {
+    const { scheduleId } = req.params;
+    const enrollments = await Enrollment.find({ schedule_id: scheduleId });
+    res.json(enrollments);
+  } catch (error) {
+    console.error("Error fetching enrollments:", error);
+    res.status(500).json({ message: "Error fetching enrollments" });
+  }
+};
+
+
 // READ: Get a single enrollment by ID
 const getEnrollmentById = async (req, res) => {
   try {
@@ -2263,7 +2275,7 @@ module.exports = {
   updateTraineeStatus,
   approveEnrollment,
   getAttendanceSheet,
-  checkScheduleOccupied,
+  checkScheduleOccupied,//dag with schedule
   getCompletedTrainees,
   getAllCompletedTrainees,
   getUniqueYears,
@@ -2271,4 +2283,5 @@ module.exports = {
   issuedTrainee,
   unIssuedTrainee,
   getEnrolledTraineesReport,
+  getEnrollmentsBySchedule2,//Dag with schedule
 };

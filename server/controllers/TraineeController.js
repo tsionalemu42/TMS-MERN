@@ -283,6 +283,34 @@ const deleteTrainee = async (req, res) => {
 };
 
 
+// const deleteTrainee = async (req, res) => {
+//   try {
+//     const { id } = req.params;
+
+//     // Step 1: Check if the trainee exists in the Trainee model
+//     const trainee = await Trainee.findById(id);
+//     if (!trainee) {
+//       return res.status(404).json({ message: "Trainee not found." });
+//     }
+
+//     // Step 2: Check if the trainee is enrolled in any enrollment record
+//     const enrollmentExists = await Enrollment.findOne({
+//       "requests.trainees.trainee_id": new mongoose.Types.ObjectId(id),
+//     });
+
+//     if (enrollmentExists) {
+//       return res.status(400).json({ message: "This trainee is enrolled and cannot be deleted." });
+//     }
+
+//     // Step 3: If not enrolled, proceed with deletion
+//     await Trainee.findByIdAndDelete(id);
+//     res.json({ message: "Trainee deleted successfully." });
+
+//   } catch (error) {
+//     console.error("Error deleting trainee:", error);
+//     res.status(500).json({ message: "Internal server error." });
+//   }
+// };
 
 
 

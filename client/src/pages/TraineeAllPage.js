@@ -202,24 +202,42 @@ const TraineeAllPage = () => {
   //     }
   //   }
   // };
+
+  // const handleDelete = async (traineeId) => {
+  //   if (window.confirm("Are you sure you want to delete this trainee?")) {
+  //     try {
+  //       const response = await axios.delete(`/api/trainees/${traineeId}`);
+  //       alert(response.data.message); // Show the success message
+  //       setTrainees((prevTrainees) => prevTrainees.filter((t) => t._id !== traineeId));
+  //     } catch (error) {
+  //       alert(error.response?.data?.message || "Failed to delete trainee");
+  //     }
+  //   }
+  // };
+  
   const handleDelete = async (traineeId) => {
-    if (window.confirm("Are you sure you want to delete this trainee?")) {
-      try {
-        const response = await axios.delete(`/api/trainees/${traineeId}`);
-        if (response.status === 400) {
-          alert(response.data.message); // Display the message if the deletion is blocked
-        } else {
-          setTrainees((prevTrainees) =>
-            prevTrainees.filter((t) => t._id !== traineeId)
-          );
-          alert("Trainee deleted successfully");
-        }
-      } catch (error) {
-        console.error("Error deleting trainee:", error);
-        alert("Failed to delete trainee");
+    if (!window.confirm("Are you sure you want to delete this trainee?")) return;
+  
+    try {
+      const response = await axios.delete(`/api/trainees/${traineeId}`);
+      alert(response.data.message); // Show success message
+  
+      // Remove the trainee from state
+      setTrainees((prevTrainees) =>
+        prevTrainees.filter((t) => t._id !== traineeId)
+      );
+  
+    } catch (error) {
+      if (error.response) {
+        // If the error has a response, show the message from the backend
+        alert(error.response.data.message);
+      } else {
+        alert("Failed to delete trainee due to a network or server issue.");
       }
+      console.error("Error deleting trainee:", error);
     }
   };
+  
   
   
 
