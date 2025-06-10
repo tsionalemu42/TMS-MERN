@@ -6,6 +6,60 @@ const mongoose = require("mongoose");
 // CRUD for Request
 
 // Create a new request
+// const createRequest = async (req, res) => {
+//   try {
+//     const {
+//       org_id,
+//       request_date_ec,
+//       request_date_gc,
+//       reference_number,
+//       details,
+//     } = req.body;
+
+//     if (!org_id || !request_date_gc || !reference_number || !details) {
+//       return res
+//         .status(400)
+//         .json({ message: "Missing required fields", data: req.body });
+//     }
+
+//     if (!Array.isArray(details)) {
+//       return res
+//         .status(400)
+//         .json({ message: "Details should be an array", data: req.body });
+//     }
+
+//     details.forEach((detail, index) => {
+//       if (
+//         !detail.trainee_id ||
+//         !detail.role_id ||
+//         !detail.training_type ||
+//         !detail.enroll_status
+//       ) {
+//         return res.status(400).json({
+//           message: `Missing required field in request detail at index ${index}`,
+//           detail,
+//         });
+//       }
+//     });
+
+//     const newRequest = new Request({
+//       org_id,
+//       request_date_ec,
+//       request_date_gc,
+//       reference_number,
+//       details,
+//     });
+
+//     const savedRequest = await newRequest.save();
+//     res.status(201).json(savedRequest);
+//   } catch (error) {
+//     console.error("Error creating request:", error);
+//     res
+//       .status(400)
+//       .json({ message: "Error creating request", error: error.message });
+//   }
+// };
+
 const createRequest = async (req, res) => {
   try {
     const {
@@ -16,32 +70,52 @@ const createRequest = async (req, res) => {
       details,
     } = req.body;
 
+    // Validate required fields
     if (!org_id || !request_date_gc || !reference_number || !details) {
-      return res
-        .status(400)
-        .json({ message: "Missing required fields", data: req.body });
+      return res.status(400).json({ 
+        message: "Missing required fields", 
+        data: req.body 
+      });
     }
 
+    // Validate details structure
     if (!Array.isArray(details)) {
-      return res
-        .status(400)
-        .json({ message: "Details should be an array", data: req.body });
+      return res.status(400).json({ 
+        message: "Details should be an array", 
+        data: req.body 
+      });
     }
 
-    details.forEach((detail, index) => {
-      if (
-        !detail.trainee_id ||
-        !detail.role_id ||
-        !detail.training_type ||
-        !detail.enroll_status
-      ) {
+    // Check for unique org_id + reference_number combination
+    const existingRequest = await Request.findOne({ org_id, reference_number });
+    if (existingRequest) {
+      return res.status(400).json({
+        message: "Organization and Reference Number combination must be unique",
+      });
+    }
+
+    // Validate details and check for duplicate trainee+role
+    const seenPairs = new Set();
+    for (const [index, detail] of details.entries()) {
+      // Validate required fields in detail
+      if (!detail.trainee_id || !detail.role_id || !detail.training_type || !detail.enroll_status) {
         return res.status(400).json({
-          message: `Missing required field in request detail at index ${index}`,
+          message: `Missing required fields in detail at index ${index}`,
           detail,
         });
       }
-    });
 
+      // Check for duplicate trainee+role within request
+      const pairKey = `${detail.trainee_id}_${detail.role_id}`;
+      if (seenPairs.has(pairKey)) {
+        return res.status(400).json({
+          message: `Duplicate trainee (${detail.trainee_id}) and role (${detail.role_id}) combination`,
+        });
+      }
+      seenPairs.add(pairKey);
+    }
+
+    // Create and save new request
     const newRequest = new Request({
       org_id,
       request_date_ec,
@@ -52,11 +126,13 @@ const createRequest = async (req, res) => {
 
     const savedRequest = await newRequest.save();
     res.status(201).json(savedRequest);
+
   } catch (error) {
     console.error("Error creating request:", error);
-    res
-      .status(400)
-      .json({ message: "Error creating request", error: error.message });
+    res.status(500).json({ 
+      message: "Error creating request", 
+      error: error.message 
+    });
   }
 };
 
@@ -66,7 +142,8 @@ const getAllRequests = async (req, res) => {
     const requests = await Request.find()
       .populate("org_id")
       .populate("details.trainee_id")
-      .populate("details.role_id");
+      .populate("details.role_id")
+      .sort({ _id: -1 });
     res.status(200).json(requests);
   } catch (error) {
     res.status(500).json({ message: "Error fetching requests", error });
@@ -88,9 +165,49 @@ const getRequestById = async (req, res) => {
 };
 
 // Partially update a request by ID
+// const updateRequest = async (req, res) => {
+//   try {
+//     const { requestId } = req.params;
+//     const {
+//       org_id,
+//       request_date_ec,
+//       request_date_gc,
+//       reference_number,
+//       details,
+//     } = req.body;
+
+//     // Find the request by ID
+//     const existingRequest = await Request.findById(requestId);
+//     if (!existingRequest) {
+//       return res.status(404).json({ message: "Request not found" });
+//     }
+
+//     // Update request fields
+//     existingRequest.org_id = org_id || existingRequest.org_id;
+//     existingRequest.request_date_ec =
+//       request_date_ec || existingRequest.request_date_ec;
+//     existingRequest.request_date_gc =
+//       request_date_gc || existingRequest.request_date_gc;
+//     existingRequest.reference_number =
+//       reference_number || existingRequest.reference_number;
+
+//     // Update request details
+//     if (details && Array.isArray(details)) {
+//       existingRequest.details = details;
+//     }
+
+//     // Save updated request
+//     const updatedRequest = await existingRequest.save();
+//     res.status(200).json(updatedRequest);
+//   } catch (error) {
+//     console.error("Error updating request:", error);
+//     res.status(500).json({ message: "Internal Server Error" });
+//   }
+// };
+
 const updateRequest = async (req, res) => {
   try {
-    const { requestId } = req.params;
+    const { requestId } = req.params; // Ensure your route uses :requestId
     const {
       org_id,
       request_date_ec,
@@ -105,7 +222,7 @@ const updateRequest = async (req, res) => {
       return res.status(404).json({ message: "Request not found" });
     }
 
-    // Update request fields
+    // Update top-level fields (retain old values if new ones are not provided)
     existingRequest.org_id = org_id || existingRequest.org_id;
     existingRequest.request_date_ec =
       request_date_ec || existingRequest.request_date_ec;
@@ -114,31 +231,20 @@ const updateRequest = async (req, res) => {
     existingRequest.reference_number =
       reference_number || existingRequest.reference_number;
 
-    // Update request details
+    // Update details array if provided (this replaces the entire array)
     if (details && Array.isArray(details)) {
       existingRequest.details = details;
     }
 
-    // Save updated request
     const updatedRequest = await existingRequest.save();
     res.status(200).json(updatedRequest);
   } catch (error) {
     console.error("Error updating request:", error);
-    res.status(500).json({ message: "Internal Server Error" });
+    res
+      .status(500)
+      .json({ message: "Internal Server Error", error: error.message });
   }
 };
-
-// Delete a request by ID
-// const deleteRequest = async (req, res) => {
-//   try {
-//     const deletedRequest = await Request.findByIdAndDelete(req.params.id);
-//     if (!deletedRequest)
-//       return res.status(404).json({ message: "Request not found" });
-//     res.status(200).json({ message: "Request deleted successfully" });
-//   } catch (error) {
-//     res.status(500).json({ message: "Error deleting request", error });
-//   }
-// };
 
 const deleteRequest = async (req, res) => {
   try {

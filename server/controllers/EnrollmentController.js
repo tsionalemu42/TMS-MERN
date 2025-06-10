@@ -437,12 +437,10 @@ const getEligibleTraineesForEnrollment = async (req, res) => {
 //       .populate("schedule_id", "name")
 //       .populate({
 //         path: "requests.request_id",
-//         select: "org_id request_date details",
+//         select: "org_id request_date_ec details",
 //         populate: {
 //           path: "org_id",
-
-//           select: "org_name_en", // Organization name
-
+//           select: "org_name_en", // Populate organization name
 //         },
 //       })
 //       .populate({
@@ -455,35 +453,6 @@ const getEligibleTraineesForEnrollment = async (req, res) => {
 //       return res.status(200).json([]); // Empty list with a 200 OK status
 //     }
 
-//     // Build the list of enrolled trainees based on the trainees array in each request
-//     const enrolledTrainees = enrollment.requests.flatMap((request) => {
-//       // Extract additional info from the populated Request document
-//       const reqData = request.request_id || {};
-//       const organization = reqData.org_id ? reqData.org_id.org_name_en : "N/A";
-//       const request_date = reqData.request_date || null;
-
-//       // Filter the trainees array for those with status "Enrolled"
-//       return request.trainees
-//         .filter((traineeRecord) => traineeRecord.status === "Enrolled")
-//         .map((traineeRecord) => {
-//           const trainee = traineeRecord.trainee_id;
-//           const fullName = [
-//             trainee.first_name?.en || "",
-//             trainee.middle_name?.en || "",
-//             trainee.last_name?.en || "",
-//           ]
-//             .filter((part) => part)
-//             .join(" ");
-//           return {
-//             trainee_id: trainee._id,
-//             full_name: fullName,
-//             organization,
-//             request_date,
-//             status: traineeRecord.status,
-//             certificate_status: traineeRecord.certificate_status,
-//             phone: trainee.phone,
-//           };
-
 //     // Map the enrolled trainees
 //     const enrolledTrainees = [];
 
@@ -492,85 +461,105 @@ const getEligibleTraineesForEnrollment = async (req, res) => {
 //       const requestId = request.request_id;
 
 //       if (requestId) {
-//         const { org_id, request_date, details } = requestId;
+//         const { org_id, request_date_ec, details } = requestId;
 
 //         details.forEach((detail) => {
+//           if (detail.enroll_status === "Enrolled") {
+//             const trainee = request.trainees.find(
+//               (t) => t.trainee_id && t.trainee_id._id.equals(detail.trainee_id)
+//             );
+
+//             if (trainee) {
+//               enrolledTrainees.push({
+//                 trainee_id: trainee.trainee_id._id,
+//                 full_name: [
+//                   trainee.trainee_id.first_name?.en || "",
+//                   trainee.trainee_id.middle_name?.en || "",
+//                   trainee.trainee_id.last_name?.en || "",
+//                 ]
+//                   .filter((namePart) => namePart) // Filter out empty parts
+//                   .join(" "), // Join non-empty parts with a space
+//                 organization: org_id?.org_name_en || "N/A",
+//                 request_date: request_date_ec || null,
+//                 status: trainee.status,
+//                 certificate_status: trainee.certificate_status,
+//               });
+//             }
+//           }
+//         });
+//       }
+//     });
+
+//     res.status(200).json(enrolledTrainees);
+//   } catch (error) {
+//     console.error("Error fetching enrolled trainees:", error);
+//     res
+//       .status(500)
+//       .json({ message: "Internal server error. Please try again later." });
+//   }
+// };
 
 const getEnrolledTrainees = async (req, res) => {
   try {
     const { scheduleId } = req.params;
 
-    // Ensure scheduleId is present and valid
-    if (!scheduleId) {
-      return res.status(400).json({ message: "scheduleId is required." });
+    // 1) Validate scheduleId
+    if (!scheduleId || !mongoose.Types.ObjectId.isValid(scheduleId)) {
+      return res
+        .status(400)
+        .json({ message: "A valid scheduleId is required." });
     }
 
-    if (!mongoose.Types.ObjectId.isValid(scheduleId)) {
-      return res.status(400).json({ message: "Invalid scheduleId format." });
-    }
-
-    // Fetch enrollment details for the scheduleId
+    // 2) Load the single Enrollment doc for this schedule
     const enrollment = await Enrollment.findOne({ schedule_id: scheduleId })
-      .populate("schedule_id", "name")
-      .populate({
-        path: "requests.request_id",
-        select: "org_id request_date_ec details",
-        populate: {
-          path: "org_id",
-          select: "org_name_en", // Populate organization name
-        },
-      })
-      .populate({
-        path: "requests.trainees.trainee_id",
-        select: "first_name middle_name last_name phone",
-      });
+      .populate("requests.request_id", "org_id request_date_ec details")
+      .populate(
+        "requests.trainees.trainee_id",
+        "first_name middle_name last_name phone"
+      );
 
-    // If no enrollment found, return an empty list
+    // 3) If none (or no requests), return empty array
     if (!enrollment || enrollment.requests.length === 0) {
-      return res.status(200).json([]); // Empty list with a 200 OK status
+      return res.status(200).json([]);
     }
 
-    // Map the enrolled trainees
+    // 4) Build your response
     const enrolledTrainees = [];
 
-    // Iterate through the requests in the enrollment and map the trainees
-    enrollment.requests.forEach((request) => {
-      const requestId = request.request_id;
+    enrollment.requests.forEach((reqBlock) => {
+      const { request_id: reqDoc, trainees: traineeEntries } = reqBlock;
+      if (!reqDoc) return;
 
-      if (requestId) {
-        const { org_id, request_date_ec, details } = requestId;
+      // For each traineeEntry in this block...
+      traineeEntries.forEach((tr) => {
+        if (tr.status !== "Enrolled") return; // only look at enrolled ones
 
-        details.forEach((detail) => {
-          if (detail.enroll_status === "Enrolled") {
-            const trainee = request.trainees.find(
-              (t) => t.trainee_id && t.trainee_id._id.equals(detail.trainee_id)
-            );
+        // find matching detail (to get org + request_date_ec)
+        const detail = reqDoc.details.find((d) =>
+          d.trainee_id.equals(tr.trainee_id._id)
+        );
 
-            if (trainee) {
-              enrolledTrainees.push({
-                trainee_id: trainee.trainee_id._id,
-                full_name: [
-                  trainee.trainee_id.first_name?.en || "",
-                  trainee.trainee_id.middle_name?.en || "",
-                  trainee.trainee_id.last_name?.en || "",
-                ]
-                  .filter((namePart) => namePart) // Filter out empty parts
-                  .join(" "), // Join non-empty parts with a space
-                organization: org_id?.org_name_en || "N/A",
-                request_date: request_date_ec || null,
-                status: trainee.status,
-                certificate_status: trainee.certificate_status,
-              });
-            }
-          }
+        enrolledTrainees.push({
+          trainee_id: tr.trainee_id._id,
+          full_name: [
+            tr.trainee_id.first_name?.en,
+            tr.trainee_id.middle_name?.en,
+            tr.trainee_id.last_name?.en,
+          ]
+            .filter(Boolean)
+            .join(" "),
+          organization: reqDoc.org_id?.org_name_en || "N/A",
+          request_date: reqDoc.request_date_ec,
+          status: tr.status,
+          certificate_status: tr.certificate_status,
         });
-      }
+      });
     });
 
-    res.status(200).json(enrolledTrainees);
-  } catch (error) {
-    console.error("Error fetching enrolled trainees:", error);
-    res
+    return res.status(200).json(enrolledTrainees);
+  } catch (err) {
+    console.error("Error in getEnrolledTrainees:", err);
+    return res
       .status(500)
       .json({ message: "Internal server error. Please try again later." });
   }
