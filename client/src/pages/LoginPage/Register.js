@@ -219,7 +219,10 @@ const Register = () => {
           <option value="trainee">trainee</option>
           <option value="trainer">trainer</option>
           <option value="admin">admin</option>
-          <option value="user">user</option>
+          <option value="focal person">focal person</option>
+           <option value="training superviser">training superviser</option>
+        <option value="audit">audit</option>
+        <option value="certefcate approver">certefcate approver</option>
         </select>
         <button type="submit">{editingUser ? "Update" : "Register"}</button>
       </form>

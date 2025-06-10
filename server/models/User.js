@@ -5,7 +5,8 @@ const userSchema = new mongoose.Schema({
   username: { type: String, required: true },
   email: { type: String, required: true, unique: true },
   password: { type: String, required: true },
-  role: { type: String, enum: [ "trainer", "trainee","admin","user"], default: "Trainee", required: true },
+  role: { type: String, enum: [ "trainer", "trainee","admin","focal person","training superviser","audit","certefcate approver"],
+     default: "admin", required: true },
 });
 
 // Hash password before saving

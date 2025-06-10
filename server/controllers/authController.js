@@ -5,7 +5,7 @@ const User = require("../models/User"); // Assuming you have a User model
 
 
 
-const validRoles = ["trainee", "trainer", "admin", "user"];
+const validRoles = ["trainer", "trainee","admin","focal person","training superviser","audit","certefcate approver"];
 
 exports.registerUser = async (req, res) => {
   try {
@@ -133,7 +133,7 @@ exports.updateUser = async (req, res) => {
     const { username, email, role } = req.body;
 
     // Ensure role is valid (case insensitive)
-    const allowedRoles = ["admin", "trainer", "trainee", "user"];
+    const allowedRoles = ["trainer", "trainee","admin","focal person","training superviser","audit","certefcate approver"];
     if (role && !allowedRoles.includes(role.toLowerCase())) {
       return res.status(400).json({ message: "Invalid role provided." });
     }

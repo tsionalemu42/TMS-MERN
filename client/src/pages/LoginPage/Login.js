@@ -1,6 +1,3 @@
-
-//OPtion 3 logo and title on the middle
-
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
@@ -11,42 +8,14 @@ const Login = ({ setIsAuthenticated }) => {
   const [error, setError] = useState("");
   const navigate = useNavigate();
 
-  // const handleSubmit = async (e) => {
-  //   e.preventDefault();
-  //   setError("");
-
-  //   try {
-  //     const response = await axios.post(
-  //       "http://localhost:5000/api/auth/login",
-  //       form
-  //     );
-
-  //     // Store the actual token from the server in both storages
-  //     sessionStorage.setItem("token", response.data.token);
-  //     localStorage.setItem("token", response.data.token);
-
-  //     sessionStorage.setItem("user", JSON.stringify(response.data.user));
-  //     setIsAuthenticated(true);
-
-  //     navigate("/menu"); // Navigate to Menu
-  //   } catch (error) {
-  //     setError(
-  //       "Login failed: " +
-  //         (error.response?.data?.message || "Please try again.")
-  //     );
-  //   }
-  // };
-
+ 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
 
     try {
       console.log("Sending login data:", form);
-      // const response = await axios.post(
-      // "http://localhost:5000/api/auth/login", // ✅ Corrected path
-      //   form
-      // );
+    
 const response = await axios.post(
   "http://localhost:5000/api/auth/login",
   {
@@ -80,6 +49,10 @@ const response = await axios.post(
         default:
           navigate("/menu"); // fallback
       }
+      // 💡 Force reload after navigation to fully reset app context
+      setTimeout(() => {
+        window.location.reload();
+      }, 100); // Slight delay to allow navigation before reload
     } catch (error) {
       setError("Login failed: " + (error.response?.data?.message || "Please try again."));
     }
