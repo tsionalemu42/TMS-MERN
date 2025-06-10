@@ -468,7 +468,7 @@ const RequestForm = ({ onSubmit, currentRequest }) => {
       {
         key: uuidv4(),
         trainee_id: "",
-        role_id: [],
+        role_id: "", // Changed to string instead of array
         training_type: "",
         enroll_status: "Pending",
       },
@@ -486,8 +486,17 @@ const RequestForm = ({ onSubmit, currentRequest }) => {
     setDetails(updatedDetails);
   };
 
-  const handleSubmit = async (e) => {
+  // Updated handleSubmit with front-end validation
+  const handleSubmit = (e) => {
     e.preventDefault();
+
+    // 1. Validate overall request fields
+    if (!(orgId && (requestDateEc || requestDateGc) && referenceNumber)) {
+      alert("Organization, Request Date, and Reference Number are required.");
+      return;
+    }
+
+    // 2. Validate each detail for required fields
     const invalidDetails = details.filter(
       (detail) =>
         !detail.trainee_id ||
@@ -497,14 +506,32 @@ const RequestForm = ({ onSubmit, currentRequest }) => {
     );
     if (invalidDetails.length > 0) {
       alert("Please check the request details for missing fields.");
-      console.error("Invalid details:", invalidDetails);
       return;
     }
 
-    if (!(orgId && (requestDateEc || requestDateGc) && referenceNumber)) {
-      alert("Organization, Request Date, and Reference Number are required.");
-      return;
+    // 3. Validate that within this request, each (trainee_id, role_id) pair is unique.
+    const seenPairs = new Set();
+    for (const detail of details) {
+      const roleIdValue = Array.isArray(detail.role_id)
+        ? detail.role_id
+        : [detail.role_id];
+      const pair = `${detail.trainee_id}-${roleIdValue.join(",")}`;
+      if (seenPairs.has(pair)) {
+        alert(
+          `Duplicate entry found: Trainee ID ${
+            detail.trainee_id
+          } with Role ID(s) ${roleIdValue.join(
+            ", "
+          )} already exists in this request.`
+        );
+        return;
+      }
+      seenPairs.add(pair);
     }
+
+    // (Optional) Front-end check for unique organization and reference number combination:
+    // This usually requires a lookup of existing requests and is best enforced on the backend.
+    // You might consider adding this check if you have access to existing request data.
 
     const payload = {
       org_id: orgId,
@@ -514,30 +541,15 @@ const RequestForm = ({ onSubmit, currentRequest }) => {
       details,
     };
 
-    try {
-      if (currentRequest && currentRequest._id) {
-        // Update existing request (PUT)
-        await axios.put(`/api/requests/${currentRequest._id}`, payload);
-        setSuccessMessage("Request updated successfully!");
-      } else {
-        // Create new request (POST)
-        await axios.post("/api/requests", payload);
-        setSuccessMessage("Request submitted successfully!");
-      }
-      // Clear form fields
-      setOrgId("");
-      setRequestDateEc("");
-      setRequestDateGc("");
-      setReferenceNumber("");
-      setDetails([]);
-      // Hide success message after 3 seconds
-      setTimeout(() => {
-        setSuccessMessage("");
-      }, 3000);
-    } catch (error) {
-      console.error("Error submitting request", error);
-      alert("Error submitting request, please try again.");
-    }
+    // Call the parent's onSubmit callback with the payload.
+    onSubmit(payload);
+
+    // Clear form fields after submission
+    setOrgId("");
+    setRequestDateEc("");
+    setRequestDateGc("");
+    setReferenceNumber("");
+    setDetails([]);
   };
 
   const isFormValid =
@@ -572,49 +584,24 @@ const RequestForm = ({ onSubmit, currentRequest }) => {
   };
 
   const handleGregorianDateChange = (e) => {
-    
     const dateGC = e.target.value; // Format: YYYY-MM-DD
-    // alert(dateGC);
-      setRequestDateGc(dateGC);
+    setRequestDateGc(dateGC);
+    setGregorianDate(dateGC);
 
-      // Update Gregorian date state
-      setGregorianDate(dateGC);
-
-    // If any day is selected from gregorian datepicker
     if (dateGC) {
-      // Convert Gregorian date to Ethiopian date
       const [gYear, gMonth, gDay] = dateGC.split("-");
-      // const { year: eYear, month: eMonth, day: eDay } = toEthiopian(
-      //   Number(gYear),
-      //   Number(gMonth),
-      //   Number(gDay)
-      // );
-      const [ eYear, eMonth, eDay ] = toEthiopian(
+      const [eYear, eMonth, eDay] = toEthiopian(
         Number(gYear),
         Number(gMonth),
         Number(gDay)
       );
-      // alert("gDay "+Number(gDay)+" gMonth "+Number(gMonth)+" gYear "+Number(gYear))
-      // alert("daye "+daye+" monthe "+monthe+" yeare "+yeare)
-      // alert("eDay "+eDay+" eMonth "+eMonth+" eYear "+eYear)
-
-      // const [year, month, day] = toEthiopian(today.getFullYear(), today.getMonth() + 1, today.getDate());
-      
-      // Format Ethiopian date as "dd/mm/yyyy"
-      const formattedEthiopianDate = `${String(eDay).padStart(2, "0")}/${String(eMonth).padStart(2, "0")}/${eYear}`;
+      const formattedEthiopianDate = `${String(eDay).padStart(2, "0")}/${String(
+        eMonth
+      ).padStart(2, "0")}/${eYear}`;
 
       setRequestDateEc(formattedEthiopianDate);
-
-      // alert(formattedEthiopianDate)
-      // Update Ethiopian date state
       setEthiopianDate(formattedEthiopianDate);
-
-    } else {
-      // If clear button is selected from gregorian calendar
-      // setRequestDateEc("dd/mm/yyyy");
-      // setEthiopianDate("dd/mm/yyyy");
     }
-
   };
 
   return (
@@ -802,7 +789,5 @@ const RequestForm = ({ onSubmit, currentRequest }) => {
 };
 
 export default RequestForm;
-
-
 
 // export default CalendarSwitcher;
