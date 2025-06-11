@@ -7,8 +7,8 @@ const OrganizationList = ({ organizations, onEditClick, onRefresh }) => {
 
   // Filtered organizations based on the input
   const filteredOrganizations = organizations.filter((org) =>
-    org.org_name_en.toLowerCase().includes(filter.toLowerCase())
-  );
+    org.org_name_en && org.org_name_en.toLowerCase().includes(filter.toLowerCase()) // Check for undefined
+);
 
   // Handle delete action
   const handleDelete = async (organizationId) => {

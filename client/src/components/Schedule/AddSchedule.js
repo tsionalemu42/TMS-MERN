@@ -852,88 +852,89 @@ const AddSchedule = ({ onAdd }) => {
         </div>
       </div>
 
-      <div className="row">
-        {/* <div className="col-md-6 form-group mb-3">
-          <label htmlFor="trainer_id">Trainers</label>
-          <select
-            id="trainer_id"
+      <div className="row mb-3" style={{ display: "flex" }}>
+  {/* Trainers */}
+  <div className="col-md-6" style={{ display: "flex", flexDirection: "column" }}>
+    <label htmlFor="trainer_id" style={{ fontWeight: "bold" }}>
+      Trainers
+    </label>
+    <div
+      id="trainer_id"
+      style={{
+        flexGrow: 1,
+        maxHeight: "250px",
+        overflowY: "auto",
+        border: "1px solid #ccc",
+        borderRadius: "5px",
+        padding: "10px",
+      }}
+    >
+      {trainers.map((trainer) => (
+        <div key={trainer._id} className="form-check">
+          <input
+            type="checkbox"
+            id={`trainer_${trainer._id}`}
             name="trainer_id"
-            className="form-control"
-            multiple
-            value={scheduleData.trainer_id}
-            onChange={handleMultiSelectChange}
-            required
+            value={trainer._id}
+            checked={scheduleData.trainer_id.includes(trainer._id)}
+            onChange={() =>
+              handleMultiSelectChange(trainer._id, "trainer_id", true)
+            }
+            className="form-check-input"
+          />
+          <label
+            htmlFor={`trainer_${trainer._id}`}
+            className="form-check-label"
           >
-            {trainers.map((trainer) => (
-              <option key={trainer._id} value={trainer._id}>
-                {trainer.first_name.en}
-              </option>
-            ))}
-          </select>
-        </div> */}
-        {/* Trainer Selection */}
-        <div className="col-md-6 form-group mb-3">
-          <label htmlFor="trainer_id" style={{ fontWeight: "bold" }}>
-            Trainers
+            {trainer.first_name.en}
           </label>
-          <div id="trainer_id">
-            {trainers.map((trainer) => (
-              <div key={trainer._id} className="form-check">
-                <input
-                  type="checkbox"
-                  id={`trainer_${trainer._id}`}
-                  name="trainer_id"
-                  value={trainer._id}
-                  checked={scheduleData.trainer_id.includes(trainer._id)}
-                  onChange={() =>
-                    handleMultiSelectChange(trainer._id, "trainer_id", true)
-                  } // ✅ Ensure correct argument
-                  className="form-check-input"
-                />
-                <label
-                  htmlFor={`trainer_${trainer._id}`}
-                  className="form-check-label"
-                >
-                  {trainer.first_name.en}
-                </label>
-              </div>
-            ))}
-          </div>
         </div>
+      ))}
+    </div>
+  </div>
 
-        <div className="col-md-6 form-group mb-3">
-          <label style={{ fontWeight: "bold" }}>Available Rooms:</label>
-          {scheduleData.start_date_gc && scheduleData.end_date_gc ? (
-            filteredRooms.length > 0 ? (
-              filteredRooms.map((room) => (
-                <div key={room._id} className="form-check">
-                  <input
-                    type="checkbox"
-                    id={`room-${room._id}`}
-                    className="form-check-input"
-                    value={room._id}
-                    style={{ maxHeight: "200px", overflowY: "auto" }}
-                    checked={scheduleData.room_id.includes(room._id)}
-                    onChange={() => handleRoomToggle(room._id)}
-                  />
-                  <label htmlFor={`room-${room._id}`}>
-                    {/* {`${room.locationName} - ${room.buildingName} - Floor ${room.floorNumber} - Room ${room.roomNumber}`} */}
-                    {`${room.locationName} - ${room.buildingName}- Room ${room.roomNumber} - Capacity: ${room.capacity}`}
-                  </label>
-                </div>
-              ))
-            ) : (
-              <p className="text-danger">
-                No rooms available for this date range.
-              </p>
-            )
-          ) : (
-            <p style={{ fontStyle: "italic" }}>
-              Select start and end dates to view available rooms.
-            </p>
-          )}
-        </div>
-      </div>
+  {/* Available Rooms */}
+  <div className="col-md-6" style={{ display: "flex", flexDirection: "column" }}>
+    <label style={{ fontWeight: "bold" }}>Available Rooms:</label>
+    <div
+      style={{
+        flexGrow: 1,
+        maxHeight: "250px",
+        overflowY: "auto",
+        border: "1px solid #ccc",
+        padding: "10px",
+        borderRadius: "5px",
+      }}
+    >
+      {scheduleData.start_date_gc && scheduleData.end_date_gc ? (
+        filteredRooms.length > 0 ? (
+          filteredRooms.map((room) => (
+            <div key={room._id} className="form-check">
+              <input
+                type="checkbox"
+                id={`room-${room._id}`}
+                className="form-check-input"
+                value={room._id}
+                checked={scheduleData.room_id.includes(room._id)}
+                onChange={() => handleRoomToggle(room._id)}
+              />
+              <label htmlFor={`room-${room._id}`}>
+                {`${room.locationName} - ${room.buildingName}- Room ${room.roomNumber} - Capacity: ${room.capacity}`}
+              </label>
+            </div>
+          ))
+        ) : (
+          <p className="text-danger">No rooms available for this date range.</p>
+        )
+      ) : (
+        <p style={{ fontStyle: "italic" }}>
+          Select start and end dates to view available rooms.
+        </p>
+      )}
+    </div>
+  </div>
+</div>
+
 
       <div className="row">
         <div className="col-md-6 form-group mb-3">

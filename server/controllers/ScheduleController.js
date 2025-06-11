@@ -6,6 +6,101 @@ const Enrollment = require("../models/Enrollment");
 const Counter = require("../models/Counter");
 const cron = require("node-cron");
 
+// exports.createSchedule = async (req, res) => {
+//   try {
+//     const {
+//       start_date_ec,
+//       end_date_ec,
+//       start_date_gc,
+//       end_date_gc,
+//       trainer_id,
+//       room_id,
+//       forceSave,
+//       ...scheduleData
+//     } = req.body;
+
+//     // Validate input
+//     if (
+//       !start_date_gc ||
+//       !end_date_gc ||
+//       isNaN(new Date(start_date_gc)) ||
+//       isNaN(new Date(end_date_gc))
+//     ) {
+//       return res
+//         .status(400)
+//         .json({ message: "Invalid or missing start_date or end_date" });
+//     }
+
+//     if (!room_id) {
+//       return res.status(400).json({ message: "room_id is required" });
+//     }
+
+//     // Automatically set schedule_status
+//     const currentDate = new Date();
+// const startDate = new Date(start_date_gc);
+// const endDate = new Date(end_date_gc);
+
+// let scheduleStatus = "Upcoming"; // Default
+
+// if (currentDate >= startDate && currentDate <= endDate) {
+//   scheduleStatus = "In Progress";
+// } else if (currentDate > endDate) {
+//   scheduleStatus = "Completed";
+// }
+
+
+//     // Check for conflicts if not forced
+//     if (!forceSave) {
+//       const conflictingSchedules = await Schedule.find({
+//         trainer_id: { $in: trainer_id },
+//         $or: [
+//           {
+//             start_date_gc: { $lte: new Date(end_date_gc) },
+//             end_date_gc: { $gte: new Date(start_date_gc) },
+//           },
+//         ],
+//       }).populate("trainer_id");
+
+//       const conflictingTrainerNames = conflictingSchedules
+//         .flatMap((schedule) => schedule.trainer_id)
+//         .filter((trainer) => trainer_id.includes(trainer._id.toString()))
+//         .map((trainer) => trainer.first_name.en);
+//       if (conflictingTrainerNames.length > 0) {
+//         return res.status(200).json({
+//           message: `Warning: The following trainers are already assigned in the selected date range: ${conflictingTrainerNames.join(
+//             ", "
+//           )}.`,
+//           conflicting: true,
+//           conflictingTrainers: conflictingTrainerNames,
+//         });
+//       }
+//     }
+
+//     // Create the schedule
+//     const newSchedule = new Schedule({
+//       ...scheduleData,
+//       trainer_id,
+//       room_id,
+//       start_date_ec,
+//       end_date_ec,
+//       start_date_gc: new Date(start_date_gc),
+//       end_date_gc: new Date(end_date_gc),
+//       schedule_status: scheduleStatus,
+//     });
+
+//     await newSchedule.save();
+//     res
+//       .status(201)
+//       .json({ message: "Schedule created successfully", conflicting: false });
+//   } catch (error) {
+//     console.error("Error creating schedule:", error);
+//     res
+//       .status(500)
+//       .json({ message: "Error creating schedule", error: error.message });
+//   }
+// };
+
+
 exports.createSchedule = async (req, res) => {
   try {
     const {
@@ -19,42 +114,41 @@ exports.createSchedule = async (req, res) => {
       ...scheduleData
     } = req.body;
 
-    // Validate input
+    // Validate date inputs
     if (
       !start_date_gc ||
       !end_date_gc ||
       isNaN(new Date(start_date_gc)) ||
       isNaN(new Date(end_date_gc))
     ) {
-      return res
-        .status(400)
-        .json({ message: "Invalid or missing start_date or end_date" });
+      return res.status(400).json({ message: "Invalid or missing start_date or end_date" });
     }
 
     if (!room_id) {
       return res.status(400).json({ message: "room_id is required" });
     }
 
-    // Automatically set schedule_status
+    const startDate = new Date(start_date_gc);
+    const endDate = new Date(end_date_gc);
     const currentDate = new Date();
+
     let scheduleStatus = "Upcoming";
-    if (
-      currentDate > new Date(start_date_ec) &&
-      currentDate < new Date(end_date_ec)
-    ) {
+
+    if (currentDate >= startDate && currentDate <= endDate) {
+      // Temporarily assume "In Progress", check enrollment next
       scheduleStatus = "In Progress";
-    } else if (currentDate > new Date(end_date_ec)) {
+    } else if (currentDate > endDate) {
       scheduleStatus = "Completed";
     }
 
-    // Check for conflicts if not forced
+    // Check for trainer conflicts unless forceSave is true
     if (!forceSave) {
       const conflictingSchedules = await Schedule.find({
         trainer_id: { $in: trainer_id },
         $or: [
           {
-            start_date_gc: { $lte: new Date(end_date_gc) },
-            end_date_gc: { $gte: new Date(start_date_gc) },
+            start_date_gc: { $lte: endDate },
+            end_date_gc: { $gte: startDate },
           },
         ],
       }).populate("trainer_id");
@@ -63,38 +157,48 @@ exports.createSchedule = async (req, res) => {
         .flatMap((schedule) => schedule.trainer_id)
         .filter((trainer) => trainer_id.includes(trainer._id.toString()))
         .map((trainer) => trainer.first_name.en);
+
       if (conflictingTrainerNames.length > 0) {
         return res.status(200).json({
-          message: `Warning: The following trainers are already assigned in the selected date range: ${conflictingTrainerNames.join(
-            ", "
-          )}.`,
+          message: `Warning: The following trainers are already assigned in the selected date range: ${conflictingTrainerNames.join(", ")}.`,
           conflicting: true,
           conflictingTrainers: conflictingTrainerNames,
         });
       }
     }
 
-    // Create the schedule
+    // Create the schedule initially
     const newSchedule = new Schedule({
       ...scheduleData,
       trainer_id,
       room_id,
       start_date_ec,
       end_date_ec,
-      start_date_gc: new Date(start_date_gc),
-      end_date_gc: new Date(end_date_gc),
+      start_date_gc: startDate,
+      end_date_gc: endDate,
       schedule_status: scheduleStatus,
     });
 
     await newSchedule.save();
-    res
-      .status(201)
-      .json({ message: "Schedule created successfully", conflicting: false });
+
+    // 🔍 Check if there is at least one enrolled trainee within date range
+    if (scheduleStatus === "In Progress") {
+      const hasEnrollment = await Enrollment.exists({
+        schedule_id: newSchedule._id,
+        "requests.trainees.status": { $in: ["Enrolled", "Completed"] },
+        createdAt: { $gte: startDate, $lte: endDate },
+      });
+
+      if (!hasEnrollment) {
+        newSchedule.schedule_status = "Unassigned";
+        await newSchedule.save();
+      }
+    }
+
+    res.status(201).json({ message: "Schedule created successfully", conflicting: false });
   } catch (error) {
     console.error("Error creating schedule:", error);
-    res
-      .status(500)
-      .json({ message: "Error creating schedule", error: error.message });
+    res.status(500).json({ message: "Error creating schedule", error: error.message });
   }
 };
 
@@ -185,6 +289,79 @@ exports.getScheduleById = async (req, res) => {
       .json({ message: "Error fetching schedule", error: error.message });
   }
 };
+
+exports.getAllSchedulesWithStatus = async (req, res) => {
+  try {
+    const schedules = await Schedule.find();
+    const currentDate = new Date();
+
+    const enrichedSchedules = await Promise.all(
+      schedules.map(async (schedule) => {
+        const startDate = new Date(schedule.start_date_gc);
+        const endDate = new Date(schedule.end_date_gc);
+
+        const enrollments = await Enrollment.find({ schedule_id: schedule._id, approved: true })
+        .lean(); // makes data easier to inspect
+
+
+        // DEBUG LOG
+        console.log("Schedule:", schedule.schedule_name);
+        console.log("Enrollments found:", enrollments.length);
+
+  const hasValidEnrollment = enrollments.some(enrollment =>
+  (enrollment.requests || []).some(req =>
+    (req.trainees || []).some(tr =>
+      ["Enrolled", "Completed"].includes(tr.status)
+    )
+  )
+);
+
+//        console.log(`Schedule: ${schedule.schedule_name}`);
+// console.log(`  Enrollments: ${enrollments.length}`);
+enrollments.forEach((e, i) => {
+  e.requests?.forEach((r, j) => {
+    r.trainees?.forEach((t, k) => {
+      console.log(`    Trainee ${k}: status=${t.status}`);
+    });
+  });
+});
+
+let status = "Unassigned";
+if (hasValidEnrollment) {
+  if (currentDate < startDate) {
+    status = "Upcoming";
+  } else if (currentDate >= startDate && currentDate <= endDate) {
+    status = "In Progress";
+  } else if (currentDate > endDate) {
+    status = "Completed";
+  }
+} else {
+  if (currentDate < startDate) {
+    status = "Upcoming";
+  } else {
+    status = "Unassigned";
+  }
+}
+
+      
+
+        return {
+          ...schedule.toObject(),
+          schedule_status: status,
+        };
+      })
+    );
+
+    res.json(enrichedSchedules);
+  } catch (error) {
+    console.error("Error fetching schedules:", error);
+    res.status(500).json({ message: "Error fetching schedules" });
+  }
+};
+
+
+
+
 
 // Utility: Convert Gregorian year and month to Ethiopian calendar
 const toEthiopianCalendar = (gcYear, gcMonth, gcDay = 1) => {

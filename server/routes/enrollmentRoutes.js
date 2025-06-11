@@ -43,6 +43,8 @@ router.post(
 
 router.get("/:schedule_id", EnrollmentController.getEnrollmentsBySchedule);
 router.get("/:id", EnrollmentController.getEnrollmentById);
+router.get("/by-schedule/:scheduleId", EnrollmentController.getEnrollmentsBySchedule2);
+
 
 //router.get("/enrolled", EnrollmentController.getEnrolledTrainees); // Fetch enrolled trainees
 router.get("/enrolled/:scheduleId", EnrollmentController.getEnrolledTrainees);
