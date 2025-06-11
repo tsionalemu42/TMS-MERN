@@ -11,6 +11,7 @@ const AddTrainer = ({ onAdd }) => {
     email: "",
     module_id: [],
   });
+
   const [modules, setModules] = useState([]);
 
   useEffect(() => {
@@ -22,7 +23,6 @@ const AddTrainer = ({ onAdd }) => {
         console.error("Error fetching modules:", error);
       }
     };
-
     fetchModules();
   }, []);
 
@@ -30,41 +30,29 @@ const AddTrainer = ({ onAdd }) => {
     const { name, value } = e.target;
     const keys = name.split(".");
 
-    if (keys.length > 1) {
-      setTrainer((prev) => ({
-        ...prev,
-        [keys[0]]: {
-          ...prev[keys[0]],
-          [keys[1]]: value,
-        },
-      }));
-    } else {
-      setTrainer((prev) => ({
-        ...prev,
-        [name]: value,
-      }));
-    }
+    setTrainer((prev) =>
+      keys.length > 1
+        ? { ...prev, [keys[0]]: { ...prev[keys[0]], [keys[1]]: value } }
+        : { ...prev, [name]: value }
+    );
   };
 
   const handleModuleChange = (e) => {
     const { value, checked } = e.target;
-
-    setTrainer((prev) => {
-      const selectedModules = [...prev.module_id];
-      if (checked) {
-        selectedModules.push(value);
-      } else {
-        const index = selectedModules.indexOf(value);
-        if (index > -1) {
-          selectedModules.splice(index, 1);
-        }
-      }
-      return { ...prev, module_id: selectedModules };
-    });
+    setTrainer((prev) => ({
+      ...prev,
+      module_id: checked ? [...prev.module_id, value] : prev.module_id.filter((id) => id !== value),
+    }));
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    if (!trainer.first_name.en || !trainer.middle_name.en || !trainer.last_name.en || !trainer.gender.en || !trainer.phone || !trainer.email) {
+      alert("Please fill all required fields.");
+      return;
+    }
+
     try {
       const response = await axios.post("/api/trainers", trainer);
       onAdd(response.data);
@@ -86,6 +74,7 @@ const AddTrainer = ({ onAdd }) => {
     <form onSubmit={handleSubmit} className="p-3">
       <div className="row">
         {/* Input Fields */}
+
         <div className="col-md-9">
           <div className="row">
             <div className="col-md-6 form-group mb-3">
@@ -245,15 +234,14 @@ const AddTrainer = ({ onAdd }) => {
                 >
                   {module.module_name.en}
                 </label>
+
               </div>
-            ))}
-          </div>
-        </div>
+            ))
+          ) : null
+        )}
       </div>
 
-      <button type="submit" className="btn btn-primary mt-3">
-        Add Trainer
-      </button>
+      <button type="submit" className="btn btn-primary mt-3">Add Trainer</button>
     </form>
   );
 };
