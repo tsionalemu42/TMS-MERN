@@ -41,14 +41,23 @@ const AddTrainer = ({ onAdd }) => {
     const { value, checked } = e.target;
     setTrainer((prev) => ({
       ...prev,
-      module_id: checked ? [...prev.module_id, value] : prev.module_id.filter((id) => id !== value),
+      module_id: checked
+        ? [...prev.module_id, value]
+        : prev.module_id.filter((id) => id !== value),
     }));
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    if (!trainer.first_name.en || !trainer.middle_name.en || !trainer.last_name.en || !trainer.gender.en || !trainer.phone || !trainer.email) {
+    if (
+      !trainer.first_name.en ||
+      !trainer.middle_name.en ||
+      !trainer.last_name.en ||
+      !trainer.gender.en ||
+      !trainer.phone ||
+      !trainer.email
+    ) {
       alert("Please fill all required fields.");
       return;
     }
@@ -74,7 +83,6 @@ const AddTrainer = ({ onAdd }) => {
     <form onSubmit={handleSubmit} className="p-3">
       <div className="row">
         {/* Input Fields */}
-
         <div className="col-md-9">
           <div className="row">
             <div className="col-md-6 form-group mb-3">
@@ -218,30 +226,32 @@ const AddTrainer = ({ onAdd }) => {
         <div className="col-md-3">
           <div className="form-group mb-3">
             <label>Select Modules</label>
-            {modules.map((module) => (
-              <div key={module._id} className="form-check">
-                <input
-                  type="checkbox"
-                  id={`module-${module._id}`}
-                  value={module._id}
-                  className="form-check-input"
-                  checked={trainer.module_id.includes(module._id)}
-                  onChange={handleModuleChange}
-                />
-                <label
-                  htmlFor={`module-${module._id}`}
-                  className="form-check-label"
-                >
-                  {module.module_name.en}
-                </label>
-
-              </div>
-            ))
-          ) : null
-        )}
+            {modules.length > 0 &&
+              modules.map((module) => (
+                <div key={module._id} className="form-check">
+                  <input
+                    type="checkbox"
+                    id={`module-${module._id}`}
+                    value={module._id}
+                    className="form-check-input"
+                    checked={trainer.module_id.includes(module._id)}
+                    onChange={handleModuleChange}
+                  />
+                  <label
+                    htmlFor={`module-${module._id}`}
+                    className="form-check-label"
+                  >
+                    {module.module_name.en}
+                  </label>
+                </div>
+              ))}
+          </div>
+        </div>
       </div>
 
-      <button type="submit" className="btn btn-primary mt-3">Add Trainer</button>
+      <button type="submit" className="btn btn-primary mt-3">
+        Add Trainer
+      </button>
     </form>
   );
 };
