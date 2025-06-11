@@ -29,6 +29,8 @@ const ReportBasisSelector = ({ selectedReportBasis, setSelectedReportBasis }) =>
                     <label key={option.id} style={{ display: "flex", alignItems: "center", gap: "8px" }}>
                         <input
                             type="checkbox"
+                            className="form-check-input"
+
                             id={option.id}
                             checked={selectedReportBasis.includes(option.id)}
                             onChange={() => handleCheckboxChange(option.id)}

@@ -8,6 +8,7 @@ import UpcomingScheduleSelector from "../../components/Report/selectors/Upcoming
 import ReportBasisSelector from "../../components/Report/selectors/ReportBasisSelector";
 import TrainingGroupSelector from "../../components/Report/selectors/TrainingGroupSelector";
 import ConsolidationGroupSelector from "../../components/Report/selectors/ConsolidationGroupSelector";
+import MonthSelector from "../../components/Report/selectors/MonthSelector";
 
 const TrainingsReport = () => {
   const [selectedOrgs, setSelectedOrgs] = useState([]);
@@ -21,6 +22,7 @@ const TrainingsReport = () => {
   const [selectedReportBasis, setSelectedReportBasis] = useState([]);
   const [selectedTrainingGroup, setSelectedTrainingGroup] = useState("");
   const [selectedConsolidationGroup, setSelectedConsolidationGroup] = useState("");
+  const [selectedMonth, setSelectedMonth] = useState(1);
 
 
     return (
@@ -138,6 +140,15 @@ const TrainingsReport = () => {
                 setSelectedConsolidationGroup={setSelectedConsolidationGroup}
             />
             <p>Selected Training Group: {selectedConsolidationGroup || "None"}</p>
+        </div>
+
+        <div>
+          {/* Report Basis Selector */}
+            <MonthSelector
+                selectedMonth={selectedMonth}
+                setSelectedMonth={setSelectedMonth}
+            />
+            <p>Selected Month: {selectedMonth}</p>
         </div>
 
 

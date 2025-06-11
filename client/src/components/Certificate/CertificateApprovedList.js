@@ -495,6 +495,7 @@ const CertificateApprovedList = () => {
           </div>
           <button
             className="btn btn-danger btn-sm mt-3"
+            style={{ width: "150px" }}
             onClick={() => handleUnapproveSelected(schedule)}
             disabled={
               !issuedTrainees[schedule].some(

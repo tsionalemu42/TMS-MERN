@@ -68,7 +68,7 @@ const ReportSchedule = ({ startDate, endDate }) => {
             reportData.map((row, index) => (
               <tr key={index}>
                 <td>{row.schedule_name}</td>
-                <td>{row.role_name}</td>
+                <td>{row.role_name.en}</td>
                 <td>{format(new Date(row.start_date), "MM/dd/yyyy")}</td>
                 <td>{format(new Date(row.end_date), "MM/dd/yyyy")}</td>
                 <td>{row.schedule_status}</td>

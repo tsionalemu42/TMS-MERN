@@ -22,7 +22,7 @@ exports.getCertificatesBySchedule = async (req, res) => {
         populate: [
           {
             path: "org_id",
-            select: "org_name_eng",
+            select: "org_name_en",
           },
           {
             path: "details.trainee_id",
@@ -33,7 +33,7 @@ exports.getCertificatesBySchedule = async (req, res) => {
       .populate({
         path: "schedule_id",
         populate: [
-          { path: "role_id", select: "role_name" },
+          { path: "role_id", select: "role_name.en" },
           { path: "trainer_id", select: "first_name middle_name last_name" },
         ],
       });
@@ -57,7 +57,7 @@ exports.getCertificatesBySchedule = async (req, res) => {
         issued_date: requestInfo.trainees?.[0]?.issued_date || null,
         scheduleName: schedule.schedule_name || "N/A",
         trainingType: schedule.training_type || "N/A",
-        roleName: schedule.role_id?.role_name || "N/A",
+        roleName: schedule.role_id?.role_name.en || "N/A",
         trainer: schedule.trainer_id
           ? schedule.trainer_id
               .map((trainer) => `${trainer.first_name} ${trainer.last_name}`)
@@ -103,7 +103,7 @@ exports.getCertificateByTrainee = async (req, res) => {
         populate: [
           {
             path: "org_id",
-            select: "org_name_eng",
+            select: "org_name_en",
           },
         ],
       });
@@ -187,7 +187,7 @@ exports.getCertificateByTrainee = async (req, res) => {
 //           "schedule_name start_date_ec end_date_ec start_date_gc end_date_gc training_type",
 //         populate: {
 //           path: "role_id",
-//           select: "module_ids", // instead of role_name
+//           select: "module_ids", // instead of role_name.en
 //           populate: {
 //             path: "module_ids",
 //             select: "module_name",
@@ -220,7 +220,7 @@ exports.getCertificateByTrainee = async (req, res) => {
 //       start_date_gc: enrollment.schedule_id.start_date_gc,
 //       end_date_gc: enrollment.schedule_id.end_date_gc,
 //       // role: enrollment.schedule_id.role_id
-//       //   ? enrollment.schedule_id.role_id.role_name
+//       //   ? enrollment.schedule_id.role_id.role_name.en
 //       //   : "N/A",
 
 //       modules:
@@ -417,7 +417,7 @@ exports.getCertificateByTrainee = async (req, res) => {
 //           "schedule_name start_date_ec end_date_ec start_date_gc end_date_gc training_type",
 //         populate: {
 //           path: "role_id",
-//           select: "module_ids", // instead of role_name
+//           select: "module_ids", // instead of role_name.en
 //           populate: {
 //             path: "module_ids",
 //             select: "module_name",
@@ -535,7 +535,7 @@ exports.generateCertificatePDF = async (req, res) => {
           "schedule_name start_date_ec end_date_ec start_date_gc end_date_gc training_type",
         populate: {
           path: "role_id",
-          select: "module_ids", // instead of role_name
+          select: "module_ids", // instead of role_name.en
           populate: {
             path: "module_ids",
             select: "module_name",
@@ -566,12 +566,20 @@ exports.generateCertificatePDF = async (req, res) => {
       end_date_ec: enrollment.schedule_id.end_date_ec,
       start_date_gc: enrollment.schedule_id.start_date_gc,
       end_date_gc: enrollment.schedule_id.end_date_gc,
-      modules:
+      modules_am:
         enrollment.schedule_id.role_id &&
         enrollment.schedule_id.role_id.module_ids &&
         enrollment.schedule_id.role_id.module_ids.length > 0
           ? enrollment.schedule_id.role_id.module_ids
-              .map((mod) => mod.module_name)
+              .map((mod) => mod.module_name.am)
+              .join(", ")
+          : "N/A",
+      modules_en:
+        enrollment.schedule_id.role_id &&
+        enrollment.schedule_id.role_id.module_ids &&
+        enrollment.schedule_id.role_id.module_ids.length > 0
+          ? enrollment.schedule_id.role_id.module_ids
+              .map((mod) => mod.module_name.en)
               .join(", ")
           : "N/A",
       issue_date: new Date().toLocaleDateString(),
@@ -635,7 +643,7 @@ exports.generateCertificatePDF = async (req, res) => {
       color: rgb(0, 0, 0),
     });
 
-    page.drawText(certificateData.modules, {
+    page.drawText(certificateData.modules_am, {
       x: inchToPoint(0.9),
       y: pageHeight - inchToPoint(6.9),
       size: 20,
@@ -660,7 +668,7 @@ exports.generateCertificatePDF = async (req, res) => {
       color: rgb(0, 0, 0),
     });
 
-    page.drawText(certificateData.modules, {
+    page.drawText(certificateData.modules_en, {
       x: inchToPoint(11.5),
       y: pageHeight - inchToPoint(7.0),
       size: 20,
@@ -751,7 +759,7 @@ exports.generateCertificate = async (req, res) => {
           "schedule_name start_date_ec end_date_ec start_date_gc end_date_gc training_type",
         populate: {
           path: "role_id",
-          select: "role_name",
+          select: "role_name.en",
         },
       })
       .populate({
@@ -783,7 +791,7 @@ exports.generateCertificate = async (req, res) => {
       start_date_gc: enrollment.schedule_id.start_date_gc,
       end_date_gc: enrollment.schedule_id.end_date_gc,
       role: enrollment.schedule_id.role_id
-        ? enrollment.schedule_id.role_id.role_name
+        ? enrollment.schedule_id.role_id.role_name.en
         : "N/A",
       issue_date: new Date().toLocaleDateString(),
     };

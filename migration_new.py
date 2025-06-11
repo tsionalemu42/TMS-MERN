@@ -43,6 +43,31 @@ client = MongoClient("mongodb://localhost:27017/")
 db = client["tmsmongodb"]
 
 # ----------------------------
+# Upsert Modules from Excel
+# ----------------------------
+def upsert_modules(lov_module_df):
+    module_ids = {}
+    for _, row in lov_module_df.iterrows():
+        module = {
+            "module_name": {
+                "en": row["MODULE NAME EN"],
+                "am": row["MODULE NAME AM"],
+            },
+        }
+
+        existing_module = db.modules.find_one({
+            "module_name.en": {"$regex": f"^{module['module_name']['en']}$", "$options": "i"}
+        })
+        if not existing_module:
+            result = db.modules.insert_one(module)
+            module_ids[row["MODULE NAME EN"].strip().lower()] = result.inserted_id
+            print(f"Inserted module: {row['MODULE NAME EN']}")
+        else:
+            module_ids[row["MODULE NAME EN"].strip().lower()] = existing_module["_id"]
+            print(f"Module exists: {row['MODULE NAME EN']}")
+    return module_ids
+
+# ----------------------------
 # Upsert Organizations from Excel
 # ----------------------------
 def upsert_organizations(org_df):
@@ -294,11 +319,11 @@ def upsert_schedule(schedule_name, start_date_ec, end_date_ec, start_date_gc, en
 # ----------------------------
 # Upsert Enrollment: Link schedule, request, and trainee.
 # ----------------------------
-def upsert_enrollment(schedule_id, request_id, trainee_id):
+def upsert_enrollment(schedule_id, request_id, trainee_id, status):
     enrollment = db.enrollments.find_one({"schedule_id": schedule_id})
     enrollment_detail = {
         "trainee_id": trainee_id,
-        "status": "Completed",
+        "status": status,
         "certificate_status": "Not Issued"
     }
     if enrollment:
@@ -357,6 +382,7 @@ def migrate_training_data(training_df, role_ids):
         trainee_full_name = row["NAME OF TRAINEE"]
         trainer_full_name = row["NAME OF TRAINER"]
         role_name         = row["ROLE"]
+        status            = row["STATUS"]
 
         start_date_gc    = convert_to_gregorian(start_date_ec)
         end_date_gc      = convert_to_gregorian(end_date_ec)
@@ -408,7 +434,7 @@ def migrate_training_data(training_df, role_ids):
         request_id = upsert_request(request_date_ec, request_reference, trainee_doc["_id"], role_id, org_id, request_date_gc)
         schedule_name = f"Auto Schedule {request_reference}"
         schedule_id = upsert_schedule(schedule_name, start_date_ec, end_date_ec, start_date_gc, end_date_gc, role_id, trainer_doc["_id"], room_id)
-        enrollment_id = upsert_enrollment(schedule_id, request_id, trainee_doc["_id"])
+        enrollment_id = upsert_enrollment(schedule_id, request_id, trainee_doc["_id"], status)
 
         print(f"Processed training: Trainee '{trainee_full_name}' -> Request: {request_id}, Schedule: {schedule_id}, Enrollment: {enrollment_id}")
 
@@ -419,12 +445,13 @@ def migrate():
     start = time()
     print("Process started...")
 
-    XLSX_PATH = "resource/TMS_TEMPLATE_V2.xlsx"
+    XLSX_PATH = "resource/TMS_TEMPLATE_V3.xlsx"
     organizations_df = pd.read_excel(XLSX_PATH, sheet_name="ORGANIZATION")
     trainers_df      = pd.read_excel(XLSX_PATH, sheet_name="TRAINER")
     trainees_df      = pd.read_excel(XLSX_PATH, sheet_name="TRAINEE")
     training_df      = pd.read_excel(XLSX_PATH, sheet_name="TRAINING")
     lov_role_df      = pd.read_excel(XLSX_PATH, sheet_name="LOV_ROLE")
+    lov_module_df    = pd.read_excel(XLSX_PATH, sheet_name="LOV_MODULE")
     
     # Replace NaN with empty strings in all DataFrames
     organizations_df = organizations_df.fillna("")
@@ -432,21 +459,27 @@ def migrate():
     trainees_df      = trainees_df.fillna("")
     training_df      = training_df.fillna("")
     lov_role_df      = lov_role_df.fillna("")
+    lov_module_df    = lov_module_df.fillna("")
     
     # Upsert Organizations, Trainers, and Trainees
     org_ids = upsert_organizations(organizations_df)
     trainer_ids = upsert_trainers(trainers_df)
     trainee_ids = upsert_trainees(trainees_df, org_ids)
+
+    module_ids = upsert_modules(lov_module_df)
     
     # Build role_ids mapping from LOV_ROLE sheet (keys lowercased)
     role_ids = {}
     for _, row in lov_role_df.iterrows():
         role_name = row["ROLE NAME"]  # Adjust column name if needed
         short_name = row["SHORT NAME"]
-        role_doc = db.roles.find_one({"role_name": {"$regex": f"^{role_name}$", "$options": "i"}})
+        role_doc = db.roles.find_one({"role_name.en": {"$regex": f"^{role_name}$", "$options": "i"}})
         if not role_doc:
             new_role = {
-                "role_name": role_name, 
+                "role_name": {
+                    "en": role_name, 
+                    "am": role_name,
+                },
                 "short_name": short_name,
                 "module_ids": []
             }

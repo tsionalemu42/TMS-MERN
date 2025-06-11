@@ -10,16 +10,10 @@ const ModuleList = ({ modules, onEditClick, onRefresh }) => {
     // Update filtered modules whenever modules or filter changes
     setFilteredModules(
       modules.filter((module) => {
-        if (
-          !module.module_name ||
-          !module.module_name.en ||
-          !module.module_name.am
-        )
-          return false;
-        return (
-          module.module_name.en.toLowerCase().includes(filter.toLowerCase()) ||
-          module.module_name.am.toLowerCase().includes(filter.toLowerCase())
-        );
+        if (!module.module_name || !module.module_name.en) return false;
+        return module.module_name.en
+          .toLowerCase()
+          .includes(filter.toLowerCase());
       })
     );
   }, [modules, filter]);

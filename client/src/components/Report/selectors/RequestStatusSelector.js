@@ -16,11 +16,14 @@ const RequestStatusSelector = ({ selectedRequestStatus, setSelectedRequestStatus
                     border: "1px solid #ccc",
                     backgroundColor: "#fff",
                     cursor: "pointer",
+
                     // textAlign: "center",
                 }}
             >
                 {status.map((statusItem) => (
-                    <option key={statusItem} value={statusItem}>
+                    <option key={statusItem} value={statusItem}
+
+                    >
                         {statusItem}
                     </option>
                 ))}
