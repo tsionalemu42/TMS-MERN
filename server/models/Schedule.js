@@ -23,8 +23,10 @@ const scheduleSchema = new mongoose.Schema({
   training_type: { type: String, enum: ["New", "Refreshment"], required: true },
   schedule_status: {
     type: String,
-    enum: ["Upcoming", "In Progress", "Completed"],
+    enum: ["Unassigned","Upcoming", "In Progress", "Completed"],
     required: true,
+    default: "Unassigned",
+
   },
 });
 

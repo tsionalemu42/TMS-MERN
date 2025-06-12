@@ -31,7 +31,12 @@ router.get("/name/:name", getTraineesByFullName);
 router.get("/schedule-history/:traineeId", getTraineesdeatilBytraineeId);
 
 router.patch("/:traineeId", updateTrainee); // To update a trainee
+router.patch('/trainees/:traineeId', updateTrainee);
+router.put("/:traineeId", updateTrainee);
+
 router.delete("/:traineeId", deleteTrainee); // To delete a trainee
+router.delete("/trainees/:traineeId", deleteTrainee);
+
 
 // Routes for Responsibility Management
 router.post("/:traineeId/add-responsibility", addResponsibilityToTrainee); // To add responsibility to a trainee

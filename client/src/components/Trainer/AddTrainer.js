@@ -238,9 +238,13 @@ const AddTrainer = ({ onAdd }) => {
         <div className="col-md-3">
           <div className="form-group mb-3">
             <label>Select Modules</label>
+<<<<<<< HEAD
             {loadingModules ? (
               <p>Loading modules...</p>
             ) : modules.length > 0 ? (
+=======
+            {modules.length > 0 &&
+>>>>>>> cf3c64c359d11d1a675856b531d397e98c7999e3
               modules.map((module) => (
                 <div key={module._id} className="form-check">
                   <input
@@ -255,6 +259,7 @@ const AddTrainer = ({ onAdd }) => {
                     htmlFor={`module-${module._id}`}
                     className="form-check-label"
                   >
+<<<<<<< HEAD
                     {module.module_name?.en || "Unnamed Module"}
                   </label>
                 </div>
@@ -269,6 +274,19 @@ const AddTrainer = ({ onAdd }) => {
           </button>
         </div>
       </div>
+=======
+                    {module.module_name.en}
+                  </label>
+                </div>
+              ))}
+          </div>
+        </div>
+      </div>
+
+      <button type="submit" className="btn btn-primary mt-3">
+        Add Trainer
+      </button>
+>>>>>>> cf3c64c359d11d1a675856b531d397e98c7999e3
     </form>
   );
 };

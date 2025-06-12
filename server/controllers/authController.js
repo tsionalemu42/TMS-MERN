@@ -3,55 +3,9 @@ const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const {User} = require("../models/User"); // Assuming you have a User model
 
-// User Registration
 
-// exports.registerUser = async (req, res) => {
-//   try {
-//     const { username, email, password } = req.body;
 
-//     // Check if user already exists
-//     let user = await User.findOne({ email });
-//     if (user) return res.status(400).json({ message: "User already exists" });
-
-//     // Hash password
-//     const salt = await bcrypt.genSalt(10);
-//     const hashedPassword = await bcrypt.hash(password, salt);
-
-//     // Create new user
-//     user = new User({ username, email, password: hashedPassword });
-//     await user.save();
-
-//     res.status(201).json({ message: "User registered successfully" });
-//   } catch (error) {
-//     res.status(500).json({ message: "Server error", error: error.message });
-//   }
-// };
-
-//option2
-
-// exports.registerUser = async (req, res) => {
-//   try {
-//     const { username, email, password, role } = req.body;
-
-//     // Check if user already exists
-//     const existingUser = await User.findOne({ email });
-//     if (existingUser) {
-//       return res.status(400).json({ message: "User already exists" });
-//     }
-
-//     // Create new user
-//     const newUser = new User({ username, email, password, role });
-
-//     // Save to database
-//     await newUser.save();
-
-//     res.status(201).json({ message: "User registered successfully", user: newUser });
-//   } catch (error) {
-//     res.status(500).json({ message: "Server error", error: error.message });
-//   }
-// };
-
-const validRoles = ["trainee", "trainer", "admin", "user"];
+const validRoles = ["trainer", "trainee","admin","focal person","training superviser","audit","certefcate approver"];
 
 exports.registerUser = async (req, res) => {
   try {
@@ -82,65 +36,70 @@ exports.registerUser = async (req, res) => {
   }
 };
 
-// User Login
 
 // exports.loginUser = async (req, res) => {
 //   try {
-//     const { email, password } = req.body;
+//     const { username, password } = req.body;
 
-//     // Check if user exists
-//     //const user = await User.findOne({ email });
-//     const user = await User.findOne({ username });
-//     if (!user) return res.status(400).json({ message: "Invalid credentials" });
+//     console.log("Login request received:", req.body); // Debugging
+//     //const user = await User.findOne({ username });
+//     const user = await User.findOne({ username: username.trim() });
 
-//     // Compare password
+//     if (!user) {
+//       console.log("User not found in database.");
+//       return res.status(400).json({ message: "User not found" });
+//     }
+
+//     // Compare passwords
 //     const isMatch = await bcrypt.compare(password, user.password);
-//     if (!isMatch) return res.status(400).json({ message: "Invalid credentials" });
+//     if (!isMatch) {
+//       console.log("Password does not match.");
+//       return res.status(400).json({ message: "Invalid credentials" });
+//     }
 
 //     // Generate token
-//     const token = jwt.sign({ id: user._id }, "secretKey", { expiresIn: "1h" });
+//     // const token = jwt.sign({ id: user._id, role: user.role }, "your_secret_key", { expiresIn: "1h" });
+//     const jwtSecretKey = process.env.JWT_SECRET_KEY; // Assuming you've set this in your .env file
+//     const token = jwt.sign({ id: user._id, role: user.role }, jwtSecretKey, {
+//       expiresIn: "4h",
+//     });
 
-//     res.json({ token, user: { id: user._id, username: user.username, email: user.email } });
+//     res.json({
+//       message: "Login successful",
+//       token,
+//       user: { id: user._id, username: user.username, role: user.role },
+//     });
 //   } catch (error) {
+//     console.error("Login error:", error);
 //     res.status(500).json({ message: "Server error", error: error.message });
 //   }
 // };
 
+// authController.js (loginUser)
+
 exports.loginUser = async (req, res) => {
+  // const { username, password } = req.body;
+  const username = req.body.username?.trim();
+const password = req.body.password;
+
+ console.log("Login attempt with:", req.body);
+
   try {
-    const { username, password } = req.body;
+    const user = await User.findOne({ username });
+    if (!user) return res.status(400).json({ message: "User not found" });
 
-    console.log("Login request received:", req.body); // Debugging
-    //const user = await User.findOne({ username });
-    const user = await User.findOne({ username: username.trim() });
-
-    if (!user) {
-      console.log("User not found in database.");
-      return res.status(400).json({ message: "User not found" });
-    }
-
-    // Compare passwords
     const isMatch = await bcrypt.compare(password, user.password);
-    if (!isMatch) {
-      console.log("Password does not match.");
-      return res.status(400).json({ message: "Invalid credentials" });
-    }
+    if (!isMatch) return res.status(400).json({ message: "Invalid credentials" });
 
-    // Generate token
-    // const token = jwt.sign({ id: user._id, role: user.role }, "your_secret_key", { expiresIn: "1h" });
-    const jwtSecretKey = process.env.JWT_SECRET_KEY; // Assuming you've set this in your .env file
-    const token = jwt.sign({ id: user._id, role: user.role }, jwtSecretKey, {
-      expiresIn: "4h",
-    });
+    const token = jwt.sign(
+      { id: user._id, role: user.role }, // include role here
+      process.env.JWT_SECRET_KEY,
+      { expiresIn: "1d" }
+    );
 
-    res.json({
-      message: "Login successful",
-      token,
-      user: { id: user._id, username: user.username, role: user.role },
-    });
+    res.json({ token, user: { id: user._id, username: user.username, role: user.role } });
   } catch (error) {
-    console.error("Login error:", error);
-    res.status(500).json({ message: "Server error", error: error.message });
+    res.status(500).json({ message: "Server error" });
   }
 };
 
@@ -166,26 +125,6 @@ exports.getUserById = async (req, res) => {
   }
 };
 
-// Update user
-
-// exports.updateUser = async (req, res) => {
-//   try {
-//     const { username, email } = req.body;
-//     const user = await User.findByIdAndUpdate(
-//       req.params.id,
-//       { username, email },
-//       { new: true }
-//     ).select("-password");
-
-//     if (!user) return res.status(404).json({ message: "User not found" });
-
-//     res.json(user);
-//   } catch (error) {
-//     res.status(500).json({ message: "Server error", error: error.message });
-//   }
-// };
-
-//
 
 exports.updateUser = async (req, res) => {
   try {
@@ -194,7 +133,7 @@ exports.updateUser = async (req, res) => {
     const { username, email, role } = req.body;
 
     // Ensure role is valid (case insensitive)
-    const allowedRoles = ["admin", "trainer", "trainee", "user"];
+    const allowedRoles = ["trainer", "trainee","admin","focal person","training superviser","audit","certefcate approver"];
     if (role && !allowedRoles.includes(role.toLowerCase())) {
       return res.status(400).json({ message: "Invalid role provided." });
     }
@@ -226,13 +165,7 @@ exports.deleteUser = async (req, res) => {
   }
 };
 
-// server/controllers/authController.js
 
-// exports.logoutUser = (req, res) => {
-//   res.clearCookie("token"); // If using cookies
-//   req.session = null; // If using sessions
-//   return res.status(200).json({ message: "Logged out successfully" });
-// };
 
 exports.logoutUser = (req, res) => {
   res.clearCookie("token"); // Clear JWT or session cookie
